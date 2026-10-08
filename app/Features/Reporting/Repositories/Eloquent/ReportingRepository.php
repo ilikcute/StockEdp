@@ -1822,6 +1822,119 @@ class ReportingRepository implements ReportingRepositoryInterface
         ];
     }
 
+    public function getStoreAllocationTopProducts(array $allowedLocationIds, array $filters, int $limit = 10): array
+    {
+        if (empty($allowedLocationIds)) {
+            return [];
+        }
+
+        return $this->buildStoreAllocationReportQuery($allowedLocationIds, $filters)
+            ->select([
+                'store_allocation_items.product_id',
+                'products.name as product_name',
+                'products.sku as product_sku',
+                'products.unit_price',
+                DB::raw('COALESCE(SUM(store_allocation_items.quantity), 0) as total_quantity'),
+                DB::raw('COALESCE(SUM(store_allocation_items.quantity * COALESCE(products.unit_price, 0)), 0) as total_value'),
+                DB::raw('COUNT(DISTINCT store_allocations.store_id) as stores_count'),
+                DB::raw('COUNT(DISTINCT store_allocations.id) as allocations_count'),
+            ])
+            ->groupBy([
+                'store_allocation_items.product_id',
+                'products.name',
+                'products.sku',
+                'products.unit_price',
+            ])
+            ->orderByDesc(DB::raw('COALESCE(SUM(store_allocation_items.quantity), 0)'))
+            ->orderByDesc(DB::raw('COALESCE(SUM(store_allocation_items.quantity * COALESCE(products.unit_price, 0)), 0)'))
+            ->limit($limit)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'product_id' => (int) $item->product_id,
+                    'product_name' => $item->product_name,
+                    'product_sku' => $item->product_sku,
+                    'unit_price' => (float) $item->unit_price,
+                    'total_quantity' => (float) $item->total_quantity,
+                    'total_value' => (float) $item->total_value,
+                    'stores_count' => (int) $item->stores_count,
+                    'allocations_count' => (int) $item->allocations_count,
+                ];
+            })
+            ->all();
+    }
+
+    public function getStoreAllocationTopStores(array $allowedLocationIds, array $filters, int $limit = 10): array
+    {
+        if (empty($allowedLocationIds)) {
+            return [];
+        }
+
+        return $this->buildStoreAllocationReportQuery($allowedLocationIds, $filters)
+            ->select([
+                'store_allocations.store_id',
+                'stores.name as store_name',
+                'stores.code as store_code',
+                'stores.address as store_address',
+                DB::raw('COUNT(DISTINCT store_allocations.id) as allocations_count'),
+                DB::raw('COALESCE(SUM(store_allocation_items.quantity), 0) as total_quantity'),
+                DB::raw('COALESCE(SUM(store_allocation_items.pulled_quantity), 0) as total_pulled_quantity'),
+                DB::raw('COALESCE(SUM(store_allocation_items.quantity * COALESCE(products.unit_price, 0)), 0) as total_value'),
+            ])
+            ->groupBy([
+                'store_allocations.store_id',
+                'stores.name',
+                'stores.code',
+                'stores.address',
+            ])
+            ->orderByDesc(DB::raw('COALESCE(SUM(store_allocation_items.quantity * COALESCE(products.unit_price, 0)), 0)'))
+            ->orderByDesc(DB::raw('COALESCE(SUM(store_allocation_items.quantity), 0)'))
+            ->limit($limit)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'store_id' => (int) $item->store_id,
+                    'store_name' => $item->store_name,
+                    'store_code' => $item->store_code,
+                    'store_address' => $item->store_address,
+                    'allocations_count' => (int) $item->allocations_count,
+                    'total_quantity' => (float) $item->total_quantity,
+                    'total_pulled_quantity' => (float) $item->total_pulled_quantity,
+                    'total_value' => (float) $item->total_value,
+                ];
+            })
+            ->all();
+    }
+
+    public function getStoreAllocationTrend(array $allowedLocationIds, array $filters): array
+    {
+        if (empty($allowedLocationIds)) {
+            return [];
+        }
+
+        return $this->buildStoreAllocationReportQuery($allowedLocationIds, $filters)
+            ->select([
+                DB::raw('SUBSTRING(store_allocations.allocated_at, 1, 7) as period_month'),
+                DB::raw('COUNT(DISTINCT store_allocations.id) as total_allocations'),
+                DB::raw('COALESCE(SUM(store_allocation_items.quantity), 0) as total_installed'),
+                DB::raw('COALESCE(SUM(store_allocation_items.pulled_quantity), 0) as total_pulled'),
+                DB::raw('COALESCE(SUM(store_allocation_items.quantity * COALESCE(products.unit_price, 0)), 0) as total_value'),
+            ])
+            ->groupBy(DB::raw('SUBSTRING(store_allocations.allocated_at, 1, 7)'))
+            ->orderBy('period_month', 'asc')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'period_month' => $item->period_month,
+                    'total_allocations' => (int) $item->total_allocations,
+                    'total_installed' => (float) $item->total_installed,
+                    'total_pulled' => (float) $item->total_pulled,
+                    'total_value' => (float) $item->total_value,
+                ];
+            })
+            ->all();
+    }
+
     private function buildFieldBalancesQuery(array $allowedLocationIds, array $filters)
     {
         if (empty($allowedLocationIds)) {

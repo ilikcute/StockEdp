@@ -15,11 +15,17 @@ class StoreAllocationReportQueryService
         $perPage = (int) ($filters['per_page'] ?? 15);
         $paginatedItems = $this->repository->getPaginatedStoreAllocationReport($allowedLocationIds, $filters, $perPage);
         $summary = $this->repository->getStoreAllocationReportSummary($allowedLocationIds, $filters);
+        $topProducts = $this->repository->getStoreAllocationTopProducts($allowedLocationIds, $filters, 10);
+        $topStores = $this->repository->getStoreAllocationTopStores($allowedLocationIds, $filters, 10);
+        $trend = $this->repository->getStoreAllocationTrend($allowedLocationIds, $filters);
 
         return [
             'items' => $paginatedItems,
             'meta' => [
                 'summary' => $summary,
+                'top_products' => $topProducts,
+                'top_stores' => $topStores,
+                'trend' => $trend,
             ],
         ];
     }

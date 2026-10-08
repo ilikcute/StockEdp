@@ -9,6 +9,9 @@ export const useStoreAllocationReportStore = defineStore('storeAllocationReport'
         data: [],
         meta: null,
         summary: null,
+        topProducts: [],
+        topStores: [],
+        trend: [],
         pagination: null,
         loading: false,
         error: null,
@@ -32,6 +35,9 @@ export const useStoreAllocationReportStore = defineStore('storeAllocationReport'
                 this.data = payload.data;
                 this.meta = payload.meta;
                 this.summary = payload.meta?.summary ?? null;
+                this.topProducts = payload.meta?.top_products ?? [];
+                this.topStores = payload.meta?.top_stores ?? [];
+                this.trend = payload.meta?.trend ?? [];
                 this.pagination = payload.pagination;
                 this.status = response.status;
             } catch (err) {
@@ -55,6 +61,9 @@ export const useStoreAllocationReportStore = defineStore('storeAllocationReport'
             this.data = [];
             this.meta = null;
             this.summary = null;
+            this.topProducts = [];
+            this.topStores = [];
+            this.trend = [];
             this.pagination = null;
             this.loading = false;
             this.error = null;

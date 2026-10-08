@@ -175,6 +175,12 @@ interface ReportingRepositoryInterface
 
     public function getStoreAllocationReportSummary(array $allowedLocationIds, array $filters): array;
 
+    public function getStoreAllocationTopProducts(array $allowedLocationIds, array $filters, int $limit = 10): array;
+
+    public function getStoreAllocationTopStores(array $allowedLocationIds, array $filters, int $limit = 10): array;
+
+    public function getStoreAllocationTrend(array $allowedLocationIds, array $filters): array;
+
     public function getPaginatedFieldBalances(array $allowedLocationIds, array $filters, int $perPage = 15): LengthAwarePaginator;
 
     public function getCursorFieldBalances(array $allowedLocationIds, array $filters): LazyCollection;

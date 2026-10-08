@@ -143,6 +143,20 @@ class StoreAllocationReportTest extends TestCase
         $this->assertEquals(1500000, $found['unit_price']);
         $this->assertEquals(1500000, $found['total_value']);
         $this->assertEquals(1500000, $response->json('meta.summary.total_value'));
+
+        $this->assertNotEmpty($response->json('meta.top_products'));
+        $this->assertSame('Scanner Barcode 2D', $response->json('meta.top_products.0.product_name'));
+        $this->assertEquals(1, $response->json('meta.top_products.0.total_quantity'));
+        $this->assertEquals(1500000, $response->json('meta.top_products.0.total_value'));
+
+        $this->assertNotEmpty($response->json('meta.top_stores'));
+        $this->assertSame('Toko Cabang Surabaya', $response->json('meta.top_stores.0.store_name'));
+        $this->assertEquals(1, $response->json('meta.top_stores.0.total_quantity'));
+        $this->assertEquals(1500000, $response->json('meta.top_stores.0.total_value'));
+
+        $this->assertNotEmpty($response->json('meta.trend'));
+        $this->assertSame('2026-09', $response->json('meta.trend.0.period_month'));
+        $this->assertEquals(1, $response->json('meta.trend.0.total_allocations'));
     }
 
     public function test_can_filter_store_allocation_report_by_store_and_search(): void
