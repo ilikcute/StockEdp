@@ -65,6 +65,19 @@ class InventoryFreezeService
 
             foreach ($locks as $lock) {
                 if ($lock->is_frozen) {
+                    if ($lock->frozen_by_opname_id === null) {
+                        DB::table('inventory_location_locks')
+                            ->where('location_id', $lock->location_id)
+                            ->update([
+                                'is_frozen' => false,
+                                'frozen_by_opname_id' => null,
+                                'frozen_at' => null,
+                                'updated_at' => now(),
+                            ]);
+
+                        continue;
+                    }
+
                     if ($allowedOpnameId === null || (int) $lock->frozen_by_opname_id !== $allowedOpnameId) {
                         throw new DomainException('Location is frozen for stock opname.', 409, [
                             'code' => 'LOCATION_FROZEN',
