@@ -10,13 +10,18 @@ use App\Features\MonthEnd\Http\Requests\ClosePeriodRequest;
 use App\Features\MonthEnd\Http\Requests\ReopenPeriodRequest;
 use App\Features\MonthEnd\Models\InventoryPeriod;
 use App\Features\MonthEnd\Models\InventoryPeriodSnapshot;
+use App\Features\Reporting\Exports\CsvStreamWriter;
+use App\Features\Reporting\Exports\XlsxStreamWriter;
 use App\Http\Controllers\Controller;
 use App\Shared\Http\Responses\ApiResponse;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MonthEndController extends Controller
 {
@@ -28,11 +33,18 @@ class MonthEndController extends Controller
     {
         $this->authorize(PermissionCode::MONTH_END_VIEW->value);
 
+        $allowedLocationIds = $this->allowedLocationIds($request);
+        $snapshotScope = function ($q) use ($allowedLocationIds) {
+            if ($allowedLocationIds !== null) {
+                $q->whereIn('location_id', $allowedLocationIds);
+            }
+        };
+
         $periods = InventoryPeriod::query()
             ->with(['closedByUser:id,name,username', 'reopenedByUser:id,name,username'])
-            ->withCount('snapshots')
-            ->withSum('snapshots as total_valuation', 'total_value')
-            ->withSum('snapshots as total_closing_qty', 'closing_balance')
+            ->withCount(['snapshots' => $snapshotScope])
+            ->withSum(['snapshots as total_valuation' => $snapshotScope], 'total_value')
+            ->withSum(['snapshots as total_closing_qty' => $snapshotScope], 'closing_balance')
             ->orderBy('year', 'desc')
             ->orderBy('month', 'desc')
             ->get()
@@ -92,7 +104,7 @@ class MonthEndController extends Controller
 
         /** @var InventoryPeriod|null $period */
         $period = InventoryPeriod::query()->where('period_key', $periodKey)->first();
-        $pendingDocs = $action->checkPendingDocuments($startDate, $endDate);
+        $pendingDocs = $action->checkPendingDocuments($startDate, $endDate, $this->allowedLocationIds($request));
 
         $isClosed = $period instanceof InventoryPeriod && $period->isClosed();
         $status = $period instanceof InventoryPeriod && $period->status instanceof PeriodStatus
@@ -139,77 +151,33 @@ class MonthEndController extends Controller
 
         $period = InventoryPeriod::with(['closedByUser:id,name', 'reopenedByUser:id,name'])->findOrFail($id);
 
-        $user = $request->user();
-        $allowedLocationIds = ($user && ! $user->hasGlobalLocationAccess())
-            ? $user->getAllowedLocationIds()
-            : null;
+        $allowedLocationIds = $this->allowedLocationIds($request);
+        $this->ensureLocationAccess($allowedLocationIds, $request);
 
-        if ($allowedLocationIds !== null && $request->filled('location_id') && ! in_array((int) $request->input('location_id'), $allowedLocationIds, true)) {
-            abort(403, 'Anda tidak memiliki akses ke lokasi tersebut.');
-        }
+        $baseQuery = InventoryPeriodSnapshot::query()
+            ->join('products', 'inventory_period_snapshots.product_id', '=', 'products.id');
 
-        $query = InventoryPeriodSnapshot::query()
-            ->where('inventory_period_id', $period->id)
-            ->with([
-                'product:id,sku,name,barcode,unit_price,unit_id,category_id',
-                'product.unit:id,name,symbol',
-                'product.category:id,name',
-                'location:id,code,name,type',
-            ]);
+        $this->applySnapshotFilters($baseQuery, $request, $period->id, $allowedLocationIds, includeCategoryAndSearch: true);
 
+        // Daftar lokasi tersedia pada periode ini (terbatas sesuai hak akses user)
+        $locationsQuery = InventoryPeriodSnapshot::query()
+            ->where('inventory_period_snapshots.inventory_period_id', $period->id)
+            ->join('locations', 'inventory_period_snapshots.location_id', '=', 'locations.id');
         if ($allowedLocationIds !== null) {
-            $query->whereIn('location_id', $allowedLocationIds);
+            $locationsQuery->whereIn('inventory_period_snapshots.location_id', $allowedLocationIds);
         }
+        $locations = $locationsQuery
+            ->select('locations.id', 'locations.code', 'locations.name', 'locations.type')
+            ->distinct()
+            ->orderBy('locations.name', 'asc')
+            ->get();
 
-        // Filter lokasi
-        if ($request->filled('location_id')) {
-            $query->where('location_id', $request->input('location_id'));
-        }
-
-        // Filter kondisi
-        if ($request->filled('condition')) {
-            $query->where('condition', $request->input('condition'));
-        }
-
-        // Filter kategori
-        if ($request->filled('category_id')) {
-            $categoryId = $request->input('category_id');
-            if ($categoryId === 'uncategorized' || $categoryId === '0') {
-                $query->whereHas('product', function ($q) {
-                    $q->whereNull('category_id');
-                });
-            } else {
-                $query->whereHas('product', function ($q) use ($categoryId) {
-                    $q->where('category_id', $categoryId);
-                });
-            }
-        }
-
-        // Search SKU / Nama Produk
-        if ($request->filled('search')) {
-            $search = addcslashes(trim((string) $request->input('search')), '%_\\');
-            $query->whereHas('product', function ($q) use ($search) {
-                $q->where('sku', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('barcode', 'like', "%{$search}%");
-            });
-        }
-
-        // Rekapitulasi per kategori produk (dihitung untuk periode ini)
+        // Rekapitulasi per kategori produk untuk pill filter (diikuti filter lokasi & kondisi)
         $catQuery = InventoryPeriodSnapshot::query()
-            ->where('inventory_period_id', $period->id)
             ->join('products', 'inventory_period_snapshots.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id');
 
-        if ($allowedLocationIds !== null) {
-            $catQuery->whereIn('inventory_period_snapshots.location_id', $allowedLocationIds);
-        }
-        if ($request->filled('location_id')) {
-            $catQuery->where('inventory_period_snapshots.location_id', $request->input('location_id'));
-        }
-        if ($request->filled('condition')) {
-            $catQuery->where('inventory_period_snapshots.condition', $request->input('condition'));
-        }
+        $this->applySnapshotFilters($catQuery, $request, $period->id, $allowedLocationIds, includeCategoryAndSearch: false);
 
         $categoryBreakdown = $catQuery
             ->selectRaw('
@@ -234,18 +202,49 @@ class MonthEndController extends Controller
                 ];
             });
 
-        // Total ringkasan sebelum pagination
-        $summary = (clone $query)->selectRaw('
+        // Total ringkasan sebelum pagination (sesuai seluruh filter aktif)
+        $summary = (clone $baseQuery)->selectRaw('
             COUNT(*) as total_items,
-            COALESCE(SUM(closing_balance), 0) as total_closing_qty,
-            COALESCE(SUM(total_value), 0) as total_valuation,
-            COALESCE(SUM(opening_balance), 0) as total_opening_qty,
-            COALESCE(SUM(total_in), 0) as total_in_qty,
-            COALESCE(SUM(total_out), 0) as total_out_qty
+            COALESCE(SUM(inventory_period_snapshots.closing_balance), 0) as total_closing_qty,
+            COALESCE(SUM(inventory_period_snapshots.total_value), 0) as total_valuation,
+            COALESCE(SUM(inventory_period_snapshots.opening_balance), 0) as total_opening_qty,
+            COALESCE(SUM(inventory_period_snapshots.total_in), 0) as total_in_qty,
+            COALESCE(SUM(inventory_period_snapshots.total_out), 0) as total_out_qty
         ')->first();
 
-        $perPage = max(1, min(100, (int) $request->input('per_page', 50)));
-        $snapshots = $query->paginate($perPage);
+        $listQuery = (clone $baseQuery)
+            ->select('inventory_period_snapshots.*')
+            ->with([
+                'product:id,sku,name,barcode,unit_price,unit_id,category_id',
+                'product.unit:id,name,symbol',
+                'product.category:id,name',
+                'location:id,code,name,type',
+            ])
+            ->orderBy('products.name', 'asc')
+            ->orderBy('inventory_period_snapshots.id', 'asc');
+
+        $isForPrint = $request->boolean('for_print');
+        if ($isForPrint) {
+            // shortcut: full filtered payload in memory for print assumes <= ~5000 lines; use streaming PDF/XLSX if larger
+            $allSnapshots = $listQuery->get();
+            $items = $allSnapshots->all();
+            $pagination = [
+                'current_page' => 1,
+                'per_page' => count($items),
+                'total' => count($items),
+                'last_page' => 1,
+            ];
+        } else {
+            $perPage = max(1, min(100, (int) $request->input('per_page', 50)));
+            $paginated = $listQuery->paginate($perPage);
+            $items = $paginated->items();
+            $pagination = [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+                'last_page' => $paginated->lastPage(),
+            ];
+        }
 
         return ApiResponse::success([
             'period' => [
@@ -270,14 +269,173 @@ class MonthEndController extends Controller
                 'total_out_qty' => (float) ($summary->total_out_qty ?? 0),
             ],
             'category_breakdown' => $categoryBreakdown,
-            'snapshots' => $snapshots->items(),
-            'pagination' => [
-                'current_page' => $snapshots->currentPage(),
-                'per_page' => $snapshots->perPage(),
-                'total' => $snapshots->total(),
-                'last_page' => $snapshots->lastPage(),
-            ],
+            'locations' => $locations,
+            'snapshots' => $items,
+            'pagination' => $pagination,
         ]);
+    }
+
+    /**
+     * Ekspor snapshot periode tutup buku ke Excel (.xlsx) atau CSV sesuai filter aktif.
+     */
+    public function export(Request $request, int $id): StreamedResponse
+    {
+        $this->authorize(PermissionCode::MONTH_END_VIEW->value);
+
+        $period = InventoryPeriod::query()->findOrFail($id);
+        $allowedLocationIds = $this->allowedLocationIds($request);
+        $this->ensureLocationAccess($allowedLocationIds, $request);
+
+        $format = strtolower((string) $request->input('format', 'xlsx')) === 'csv' ? 'csv' : 'xlsx';
+
+        $query = InventoryPeriodSnapshot::query()
+            ->join('products', 'inventory_period_snapshots.product_id', '=', 'products.id')
+            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->leftJoin('units', 'products.unit_id', '=', 'units.id')
+            ->join('locations', 'inventory_period_snapshots.location_id', '=', 'locations.id');
+
+        $this->applySnapshotFilters($query, $request, $period->id, $allowedLocationIds, includeCategoryAndSearch: true);
+
+        $cursor = $query
+            ->select([
+                'products.sku',
+                'products.name as product_name',
+                'products.barcode',
+                DB::raw("COALESCE(categories.name, 'Tanpa Kategori') as category_name"),
+                DB::raw("COALESCE(NULLIF(units.symbol, ''), units.name, '') as unit_label"),
+                'locations.code as location_code',
+                'locations.name as location_name',
+                'inventory_period_snapshots.condition',
+                'inventory_period_snapshots.opening_balance',
+                'inventory_period_snapshots.total_in',
+                'inventory_period_snapshots.total_out',
+                'inventory_period_snapshots.total_adjustment',
+                'inventory_period_snapshots.closing_balance',
+                'inventory_period_snapshots.unit_price',
+                'inventory_period_snapshots.total_value',
+            ])
+            ->orderByRaw("COALESCE(categories.name, 'Tanpa Kategori') asc")
+            ->orderBy('products.name', 'asc')
+            ->orderBy('locations.name', 'asc')
+            ->orderBy('inventory_period_snapshots.id', 'asc')
+            ->toBase()
+            ->cursor();
+
+        $headers = [
+            'Periode', 'Kategori', 'SKU', 'Nama Produk', 'Barcode', 'Satuan',
+            'Kode Lokasi', 'Nama Lokasi', 'Kondisi',
+            'Saldo Awal', 'Masuk', 'Keluar', 'Penyesuaian', 'Saldo Akhir',
+            'Harga Satuan', 'Total Nilai',
+        ];
+
+        $periodKey = $period->period_key;
+        $rows = (function () use ($cursor, $periodKey): \Generator {
+            foreach ($cursor as $row) {
+                yield [
+                    $periodKey,
+                    $row->category_name,
+                    $row->sku ?? '',
+                    $row->product_name ?? '',
+                    $row->barcode ?? '',
+                    $row->unit_label ?? '',
+                    $row->location_code ?? '',
+                    $row->location_name ?? '',
+                    $row->condition === 'DEFECTIVE' ? 'RUSAK (DEFECTIVE)' : 'BAIK (GOOD)',
+                    (string) $row->opening_balance,
+                    (string) $row->total_in,
+                    (string) $row->total_out,
+                    (string) $row->total_adjustment,
+                    (string) $row->closing_balance,
+                    (string) $row->unit_price,
+                    (string) $row->total_value,
+                ];
+            }
+        })();
+
+        $timestamp = CarbonImmutable::now('Asia/Jakarta')->format('Ymd-His');
+        $filename = "tutup-buku-{$periodKey}-{$timestamp}.{$format}";
+
+        if ($format === 'xlsx') {
+            return response()->streamDownload(function () use ($headers, $rows) {
+                XlsxStreamWriter::writeStream('php://output', $headers, $rows);
+            }, $filename, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+                'Cache-Control' => 'no-store, private',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        return response()->streamDownload(function () use ($headers, $rows) {
+            $handle = fopen('php://output', 'w');
+            CsvStreamWriter::writeStream($handle, $headers, $rows);
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function allowedLocationIds(Request $request): ?array
+    {
+        $user = $request->user();
+
+        return ($user && ! $user->hasGlobalLocationAccess())
+            ? $user->getAllowedLocationIds()
+            : null;
+    }
+
+    private function ensureLocationAccess(?array $allowedLocationIds, Request $request): void
+    {
+        if ($allowedLocationIds !== null && $request->filled('location_id') && ! in_array((int) $request->input('location_id'), $allowedLocationIds, true)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi tersebut.');
+        }
+    }
+
+    private function applySnapshotFilters(
+        Builder $query,
+        Request $request,
+        int $periodId,
+        ?array $allowedLocationIds,
+        bool $includeCategoryAndSearch = true
+    ): void {
+        $query->where('inventory_period_snapshots.inventory_period_id', $periodId);
+
+        if ($allowedLocationIds !== null) {
+            $query->whereIn('inventory_period_snapshots.location_id', $allowedLocationIds);
+        }
+
+        if ($request->filled('location_id')) {
+            $query->where('inventory_period_snapshots.location_id', $request->input('location_id'));
+        }
+
+        if ($request->filled('condition')) {
+            $query->where('inventory_period_snapshots.condition', $request->input('condition'));
+        }
+
+        if (! $includeCategoryAndSearch) {
+            return;
+        }
+
+        if ($request->filled('category_id')) {
+            $categoryId = $request->input('category_id');
+            if ($categoryId === 'uncategorized' || $categoryId === '0') {
+                $query->whereNull('products.category_id');
+            } else {
+                $query->where('products.category_id', $categoryId);
+            }
+        }
+
+        if ($request->filled('search')) {
+            $search = addcslashes(trim((string) $request->input('search')), '%_\\');
+            $query->where(function ($q) use ($search) {
+                $q->where('products.sku', 'like', "%{$search}%")
+                    ->orWhere('products.name', 'like', "%{$search}%")
+                    ->orWhere('products.barcode', 'like', "%{$search}%");
+            });
+        }
     }
 
     /**

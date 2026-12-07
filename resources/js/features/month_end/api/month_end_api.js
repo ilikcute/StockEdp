@@ -20,9 +20,19 @@ export const monthEndApi = {
     /**
      * Mengambil rincian snapshot saldo per produk & lokasi
      * @param {number|string} periodId
-     * @param {{ location_id?: number, condition?: string, category_id?: number|string, search?: string, per_page?: number, page?: number }} params
+     * @param {{ location_id?: number|string, condition?: string, category_id?: number|string, search?: string, per_page?: number, page?: number, for_print?: number|boolean }} params
      */
     getSnapshots: (periodId, params = {}) => apiClient.get(`/month-end/periods/${periodId}/snapshots`, { params }),
+
+    /**
+     * Mengekspor snapshot saldo periode ke Excel (.xlsx) atau CSV sesuai filter aktif
+     * @param {number|string} periodId
+     * @param {{ location_id?: number|string, condition?: string, category_id?: number|string, search?: string, format?: 'xlsx'|'csv' }} params
+     */
+    exportSnapshots: (periodId, params = {}) => apiClient.get(`/month-end/periods/${periodId}/export`, {
+        params,
+        responseType: 'blob',
+    }),
 
     /**
      * Eksekusi penutupan buku periode bulanan

@@ -27,17 +27,31 @@ class ReopenInventoryPeriodAction
             throw new DomainException('Alasan pembukaan kembali periode wajib diisi minimal 5 karakter.', 422);
         }
 
-        /** @var InventoryPeriod|null $period */
-        $period = InventoryPeriod::query()->find($periodId);
-        if (! $period instanceof InventoryPeriod) {
-            throw new DomainException('Periode persediaan tidak ditemukan.', 404);
-        }
+        return DB::transaction(function () use ($periodId, $userId, $trimmedReason) {
+            /** @var InventoryPeriod|null $period */
+            $period = InventoryPeriod::query()->lockForUpdate()->find($periodId);
+            if (! $period instanceof InventoryPeriod) {
+                throw new DomainException('Periode persediaan tidak ditemukan.', 404);
+            }
 
-        if ($period->isOpen()) {
-            throw new DomainException("Periode {$period->period_key} sudah dalam status TERBUKA (OPEN).", 422);
-        }
+            if ($period->isOpen()) {
+                throw new DomainException("Periode {$period->period_key} sudah dalam status TERBUKA (OPEN).", 422);
+            }
 
-        return DB::transaction(function () use ($period, $userId, $trimmedReason) {
+            $newerClosed = InventoryPeriod::query()
+                ->where('period_key', '>', $period->period_key)
+                ->where('status', PeriodStatus::CLOSED->value)
+                ->orderBy('period_key')
+                ->first();
+
+            if ($newerClosed instanceof InventoryPeriod) {
+                throw new DomainException(
+                    "Periode {$period->period_key} tidak dapat dibuka kembali karena periode sesudahnya ({$newerClosed->period_key}) masih berstatus DITUTUP (CLOSED). "
+                    .'Buka kembali periode terbaru terlebih dahulu secara berurutan.',
+                    422
+                );
+            }
+
             $period->status = PeriodStatus::OPEN;
             $period->reopened_at = Carbon::now();
             $period->reopened_by = $userId;

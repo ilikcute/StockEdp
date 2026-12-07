@@ -50,8 +50,11 @@ class PeriodLockingTest extends TestCase
         $perms = [
             PermissionCode::STOCK_RECEIPTS_VIEW->value,
             PermissionCode::STOCK_RECEIPTS_CREATE->value,
+            PermissionCode::STOCK_RECEIPTS_UPDATE->value,
             PermissionCode::STOCK_ISSUES_VIEW->value,
             PermissionCode::STOCK_ISSUES_CREATE->value,
+            PermissionCode::STOCK_TRANSFERS_VIEW->value,
+            PermissionCode::STOCK_TRANSFERS_CREATE->value,
             PermissionCode::STOCK_ADJUSTMENTS_VIEW->value,
             PermissionCode::STOCK_ADJUSTMENTS_CREATE->value,
             PermissionCode::STORE_ALLOCATIONS_VIEW->value,
@@ -243,5 +246,60 @@ class PeriodLockingTest extends TestCase
             'store_id' => $store->id,
             'allocated_at' => now()->toDateString(),
         ]);
+    }
+
+    public function test_it_rejects_updating_receipt_and_creating_transfer_in_closed_period(): void
+    {
+        // Buat draft penerimaan di periode OPEN (Agustus 2026), lalu coba pindahkan tanggalnya ke Juli 2026 (CLOSED)
+        $createRes = $this->actingAs($this->admin)->postJson('/api/v1/stock-receipts', [
+            'supplier_id' => $this->supplier->id,
+            'date' => '2026-08-15',
+            'items' => [
+                [
+                    'product_id' => $this->product->id,
+                    'location_id' => $this->warehouse->id,
+                    'quantity' => 3,
+                ],
+            ],
+        ])->assertStatus(201);
+
+        $receiptId = $createRes->json('data.id');
+
+        $updateRes = $this->actingAs($this->admin)->patchJson("/api/v1/stock-receipts/{$receiptId}", [
+            'supplier_id' => $this->supplier->id,
+            'date' => '2026-07-15',
+            'items' => [
+                [
+                    'product_id' => $this->product->id,
+                    'location_id' => $this->warehouse->id,
+                    'quantity' => 3,
+                ],
+            ],
+        ]);
+        $updateRes->assertStatus(422)
+            ->assertJsonPath('success', false);
+        $this->assertStringContainsString('telah ditutup buku (CLOSED)', $updateRes->json('message'));
+
+        $destWarehouse = Location::create([
+            'code' => 'WH-DEST-'.uniqid(),
+            'name' => 'Gudang Tujuan Lock Test',
+            'type' => LocationType::MAIN_WAREHOUSE->value,
+            'is_active' => true,
+        ]);
+
+        $transferRes = $this->actingAs($this->admin)->postJson('/api/v1/stock-transfers', [
+            'origin_location_id' => $this->warehouse->id,
+            'destination_location_id' => $destWarehouse->id,
+            'transfer_date' => '2026-07-12',
+            'items' => [
+                [
+                    'product_id' => $this->product->id,
+                    'quantity' => 2,
+                ],
+            ],
+        ]);
+        $transferRes->assertStatus(422)
+            ->assertJsonPath('success', false);
+        $this->assertStringContainsString('telah ditutup buku (CLOSED)', $transferRes->json('message'));
     }
 }
