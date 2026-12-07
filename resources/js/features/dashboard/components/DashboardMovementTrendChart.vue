@@ -1,24 +1,26 @@
 <template>
-  <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-3.5">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
       <div>
-        <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-          <svg
-            class="w-4 h-4 text-indigo-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"
-            />
-          </svg>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"
+              />
+            </svg>
+          </span>
           Tren Pergerakan Harian (Masuk vs Keluar)
         </h3>
-        <p class="text-[11px] text-gray-500 mt-0.5">
+        <p class="text-[11px] text-slate-500 mt-0.5">
           Perbandingan total kuantitas penerimaan dan pengeluaran stok per hari pada periode terpilih.
         </p>
       </div>
@@ -39,7 +41,7 @@
 
     <div
       v-if="!trend || trend.length === 0 || !hasData"
-      class="py-8 text-center bg-gray-50/70 rounded-lg border border-dashed border-gray-200 text-xs text-gray-500"
+      class="py-8 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500"
     >
       Belum ada mutasi penerimaan atau pengeluaran barang pada periode terpilih.
     </div>

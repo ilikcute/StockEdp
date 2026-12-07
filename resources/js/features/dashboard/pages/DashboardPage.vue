@@ -1,33 +1,51 @@
 <template>
-  <div class="space-y-3">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div>
-        <h1 class="text-base font-bold text-gray-900 flex items-center gap-2">
-          <span class="w-5 h-5 rounded bg-indigo-600 text-white flex items-center justify-center text-[10px] font-black shadow-2xs">
-            EDP
-          </span>
-          Dashboard Operasional Persediaan
-        </h1>
-        <p class="text-[11px] text-gray-500 mt-0.5">
-          Kesehatan stok, antrean operasional dokumen, dan pergerakan persediaan real-time.
-        </p>
-      </div>
+  <div class="space-y-4">
+    <!-- Hero Welcome Banner -->
+    <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-800 px-5 py-5 sm:px-7 sm:py-6 text-white shadow-md">
+      <svg
+        class="hidden sm:block pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 w-40 h-40 text-white/10"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.2"
+          d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+        />
+      </svg>
 
-      <div class="flex items-center gap-2 self-start sm:self-auto">
-        <span
-          v-if="loading && dashboardData"
-          class="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg"
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-ping" />
-          Memperbarui...
-        </span>
-        <div
-          v-if="dashboardData?.generated_at"
-          class="text-[11px] text-gray-500 text-right bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-2xs tabular-nums"
-        >
-          <span class="text-gray-400">Sinkronisasi:</span>
-          <span class="font-medium text-gray-700 ml-1">{{ formatTimestamp(dashboardData.generated_at) }}</span>
+      <div class="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold text-indigo-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-300" />
+            Dashboard Operasional Persediaan
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-2.5">
+            Selamat Datang, {{ authStore.user?.name || 'Tim EDP' }}
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100/85 mt-1 max-w-2xl">
+            Pantau kesehatan stok, antrean dokumen, nilai mutasi, dan pergerakan persediaan secara real-time.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-end shrink-0">
+          <span
+            v-if="loading && dashboardData"
+            class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-indigo-500/40 border border-white/20 px-3 py-1.5 rounded-xl"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping" />
+            Memperbarui...
+          </span>
+          <div
+            v-if="dashboardData?.generated_at"
+            class="text-[11px] text-indigo-100 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl tabular-nums backdrop-blur-xs"
+          >
+            <span class="text-indigo-200/80">Sinkronisasi:</span>
+            <span class="font-semibold text-white ml-1">{{ formatTimestamp(dashboardData.generated_at) }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -76,30 +94,30 @@
     <!-- Loading Skeleton (Initial Load) -->
     <div
       v-if="loading && !dashboardData"
-      class="space-y-3.5 animate-pulse"
+      class="space-y-4 animate-pulse"
     >
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div
           v-for="i in 4"
           :key="i"
-          class="h-20 bg-gray-200 rounded-xl"
+          class="h-24 bg-slate-200 rounded-2xl"
         />
       </div>
-      <div class="h-12 bg-gray-200 rounded-xl" />
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-        <div class="h-44 bg-gray-200 rounded-xl" />
-        <div class="h-44 bg-gray-200 rounded-xl" />
+      <div class="h-12 bg-slate-200 rounded-2xl" />
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="h-44 bg-slate-200 rounded-3xl" />
+        <div class="h-44 bg-slate-200 rounded-3xl" />
       </div>
-      <div class="h-48 bg-gray-200 rounded-xl" />
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-        <div class="h-56 bg-gray-200 rounded-xl" />
-        <div class="h-56 bg-gray-200 rounded-xl" />
+      <div class="h-48 bg-slate-200 rounded-3xl" />
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="h-56 bg-slate-200 rounded-3xl" />
+        <div class="h-56 bg-slate-200 rounded-3xl" />
       </div>
     </div>
 
     <div
       v-else-if="dashboardData"
-      :class="['space-y-3 transition-opacity duration-150', loading ? 'opacity-60 pointer-events-none' : '']"
+      :class="['space-y-4 transition-opacity duration-150', loading ? 'opacity-60 pointer-events-none' : '']"
     >
       <!-- 1. Inventory Health Summary Cards -->
       <InventoryHealthCards
@@ -111,13 +129,13 @@
       <DashboardQuickActionBar :location-id="filters.location_id" />
 
       <!-- 3. Operational Queue & Period Activity Grid (Side by side) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <OperationalQueueCards :data="dashboardData.operational_queue" />
         <PeriodActivityCards :data="dashboardData.period_activity" />
       </div>
 
       <!-- 4. Movement Intelligence & Alert Center Grid (Side by side) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <InventoryIntelligenceCards
           :movement-data="dashboardData.inventory_movement"
           :location-id="filters.location_id"
@@ -132,7 +150,7 @@
       <DashboardMovementTrendChart :trend="dashboardData.movement_trend" />
 
       <!-- 6. Top Movement Products Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <TopMovementProductsCard
           title="Top 10 Produk Paling Banyak Dikeluarkan"
           subtitle="Total barang keluar dalam periode terpilih."
@@ -167,6 +185,7 @@
 
 <script setup>
 import { onMounted, watch } from 'vue';
+import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { useDashboard } from '../composables/use_dashboard';
 import DashboardFilterBar from '../components/DashboardFilterBar.vue';
 import InventoryHealthCards from '../components/InventoryHealthCards.vue';
@@ -179,6 +198,7 @@ import DashboardMovementTrendChart from '../components/DashboardMovementTrendCha
 import RecentInventoryActivity from '../components/RecentInventoryActivity.vue';
 import TopMovementProductsCard from '../components/TopMovementProductsCard.vue';
 
+const authStore = useAuthStore();
 const { loading, error, dashboardData, filters, fetchDashboard } = useDashboard();
 
 // Single source of truth for filter changes (manual clicks & initial main-warehouse auto-select)

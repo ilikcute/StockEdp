@@ -1,47 +1,52 @@
 <template>
-  <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-3.5 flex flex-col justify-between h-full">
+  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between h-full">
     <div>
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
         <div>
-          <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-            <svg
-              v-if="variant === 'issued'"
-              class="w-4 h-4 text-amber-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span
+              class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
+              :class="variant === 'issued' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-              />
-            </svg>
-            <svg
-              v-else
-              class="w-4 h-4 text-emerald-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
-              />
-            </svg>
+              <svg
+                v-if="variant === 'issued'"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                />
+              </svg>
+              <svg
+                v-else
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+                />
+              </svg>
+            </span>
             {{ title }}
           </h3>
-          <p class="text-[11px] text-gray-500 mt-0.5">
+          <p class="text-[11px] text-slate-500 mt-0.5">
             {{ subtitle }}
           </p>
         </div>
 
         <div
           v-if="products && products.length > 1"
-          class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 self-start sm:self-auto shrink-0"
+          class="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-50 self-start sm:self-auto shrink-0"
           role="group"
           aria-label="Urutkan berdasarkan"
         >
@@ -50,10 +55,10 @@
             :key="opt.key"
             type="button"
             :class="[
-              'px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors cursor-pointer',
+              'px-2.5 py-0.5 text-[10px] font-semibold rounded-lg transition-colors cursor-pointer',
               sortBy === opt.key
-                ? 'bg-white text-indigo-700 shadow-2xs border border-gray-200'
-                : 'text-gray-500 hover:text-gray-800'
+                ? 'bg-white text-indigo-700 shadow-2xs border border-slate-200'
+                : 'text-slate-500 hover:text-slate-800'
             ]"
             @click="sortBy = opt.key"
           >

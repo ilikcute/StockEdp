@@ -1,14 +1,14 @@
 <template>
-  <div class="bg-white rounded-xl border border-gray-200 p-3.5 shadow-xs flex flex-col justify-between h-full">
+  <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between h-full">
     <div>
       <!-- Header with Period Selector -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-gray-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
         <div>
-          <h2 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-indigo-600" />
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600" />
             Intelijen Pergerakan Persediaan
           </h2>
-          <p class="text-[11px] text-gray-500 mt-0.5">
+          <p class="text-[11px] text-slate-500 mt-0.5">
             Analisis perputaran dan dormansi stok berdasarkan transaksi.
           </p>
         </div>
@@ -16,14 +16,14 @@
         <div class="flex items-center gap-1.5 self-start sm:self-auto">
           <label
             for="movement-period-select"
-            class="text-[11px] text-gray-500 font-medium whitespace-nowrap"
+            class="text-[11px] text-slate-500 font-medium whitespace-nowrap"
           >
             Periode:
           </label>
           <select
             id="movement-period-select"
             v-model="selectedPeriod"
-            class="text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer min-h-[30px]"
+            class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer min-h-[30px]"
             :disabled="localLoading"
             @change="onPeriodChange"
           >
@@ -59,7 +59,7 @@
         <component
           :is="canNavigate ? 'button' : 'div'"
           type="button"
-          class="relative bg-slate-50/70 hover:bg-slate-50 rounded-lg border border-slate-200 p-2.5 text-left transition-all group flex flex-col justify-between min-h-[95px] focus:outline-none focus:ring-2 focus:ring-slate-400"
+          class="relative bg-slate-50/70 hover:bg-slate-50 rounded-2xl border border-slate-200 p-3 text-left transition-all group flex flex-col justify-between min-h-[95px] focus:outline-none focus:ring-2 focus:ring-slate-400"
           :class="{ 'cursor-pointer hover:shadow-md hover:border-slate-300': canNavigate }"
           @click="navigateToMovement('slow-moving')"
         >
@@ -106,7 +106,7 @@
         <component
           :is="canNavigate ? 'button' : 'div'"
           type="button"
-          class="relative bg-emerald-50/50 hover:bg-emerald-50 rounded-lg border border-emerald-200 p-2.5 text-left transition-all group flex flex-col justify-between min-h-[95px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          class="relative bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl border border-emerald-200 p-3 text-left transition-all group flex flex-col justify-between min-h-[95px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
           :class="{ 'cursor-pointer hover:shadow-md hover:border-emerald-300': canNavigate }"
           @click="navigateToMovement('fast-moving')"
         >

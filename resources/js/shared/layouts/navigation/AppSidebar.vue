@@ -11,7 +11,7 @@
     <!-- Sidebar Aside -->
     <aside
       :class="[
-        'fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white border-r border-gray-200 transition-all duration-200 ease-in-out',
+        'fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-indigo-950 text-indigo-100 border-r border-indigo-900/80 transition-all duration-200 ease-in-out',
         // Mobile visibility
         isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
         // Desktop width based on collapsed state
@@ -19,28 +19,28 @@
       ]"
     >
       <!-- Sidebar Header -->
-      <div class="h-16 flex items-center justify-between px-4 border-b border-gray-100 shrink-0">
+      <div class="h-16 flex items-center justify-between px-4 border-b border-indigo-900/70 shrink-0">
         <router-link
           to="/dashboard"
           class="flex items-center gap-2.5 overflow-hidden group"
           @click="$emit('closeMobile')"
         >
-          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-xs shrink-0 group-hover:bg-indigo-700 transition-colors">
+          <span class="w-8 h-8 rounded-xl bg-white text-indigo-950 flex items-center justify-center text-xs font-black shadow-xs shrink-0 group-hover:bg-indigo-100 transition-colors">
             EDP
           </span>
           <div
             v-show="!isCollapsed"
             class="flex flex-col min-w-0 transition-opacity duration-150"
           >
-            <span class="text-sm font-bold text-gray-900 truncate tracking-tight">StockEdp</span>
-            <span class="text-[10px] text-gray-400 font-medium truncate">Inventory & WMS</span>
+            <span class="text-sm font-bold text-white truncate tracking-tight">StockEdp</span>
+            <span class="text-[10px] text-indigo-300/80 font-medium truncate">Inventory &amp; WMS</span>
           </div>
         </router-link>
 
         <!-- Toggle Collapse Button (Desktop) -->
         <button
           type="button"
-          class="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+          class="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-indigo-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           :title="isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'"
           @click="$emit('update:isCollapsed', !isCollapsed)"
         >
@@ -63,7 +63,7 @@
         <!-- Close Button (Mobile) -->
         <button
           type="button"
-          class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer"
+          class="lg:hidden p-1.5 rounded-lg text-indigo-300 hover:text-white hover:bg-white/10 cursor-pointer"
           aria-label="Tutup menu"
           @click="$emit('closeMobile')"
         >
@@ -89,7 +89,7 @@
         <div>
           <div
             v-if="!isCollapsed"
-            class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400"
+            class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70"
           >
             Menu Utama
           </div>
@@ -126,12 +126,12 @@
         <div v-if="hasInventoryPermission">
           <div
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 cursor-pointer select-none group"
+            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
             @click="isInventoryOpen = !isInventoryOpen"
           >
-            <span>Persediaan</span>
+            <span class="group-hover:text-white transition-colors">Persediaan</span>
             <svg
-              class="w-3.5 h-3.5 transition-transform duration-150 text-gray-400 group-hover:text-gray-600"
+              class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
               :class="{ 'rotate-180': isInventoryOpen }"
               fill="none"
               viewBox="0 0 24 24"
@@ -164,7 +164,7 @@
                 <!-- Contextual icons for inventory -->
                 <svg
                   v-if="item.to.includes('store-allocations')"
-                  class="w-4 h-4 shrink-0 text-amber-500"
+                  class="w-4 h-4 shrink-0 text-amber-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -178,7 +178,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('movements')"
-                  class="w-4 h-4 shrink-0 text-indigo-500"
+                  class="w-4 h-4 shrink-0 text-sky-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -192,7 +192,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('receipts')"
-                  class="w-4 h-4 shrink-0 text-emerald-500"
+                  class="w-4 h-4 shrink-0 text-emerald-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -206,7 +206,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('issues')"
-                  class="w-4 h-4 shrink-0 text-amber-500"
+                  class="w-4 h-4 shrink-0 text-amber-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -220,7 +220,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('transfers')"
-                  class="w-4 h-4 shrink-0 text-blue-500"
+                  class="w-4 h-4 shrink-0 text-blue-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -234,7 +234,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('replenishment')"
-                  class="w-4 h-4 shrink-0 text-purple-500"
+                  class="w-4 h-4 shrink-0 text-purple-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -248,7 +248,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('adjustments')"
-                  class="w-4 h-4 shrink-0 text-slate-500"
+                  class="w-4 h-4 shrink-0 text-indigo-200"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -262,7 +262,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('vendor-rmas')"
-                  class="w-4 h-4 shrink-0 text-rose-500"
+                  class="w-4 h-4 shrink-0 text-rose-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -276,7 +276,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to.includes('month-end')"
-                  class="w-4 h-4 shrink-0 text-rose-500"
+                  class="w-4 h-4 shrink-0 text-rose-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -290,7 +290,7 @@
                 </svg>
                 <svg
                   v-else
-                  class="w-4 h-4 shrink-0 text-teal-500"
+                  class="w-4 h-4 shrink-0 text-teal-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -315,12 +315,12 @@
         <div v-if="hasReportPermission">
           <div
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 cursor-pointer select-none group"
+            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
             @click="isReportsOpen = !isReportsOpen"
           >
-            <span>Laporan & Analitik</span>
+            <span class="group-hover:text-white transition-colors">Laporan &amp; Analitik</span>
             <svg
-              class="w-3.5 h-3.5 transition-transform duration-150 text-gray-400 group-hover:text-gray-600"
+              class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
               :class="{ 'rotate-180': isReportsOpen }"
               fill="none"
               viewBox="0 0 24 24"
@@ -341,7 +341,7 @@
           >
             <div
               v-if="!isCollapsed && inventoryReportNavLinks.some((i) => authStore.hasPermission(i.permission))"
-              class="px-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-indigo-400/90"
+              class="px-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60"
             >
               Saldo &amp; Analisis
             </div>
@@ -358,7 +358,7 @@
                 @click="$emit('closeMobile')"
               >
                 <svg
-                  class="w-4 h-4 shrink-0 text-indigo-400"
+                  class="w-4 h-4 shrink-0 text-indigo-200"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -379,7 +379,7 @@
 
             <div
               v-if="!isCollapsed && transactionReportNavLinks.some((i) => authStore.hasPermission(i.permission))"
-              class="px-2.5 pt-2 text-[9px] font-bold uppercase tracking-wider text-slate-400"
+              class="px-2.5 pt-2 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60"
             >
               Laporan Transaksi
             </div>
@@ -396,7 +396,7 @@
                 @click="$emit('closeMobile')"
               >
                 <svg
-                  class="w-4 h-4 shrink-0 text-slate-400"
+                  class="w-4 h-4 shrink-0 text-indigo-200"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -421,12 +421,12 @@
         <div v-if="hasMasterPermission">
           <div
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 cursor-pointer select-none group"
+            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
             @click="isMasterOpen = !isMasterOpen"
           >
-            <span>Master Data</span>
+            <span class="group-hover:text-white transition-colors">Master Data</span>
             <svg
-              class="w-3.5 h-3.5 transition-transform duration-150 text-gray-400 group-hover:text-gray-600"
+              class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
               :class="{ 'rotate-180': isMasterOpen }"
               fill="none"
               viewBox="0 0 24 24"
@@ -459,7 +459,7 @@
                 <!-- Icons for master items -->
                 <svg
                   v-if="item.to === '/products'"
-                  class="w-4 h-4 shrink-0 text-blue-500"
+                  class="w-4 h-4 shrink-0 text-blue-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -473,7 +473,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/stores'"
-                  class="w-4 h-4 shrink-0 text-amber-500"
+                  class="w-4 h-4 shrink-0 text-amber-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -487,7 +487,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/locations'"
-                  class="w-4 h-4 shrink-0 text-emerald-500"
+                  class="w-4 h-4 shrink-0 text-emerald-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -507,7 +507,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/suppliers'"
-                  class="w-4 h-4 shrink-0 text-indigo-500"
+                  class="w-4 h-4 shrink-0 text-sky-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -521,7 +521,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/departments'"
-                  class="w-4 h-4 shrink-0 text-teal-500"
+                  class="w-4 h-4 shrink-0 text-teal-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -535,7 +535,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/users'"
-                  class="w-4 h-4 shrink-0 text-rose-500"
+                  class="w-4 h-4 shrink-0 text-rose-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -549,7 +549,7 @@
                 </svg>
                 <svg
                   v-else
-                  class="w-4 h-4 shrink-0 text-gray-400"
+                  class="w-4 h-4 shrink-0 text-indigo-200"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -574,12 +574,12 @@
         <div v-if="hasAdminPermission">
           <div
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 cursor-pointer select-none group"
+            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
             @click="isAdminOpen = !isAdminOpen"
           >
-            <span>Administrasi &amp; Sistem</span>
+            <span class="group-hover:text-white transition-colors">Administrasi &amp; Sistem</span>
             <svg
-              class="w-3.5 h-3.5 transition-transform duration-150 text-gray-400 group-hover:text-gray-600"
+              class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
               :class="{ 'rotate-180': isAdminOpen }"
               fill="none"
               viewBox="0 0 24 24"
@@ -611,7 +611,7 @@
               >
                 <svg
                   v-if="item.to === '/inventory/month-end'"
-                  class="w-4 h-4 shrink-0 text-rose-500"
+                  class="w-4 h-4 shrink-0 text-rose-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -625,7 +625,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/inventory/reconciliation'"
-                  class="w-4 h-4 shrink-0 text-teal-500"
+                  class="w-4 h-4 shrink-0 text-teal-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -639,7 +639,7 @@
                 </svg>
                 <svg
                   v-else-if="item.to === '/users'"
-                  class="w-4 h-4 shrink-0 text-rose-500"
+                  class="w-4 h-4 shrink-0 text-rose-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -653,7 +653,7 @@
                 </svg>
                 <svg
                   v-else
-                  class="w-4 h-4 shrink-0 text-slate-500"
+                  class="w-4 h-4 shrink-0 text-indigo-200"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -678,7 +678,7 @@
         <div>
           <div
             v-if="!isCollapsed"
-            class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400"
+            class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70"
           >
             Akun
           </div>
@@ -711,34 +711,75 @@
         </div>
       </nav>
 
-      <!-- Sidebar Footer (User Info & Logout) -->
-      <div class="p-3 border-t border-gray-100 bg-gray-50/70 shrink-0">
+      <!-- Sidebar Footer (User Card, Change Password & Logout) -->
+      <div class="p-3 border-t border-indigo-900/70 bg-indigo-950/90 shrink-0 space-y-2">
         <div
           v-show="!isCollapsed"
-          class="flex items-center justify-between gap-2"
+          class="rounded-2xl bg-indigo-900/60 border border-indigo-800/80 px-3 py-2.5 flex items-center justify-between gap-2"
         >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0">
-              {{ (authStore.user?.name || 'U').charAt(0).toUpperCase() }}
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-indigo-300/80">
+                LOGIN SEBAGAI
+              </span>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[9px] font-medium text-indigo-100 cursor-pointer transition-colors"
+                :title="healthTitle"
+                @click="$emit('checkHealth')"
+              >
+                <span
+                  class="w-1.5 h-1.5 rounded-full"
+                  :class="healthDotClass"
+                />
+                {{ healthLabel }}
+              </button>
             </div>
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-gray-900 truncate">
-                {{ authStore.user?.name }}
-              </p>
-              <p class="text-[10px] text-gray-500 font-mono truncate">
-                {{ authStore.user?.username }}
-              </p>
-            </div>
+            <p class="text-xs font-bold text-white truncate mt-0.5">
+              {{ authStore.user?.name || 'Pengguna' }}
+            </p>
+            <p class="text-[10px] text-indigo-200/80 font-mono truncate">
+              {{ authStore.user?.roles?.[0] || authStore.user?.username }}
+            </p>
           </div>
+          <div class="w-8 h-8 rounded-full bg-indigo-600 text-white border border-indigo-400/50 flex items-center justify-center font-bold text-xs shrink-0">
+            {{ (authStore.user?.name || 'U').charAt(0).toUpperCase() }}
+          </div>
+        </div>
+
+        <div
+          v-show="!isCollapsed"
+          class="space-y-1"
+        >
+          <router-link
+            to="/profile"
+            class="flex items-center justify-center gap-2 w-full py-1.5 px-3 rounded-xl text-xs font-medium text-indigo-100/90 hover:text-white hover:bg-white/10 transition-colors"
+            @click="$emit('closeMobile')"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-indigo-300"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+              />
+            </svg>
+            <span>Ganti Password</span>
+          </router-link>
 
           <button
             type="button"
-            class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
+            class="flex items-center justify-center gap-2 w-full py-1.5 px-3 rounded-xl text-xs font-semibold text-rose-200 hover:text-white hover:bg-rose-500/20 transition-colors cursor-pointer"
             title="Keluar dari sistem"
             @click="$emit('logout')"
           >
             <svg
-              class="w-4 h-4"
+              class="w-3.5 h-3.5"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -750,22 +791,30 @@
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
               />
             </svg>
+            <span>Keluar</span>
           </button>
         </div>
 
-        <!-- Collapsed Logout Icon -->
+        <!-- Collapsed User Avatar & Logout Icon -->
         <div
           v-show="isCollapsed"
-          class="flex justify-center"
+          class="flex flex-col items-center gap-2"
         >
+          <router-link
+            to="/profile"
+            class="w-8 h-8 rounded-full bg-indigo-600 text-white border border-indigo-400/50 flex items-center justify-center font-bold text-xs hover:bg-indigo-500 transition-colors"
+            :title="authStore.user?.name || 'Profil Saya'"
+          >
+            {{ (authStore.user?.name || 'U').charAt(0).toUpperCase() }}
+          </router-link>
           <button
             type="button"
-            class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+            class="p-2 rounded-xl text-rose-200 hover:text-white hover:bg-rose-500/20 transition-colors cursor-pointer"
             title="Keluar dari sistem"
             @click="$emit('logout')"
           >
             <svg
-              class="w-5 h-5"
+              class="w-4 h-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -804,12 +853,22 @@ import {
   hasAnyPermission,
 } from './navigationPermissions';
 
-defineProps({
+const props = defineProps({
   isMobileOpen: { type: Boolean, default: false },
   isCollapsed: { type: Boolean, default: false },
+  healthStatus: { type: String, default: 'healthy' },
+  healthLabel: { type: String, default: 'Sistem OK' },
+  healthTitle: { type: String, default: 'Sistem berjalan normal' },
 });
 
-defineEmits(['update:isCollapsed', 'closeMobile', 'logout']);
+defineEmits(['update:isCollapsed', 'closeMobile', 'checkHealth', 'logout']);
+
+const healthDotClass = computed(() => {
+  if (props.healthStatus === 'healthy') return 'bg-emerald-400';
+  if (props.healthStatus === 'degraded') return 'bg-amber-400';
+  if (props.healthStatus === 'checking') return 'bg-indigo-300 animate-pulse';
+  return 'bg-rose-400';
+});
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -849,10 +908,10 @@ const navLinkClass = (targetOrItem) => {
     route.path === targetPath || (targetPath !== '/dashboard' && route.path.startsWith(`${targetPath}/`))
   ));
   return [
-    'flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors group cursor-pointer',
+    'flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors group cursor-pointer',
     isActive
-      ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-2xs'
-      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100/80'
+      ? 'bg-indigo-600 text-white font-semibold shadow-sm'
+      : 'text-indigo-100/85 hover:text-white hover:bg-white/10'
   ];
 };
 </script>
@@ -865,10 +924,10 @@ const navLinkClass = (targetOrItem) => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 4px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: rgba(255, 255, 255, 0.35);
 }
 </style>

@@ -1,33 +1,35 @@
 <template>
-  <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-3.5 flex flex-col justify-between h-full">
+  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between h-full">
     <div>
-      <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
         <div>
-          <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-            <svg
-              class="w-4 h-4 text-indigo-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
-            </svg>
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                />
+              </svg>
+            </span>
             Ringkasan Aktivitas Periode
           </h3>
-          <p class="text-[11px] text-gray-500 mt-0.5">
+          <p class="text-[11px] text-slate-500 mt-0.5">
             Dokumen terposting, item terpengaruh, volume fisik, dan estimasi nilai mutasi.
           </p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <!-- Posted Receipts -->
-        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-lg p-2.5 flex flex-col justify-between">
+        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Penerimaan Posting</span>
@@ -60,7 +62,7 @@
         </div>
 
         <!-- Posted Issues -->
-        <div class="bg-amber-50/60 border border-amber-200/80 rounded-lg p-2.5 flex flex-col justify-between">
+        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-semibold text-amber-800 uppercase tracking-wider">Pengeluaran Posting</span>
@@ -93,7 +95,7 @@
         </div>
 
         <!-- Received Transfers -->
-        <div class="bg-blue-50/60 border border-blue-200/80 rounded-lg p-2.5 flex flex-col justify-between">
+        <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-semibold text-blue-800 uppercase tracking-wider">Transfer Selesai</span>
@@ -126,7 +128,7 @@
         </div>
 
         <!-- Stock Movements -->
-        <div class="bg-purple-50/60 border border-purple-200/80 rounded-lg p-2.5 flex flex-col justify-between">
+        <div class="bg-purple-50/60 border border-purple-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-semibold text-purple-800 uppercase tracking-wider">Total Movement</span>

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-3">
     <!-- Top Header & Unified Filter Card (Compact) -->
-    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
+    <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-sm space-y-2.5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
@@ -69,26 +69,13 @@
       </div>
 
       <!-- Quick Status Tabs & Period Row -->
-      <div class="border-t border-b border-gray-100 py-1.5 flex flex-wrap items-center justify-between gap-2">
-        <nav
-          class="-mb-px flex space-x-4"
-          aria-label="Tabs"
-        >
-          <button
-            v-for="tab in tabs"
-            :key="tab.value"
-            type="button"
-            :class="[
-              activeTab === tab.value
-                ? 'border-indigo-600 text-indigo-600 font-bold'
-                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 font-medium',
-              'whitespace-nowrap border-b-2 pb-1 px-1 text-xs cursor-pointer transition-colors'
-            ]"
-            @click="selectTab(tab.value)"
-          >
-            {{ tab.name }}
-          </button>
-        </nav>
+      <div class="border-t border-b border-slate-100 py-2 flex flex-wrap items-center justify-between gap-2">
+        <BaseHubTabs
+          :tabs="tabs"
+          :model-value="activeTab"
+          surface="inset"
+          @select="selectTab"
+        />
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="text-[11px] font-medium text-gray-500">Tanggal:</span>
@@ -406,6 +393,7 @@ import { useAuthStore } from '@features/auth/stores/use_auth_store';
 import { locationApi } from '@features/location/api/location_api.js';
 import { rowNumber } from '@/shared/utils/formatters';
 import BasePagination from '@/shared/components/BasePagination.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 import BaseConfirmation from '@/shared/components/BaseConfirmation.vue';
 import { showToast } from '@/shared/utils/use_toast.js';
@@ -455,10 +443,10 @@ const handleConfirmDelete = async () => {
 const locations = ref([]);
 
 const tabs = [
-  { name: 'Semua', value: 'ALL' },
-  { name: 'Draft', value: 'DRAFT' },
-  { name: 'Diposting', value: 'POSTED' },
-  { name: 'Dibatalkan', value: 'CANCELED' },
+  { label: 'Semua', value: 'ALL' },
+  { label: 'Draft', value: 'DRAFT' },
+  { label: 'Diposting', value: 'POSTED' },
+  { label: 'Dibatalkan', value: 'CANCELED' },
 ];
 
 const hasActiveFilter = computed(() => {

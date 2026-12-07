@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="hasAnyAction"
-    class="bg-white rounded-xl border border-gray-200 px-3 py-2 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 transition-all"
+    class="bg-white rounded-2xl border border-slate-200 px-4 py-2.5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2.5 transition-all"
   >
     <!-- Left: Quick Action Transaction Shortcuts -->
     <div class="flex flex-wrap items-center gap-1.5">
@@ -26,7 +26,7 @@
       <router-link
         v-if="canCreateReceipt"
         to="/inventory/receipts/create"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors shadow-2xs"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors shadow-2xs"
         title="Buat Dokumen Penerimaan Barang Baru"
       >
         <svg
@@ -49,7 +49,7 @@
       <router-link
         v-if="canCreateIssue"
         to="/inventory/issues/create"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors shadow-2xs"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors shadow-2xs"
         title="Buat Dokumen Pengeluaran Barang Baru"
       >
         <svg
@@ -72,7 +72,7 @@
       <router-link
         v-if="canCreateTransfer"
         to="/inventory/transfers/create"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors shadow-2xs"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors shadow-2xs"
         title="Buat Dokumen Transfer Antar Lokasi"
       >
         <svg
@@ -95,7 +95,7 @@
       <router-link
         v-if="canCreateOpname"
         to="/inventory/opnames/create"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 transition-colors shadow-2xs"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 transition-colors shadow-2xs"
         title="Buat Sesi Perhitungan Stock Opname Baru"
       >
         <svg
@@ -118,7 +118,7 @@
       <router-link
         v-if="canCreateAllocation"
         to="/inventory/store-allocations/create"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition-colors shadow-2xs"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition-colors shadow-2xs"
         title="Buat Alokasi Toko & Teknisi"
       >
         <svg
@@ -157,7 +157,7 @@
           path: '/inventory/replenishment',
           query: locationId ? { location_id: locationId } : {}
         }"
-        class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 shadow-2xs transition-colors cursor-pointer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-2xs transition-colors cursor-pointer"
       >
         <span>Action Center</span>
         <svg

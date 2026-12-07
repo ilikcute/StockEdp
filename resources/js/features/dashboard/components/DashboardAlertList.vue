@@ -1,31 +1,33 @@
 <template>
-  <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-3.5 flex flex-col justify-between h-full">
+  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between h-full">
     <div>
-      <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
         <div>
-          <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-            <svg
-              class="w-4 h-4 text-amber-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-              />
-            </svg>
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                />
+              </svg>
+            </span>
             Operational Alert Center
           </h3>
-          <p class="text-[11px] text-gray-500 mt-0.5">
+          <p class="text-[11px] text-slate-500 mt-0.5">
             Peringatan otomatis berdasarkan kondisi real-time persediaan.
           </p>
         </div>
         <span
           v-if="alerts.length > 0"
-          class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800"
+          class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800"
         >
           {{ alerts.length }} Peringatan
         </span>
@@ -34,7 +36,7 @@
       <!-- Empty State -->
       <div
         v-if="!alerts || alerts.length === 0"
-        class="flex items-center gap-2.5 p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800"
+        class="flex items-center gap-2.5 p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800"
       >
         <svg
           class="w-4 h-4 flex-shrink-0 text-emerald-600"
@@ -63,7 +65,7 @@
           v-for="(alert, idx) in alerts"
           :key="alert.type || idx"
           :class="[
-            'p-2 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors',
+            'p-2.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors',
             severityClasses(alert.severity)
           ]"
         >
@@ -85,7 +87,7 @@
           <button
             v-if="alert.route_name && canNavigate(alert.permission)"
             type="button"
-            class="self-end sm:self-center px-2 py-1 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 text-[11px] font-semibold rounded shadow-xs transition-colors flex-shrink-0 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+            class="self-end sm:self-center px-2.5 py-1 bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 text-[11px] font-semibold rounded-xl shadow-2xs transition-colors flex-shrink-0 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             @click="navigateToAlert(alert)"
           >
             Tindak Lanjuti &rarr;

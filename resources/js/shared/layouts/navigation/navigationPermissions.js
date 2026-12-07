@@ -113,11 +113,22 @@ export function getReplenishmentHubTabs(locationId) {
     ];
 }
 
-function buildDocumentModeHubTabs({ listPath, reportPath, listPerm, reportPerm, filters = {} }) {
+function buildDocumentModeHubTabs({
+    listPath,
+    reportPath,
+    listPerm,
+    reportPerm,
+    listLabel = 'Mode Dokumen (Input & Post)',
+    reportLabel = 'Rincian Per Barang & Ekspor',
+    filters = {},
+}) {
     const query = {};
     if (filters.search) query.search = String(filters.search);
     if (filters.location_id) query.location_id = String(filters.location_id);
+    if (filters.origin_location_id) query.origin_location_id = String(filters.origin_location_id);
+    if (filters.destination_location_id) query.destination_location_id = String(filters.destination_location_id);
     if (filters.supplier_id) query.supplier_id = String(filters.supplier_id);
+    if (filters.store_id) query.store_id = String(filters.store_id);
     if (filters.start_date && filters.end_date) {
         query.start_date = String(filters.start_date);
         query.end_date = String(filters.end_date);
@@ -126,13 +137,13 @@ function buildDocumentModeHubTabs({ listPath, reportPath, listPerm, reportPerm, 
 
     return [
         {
-            label: 'Mode Dokumen (Input & Post)',
+            label: listLabel,
             to: { path: listPath, query: cleanQuery },
             matchPath: listPath,
             permission: listPerm,
         },
         {
-            label: 'Rincian Per Barang & Ekspor',
+            label: reportLabel,
             to: { path: reportPath, query: cleanQuery },
             matchPath: reportPath,
             permission: reportPerm,
@@ -156,6 +167,29 @@ export function getStockIssueHubTabs(filters = {}) {
         reportPath: '/reports/stock-issues',
         listPerm: 'stock_issues.view',
         reportPerm: 'reports.stock_issues.view',
+        filters,
+    });
+}
+
+export function getStockTransferHubTabs(filters = {}) {
+    return buildDocumentModeHubTabs({
+        listPath: '/inventory/transfers',
+        reportPath: '/reports/stock-transfers',
+        listPerm: 'stock_transfers.view',
+        reportPerm: 'reports.stock_transfers.view',
+        listLabel: 'Mode Dokumen (Input, Kirim & Terima)',
+        filters,
+    });
+}
+
+export function getStoreAllocationHubTabs(filters = {}) {
+    return buildDocumentModeHubTabs({
+        listPath: '/inventory/store-allocations',
+        reportPath: '/reports/store-allocations',
+        listPerm: 'store_allocations.view',
+        reportPerm: 'reports.store_allocations.view',
+        listLabel: 'Mode Dokumen (Catat Alokasi)',
+        reportLabel: 'Laporan, Tren & Ekspor',
         filters,
     });
 }

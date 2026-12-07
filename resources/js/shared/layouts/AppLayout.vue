@@ -1,12 +1,16 @@
 <template>
-  <div class="app-layout min-h-screen bg-gray-50 flex">
+  <div class="app-layout min-h-screen bg-slate-200/75 flex">
     <!-- Reusable Sidebar -->
     <AppSidebar
       v-if="authStore.isAuthenticated"
       :is-mobile-open="isMobileMenuOpen"
       :is-collapsed="isSidebarCollapsed"
+      :health-status="healthStatus"
+      :health-label="healthStatusLabel"
+      :health-title="healthStatusTitle"
       @update:is-collapsed="handleSidebarCollapse"
       @close-mobile="isMobileMenuOpen = false"
+      @check-health="checkHealth(true)"
       @logout="handleLogout"
     />
 
@@ -17,16 +21,16 @@
         authStore.isAuthenticated ? (isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64') : ''
       ]"
     >
-      <!-- Top Header Bar -->
-      <header class="bg-white border-b border-gray-200 sticky top-0 z-30 pt-safe">
-        <div class="px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-          <!-- Left side: Mobile Toggle & Page Title / Breadcrumb -->
+      <!-- Top Header Bar (Mobile/Tablet only; Desktop uses Sidebar & Page Hero directly) -->
+      <header class="lg:hidden bg-white/95 backdrop-blur-xs border-b border-slate-200/80 sticky top-0 z-30 pt-safe">
+        <div class="px-4 sm:px-6 h-14 flex items-center justify-between">
+          <!-- Left side: Mobile Toggle & Brand -->
           <div class="flex items-center gap-3">
             <!-- Mobile Menu Trigger -->
             <button
               v-if="authStore.isAuthenticated"
               type="button"
-              class="lg:hidden p-2 rounded-lg text-gray-700 hover:text-indigo-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+              class="p-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
               aria-label="Buka menu navigasi"
               @click="isMobileMenuOpen = true"
             >
@@ -45,45 +49,23 @@
               </svg>
             </button>
 
-            <!-- Brand on mobile when sidebar is closed -->
-            <div class="flex items-center gap-2 lg:hidden">
-              <span class="w-6 h-6 rounded bg-indigo-600 text-white flex items-center justify-center text-[10px] font-black">
+            <!-- Brand on mobile -->
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[10px] font-black">
                 EDP
               </span>
-              <span class="text-sm font-bold text-gray-900">StockEdp</span>
-            </div>
-
-            <!-- Page context indicator on desktop -->
-            <div class="hidden lg:flex items-center gap-2 text-xs text-gray-500">
-              <span class="font-medium text-gray-700">{{ currentPageTitle }}</span>
+              <span class="text-sm font-bold text-slate-900">StockEdp</span>
             </div>
           </div>
 
-          <!-- Right side: User Profile & Quick Actions -->
+          <!-- Right side: Health & Quick Logout on mobile -->
           <div
             v-if="authStore.isAuthenticated"
-            class="flex items-center gap-3"
+            class="flex items-center gap-2"
           >
-            <!-- User Info Pill -->
-            <div class="hidden sm:flex items-center gap-2 text-right">
-              <div class="text-right">
-                <p class="text-xs font-bold text-gray-900 leading-tight">
-                  {{ authStore.user?.name }}
-                </p>
-                <p class="text-[10px] text-gray-400 font-mono">
-                  {{ authStore.user?.username }}
-                </p>
-              </div>
-              <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs border border-indigo-100">
-                {{ (authStore.user?.name || 'U').charAt(0).toUpperCase() }}
-              </div>
-            </div>
-
-            <!-- System Health Indicator -->
             <button
-              v-if="authStore.isAuthenticated"
               type="button"
-              class="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+              class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer"
               :class="healthStatusClass"
               :title="healthStatusTitle"
               @click="checkHealth(true)"
@@ -95,10 +77,9 @@
               {{ healthStatusLabel }}
             </button>
 
-            <!-- Quick Logout Button -->
             <button
               type="button"
-              class="px-2.5 py-1 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
+              class="px-3 py-1 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer"
               title="Keluar dari sesi"
               @click="handleLogout"
             >
@@ -109,7 +90,7 @@
       </header>
 
       <!-- Main Page Content -->
-      <main class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-3.5 sm:py-4 pb-20 md:pb-6">
+      <main class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-5 pb-20 lg:pb-6">
         <router-view />
       </main>
 
@@ -221,47 +202,6 @@ onUnmounted(() => {
   stopHealthCheck();
 });
 // ---- End Health Check ----
-
-const currentPageTitle = computed(() => {
-  if (route.meta?.title) return route.meta.title;
-  const path = route.path;
-  if (path === '/dashboard') return 'Dashboard Operasional';
-  if (path.startsWith('/inventory/store-allocations')) return 'Alokasi & Penarikan Toko';
-  if (path.startsWith('/inventory/receipts')) return 'Penerimaan Stok (Goods Receipt)';
-  if (path.startsWith('/inventory/issues')) return 'Pengeluaran Stok (Goods Issue)';
-  if (path.startsWith('/inventory/transfers')) return 'Transfer Antar Gudang';
-  if (path.startsWith('/inventory/movements')) return 'Riwayat Mutasi Stok';
-  if (path.startsWith('/inventory/product-serials')) return 'Pelacakan Serial Number';
-  if (path.startsWith('/inventory/replenishment')) return 'Rekomendasi Reorder & Replenishment';
-  if (path.startsWith('/inventory/adjustments')) return 'Penyesuaian Stok';
-  if (path.startsWith('/inventory/opnames')) return 'Stock Opname Fisik';
-  if (path.startsWith('/inventory/vendor-rmas')) return 'Klaim Vendor RMA';
-  if (path.startsWith('/inventory/reconciliation')) return 'Rekonsiliasi Saldo Stok';
-  if (path.startsWith('/inventory/month-end')) return 'Tutup Buku Bulanan';
-  if (path.startsWith('/reports/inventory-balances')) return 'Laporan Saldo Persediaan';
-  if (path.startsWith('/reports/field-balances')) return 'Laporan Saldo Teknisi Lapangan';
-  if (path.startsWith('/reports/low-stock')) return 'Laporan Stok Minimum';
-  if (path.startsWith('/reports/inventory-movement')) return 'Analisis Pergerakan Stok (Slow & Fast Moving)';
-  if (path.startsWith('/reports/stock-card')) return 'Kartu Stok (Stock Card)';
-  if (path.startsWith('/reports/store-allocations')) return 'Laporan Alokasi & Penarikan Toko';
-  if (path.startsWith('/reports/stock-receipts')) return 'Laporan Penerimaan Stok';
-  if (path.startsWith('/reports/stock-issues')) return 'Laporan Pengeluaran Stok';
-  if (path.startsWith('/reports/stock-transfers')) return 'Laporan Transfer Stok';
-  if (path.startsWith('/reports/stock-adjustments')) return 'Laporan Penyesuaian Stok';
-  if (path.startsWith('/reports/stock-opnames')) return 'Laporan Hasil Stock Opname';
-  if (path.startsWith('/reports')) return 'Laporan & Analitik Persediaan';
-  if (path.startsWith('/stores')) return 'Master Toko';
-  if (path.startsWith('/departments')) return 'Master Departemen';
-  if (path.startsWith('/products')) return 'Master Produk';
-  if (path.startsWith('/categories')) return 'Master Kategori';
-  if (path.startsWith('/units')) return 'Master Satuan';
-  if (path.startsWith('/locations')) return 'Master Lokasi Persediaan';
-  if (path.startsWith('/suppliers')) return 'Master Supplier';
-  if (path.startsWith('/users')) return 'Pengguna & Peran';
-  if (path.startsWith('/audit-logs')) return 'Audit Log Sistem';
-  if (path === '/profile') return 'Profil Saya';
-  return 'StockEdp Management';
-});
 
 async function handleLogout() {
   isMobileMenuOpen.value = false;

@@ -1,40 +1,42 @@
 <template>
-  <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-3.5 flex flex-col justify-between h-full">
+  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between h-full">
     <div>
-      <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
         <div>
-          <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-            <svg
-              class="w-4 h-4 text-indigo-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-              />
-            </svg>
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                />
+              </svg>
+            </span>
             Antrean Tindakan Operasional
           </h3>
-          <p class="text-[11px] text-gray-500 mt-0.5">
+          <p class="text-[11px] text-slate-500 mt-0.5">
             Transaksi yang membutuhkan verifikasi atau penyelesaian.
           </p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <component
           :is="canNavigate(item.permission) ? 'button' : 'div'"
           v-for="item in queueItems"
           :key="item.id"
           type="button"
           :class="[
-            'rounded-lg p-2 text-left transition-all border',
-            item.count > 0 ? 'bg-indigo-50/40 border-indigo-200/80' : 'bg-gray-50/80 border-gray-200',
-            canNavigate(item.permission) ? 'hover:bg-indigo-50/70 hover:border-indigo-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-indigo-500' : ''
+            'rounded-2xl p-3 text-left transition-all border',
+            item.count > 0 ? 'bg-indigo-50/75 border-indigo-200' : 'bg-slate-100/80 border-slate-200',
+            canNavigate(item.permission) ? 'hover:bg-indigo-50 hover:border-indigo-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-indigo-500' : ''
           ]"
           @click="canNavigate(item.permission) && navigateTo(item.routeName)"
         >

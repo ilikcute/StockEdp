@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-3">
     <!-- TOP Header Card with Integrated Tabs and Filters -->
-    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
+    <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-sm space-y-2.5">
       <!-- Primary Controls Row -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -39,43 +39,13 @@
       </div>
 
       <!-- Navigation Tabs & Integrated Filters Row -->
-      <div class="pt-2 border-t border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        <nav
-          class="flex space-x-6"
-          aria-label="Tabs"
-        >
-          <button
-            type="button"
-            :class="[
-              activeTab === 'users'
-                ? 'border-indigo-600 text-indigo-600 font-semibold'
-                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700',
-              'whitespace-nowrap border-b-2 pb-1.5 px-1 text-xs cursor-pointer transition-colors flex items-center gap-1.5'
-            ]"
-            @click="activeTab = 'users'"
-          >
-            <span>Daftar Pengguna</span>
-            <span
-              v-if="meta.total"
-              class="rounded-full bg-gray-100 px-1.5 py-0.2 text-[10px] text-gray-600 font-mono"
-            >
-              {{ meta.total }}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            :class="[
-              activeTab === 'roles'
-                ? 'border-indigo-600 text-indigo-600 font-semibold'
-                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700',
-              'whitespace-nowrap border-b-2 pb-1.5 px-1 text-xs cursor-pointer transition-colors'
-            ]"
-            @click="onSelectRolesTab"
-          >
-            Peran & Hak Akses (Roles & Permissions)
-          </button>
-        </nav>
+      <div class="pt-2 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <BaseHubTabs
+          :tabs="userManagementTabs"
+          :model-value="activeTab"
+          surface="inset"
+          @select="handleSelectTab"
+        />
 
         <!-- Tab Users Filters -->
         <div
@@ -233,11 +203,12 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
+import { computed, onMounted, unref } from 'vue';
 import { useAuthStore } from '@features/auth/stores/use_auth_store.js';
 import { useUserManagement } from '../composables/use_user_management.js';
 import BaseButton from '@/shared/components/BaseButton.vue';
 import BaseAlert from '@/shared/components/BaseAlert.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
 import BaseConfirmation from '@/shared/components/BaseConfirmation.vue';
 import BaseSearchInput from '@/shared/components/BaseSearchInput.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
@@ -293,6 +264,26 @@ const {
 const onSearch = () => {
   filters.page = 1;
   fetchUsers();
+};
+
+const userManagementTabs = computed(() => [
+  {
+    label: 'Daftar Pengguna',
+    value: 'users',
+    badge: unref(meta)?.total || undefined,
+  },
+  {
+    label: 'Peran & Hak Akses (Roles & Permissions)',
+    value: 'roles',
+  },
+]);
+
+const handleSelectTab = (tabValue) => {
+  if (tabValue === 'roles') {
+    onSelectRolesTab();
+    return;
+  }
+  activeTab.value = 'users';
 };
 
 const onSelectRolesTab = () => {

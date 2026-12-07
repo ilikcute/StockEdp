@@ -1,24 +1,26 @@
 <template>
-  <div class="bg-white rounded-xl shadow-xs border border-gray-200 p-3.5">
-    <div class="flex items-center justify-between mb-2">
+  <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5">
+    <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
       <div>
-        <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-          <svg
-            class="w-4 h-4 text-indigo-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </span>
           Aktivitas Persediaan Terkini (Maks. 10 Total)
         </h3>
-        <p class="text-[11px] text-gray-500 mt-0.5">
+        <p class="text-[11px] text-slate-500 mt-0.5">
           Pergerakan stok fisik terbaru tercatat dalam sistem.
         </p>
       </div>
