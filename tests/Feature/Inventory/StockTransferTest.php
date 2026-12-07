@@ -300,4 +300,66 @@ class StockTransferTest extends TestCase
 
         $response->assertStatus(422);
     }
+
+    public function test_transfer_index_returns_items_summary_and_filters_by_location_and_search(): void
+    {
+        $this->product->update(['unit_price' => 15000]);
+
+        $otherLocation = Location::factory()->create([
+            'name' => 'Gudang Cabang Barat',
+            'code' => 'GCB-01',
+            'is_active' => true,
+        ]);
+        $this->user->locations()->attach($otherLocation->id);
+
+        $matching = StockTransfer::create([
+            'transfer_number' => 'TRF-IDX-001',
+            'status' => TransferStatus::DRAFT,
+            'transfer_type' => TransferType::TRANSFER,
+            'origin_location_id' => $this->originLocation->id,
+            'destination_location_id' => $otherLocation->id,
+            'transfer_date' => now()->format('Y-m-d'),
+            'notes' => 'Kirim printer cadangan',
+            'created_by' => $this->user->id,
+        ]);
+        StockTransferItem::create([
+            'stock_transfer_id' => $matching->id,
+            'product_id' => $this->product->id,
+            'quantity' => 4,
+        ]);
+
+        $other = StockTransfer::create([
+            'transfer_number' => 'TRF-IDX-002',
+            'status' => TransferStatus::DRAFT,
+            'transfer_type' => TransferType::TRANSFER,
+            'origin_location_id' => $this->destinationLocation->id,
+            'destination_location_id' => $this->originLocation->id,
+            'transfer_date' => now()->format('Y-m-d'),
+            'created_by' => $this->user->id,
+        ]);
+        StockTransferItem::create([
+            'stock_transfer_id' => $other->id,
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+        ]);
+
+        $response = $this->actingAs($this->user)
+            ->getJson('/api/v1/stock-transfers?origin_location_id='.$this->originLocation->id.'&destination_location_id='.$otherLocation->id.'&search=Cabang+Barat');
+
+        $response->assertStatus(200);
+        $data = $response->json('data.data');
+        $this->assertCount(1, $data);
+        $this->assertSame('TRF-IDX-001', $data[0]['transfer_number']);
+        $this->assertSame(1, $data[0]['items_count']);
+        $this->assertEquals(4.0, (float) $data[0]['total_quantity']);
+        $this->assertEquals(60000.0, (float) $data[0]['total_amount']);
+        $this->assertCount(1, $data[0]['items']);
+        $this->assertSame('PRD-TEST', $data[0]['items'][0]['product']['sku']);
+
+        // Location filter matches either origin or destination
+        $locResponse = $this->actingAs($this->user)
+            ->getJson('/api/v1/stock-transfers?location_id='.$otherLocation->id);
+        $locResponse->assertStatus(200);
+        $this->assertCount(1, $locResponse->json('data.data'));
+    }
 }

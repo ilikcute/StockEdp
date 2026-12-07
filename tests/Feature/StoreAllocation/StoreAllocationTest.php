@@ -340,4 +340,48 @@ class StoreAllocationTest extends TestCase
             'condition' => 'GOOD',
         ]);
     }
+
+    public function test_store_allocation_index_returns_summary_totals_and_searches_by_serial_number(): void
+    {
+        $this->productA->update(['unit_price' => 25000]);
+
+        $viewPerm = Permission::firstOrCreate(
+            ['code' => PermissionCode::STORE_ALLOCATIONS_VIEW->value],
+            ['name' => 'Lihat Alokasi Toko', 'group' => 'store_allocations']
+        );
+        $this->technician->roles()->first()->permissions()->syncWithoutDetaching([$viewPerm->id]);
+
+        $payload = [
+            'store_id' => $this->store->id,
+            'technician_user_id' => $this->technician->id,
+            'technician_location_id' => $this->technicianLocation->id,
+            'allocated_at' => now()->toDateString(),
+            'notes' => 'Penggantian rutin cabang',
+            'items' => [
+                [
+                    'product_id' => $this->productA->id,
+                    'quantity' => 2,
+                    'serial_number' => 'SN-IDX-GOOD-777',
+                    'pulled_product_id' => $this->productB->id,
+                    'pulled_quantity' => 1,
+                    'pulled_serial_number' => 'SN-IDX-BAD-888',
+                    'defective_reason' => 'Layar mati',
+                ],
+            ],
+        ];
+
+        $this->actingAs($this->technician)->postJson('/api/v1/store-allocations', $payload)->assertStatus(201);
+
+        $response = $this->actingAs($this->technician)
+            ->getJson('/api/v1/store-allocations?search=SN-IDX-BAD-888');
+
+        $response->assertStatus(200);
+        $data = $response->json('data');
+        $this->assertCount(1, $data);
+        $this->assertSame(1, $data[0]['items_count']);
+        $this->assertEquals(2.0, (float) $data[0]['installed_quantity']);
+        $this->assertEquals(1.0, (float) $data[0]['pulled_quantity']);
+        $this->assertEquals(50000.0, (float) $data[0]['total_value']);
+        $this->assertSame('SN-IDX-GOOD-777', $data[0]['items'][0]['serial_number']);
+    }
 }

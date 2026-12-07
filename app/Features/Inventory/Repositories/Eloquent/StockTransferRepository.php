@@ -13,7 +13,9 @@ class StockTransferRepository implements StockTransferRepositoryInterface
 {
     public function getPaginatedTransfers(array $filters, string $sortField = 'id', string $sortDirection = 'desc', int $perPage = 15): LengthAwarePaginator
     {
-        $query = StockTransfer::with(['originLocation', 'destinationLocation', 'creator']);
+        $query = StockTransfer::with(['originLocation', 'destinationLocation', 'creator', 'items.product.unit'])
+            ->withCount('items')
+            ->withSum('items as total_quantity', 'quantity');
 
         $allowedLocations = auth()->user() ? auth()->user()->getAllowedLocationIds() : [];
         $query->where(function ($q) use ($allowedLocations) {
@@ -25,9 +27,30 @@ class StockTransferRepository implements StockTransferRepositoryInterface
             $query->where('status', $filters['status']);
         }
 
+        if (! empty($filters['origin_location_id'])) {
+            $query->where('origin_location_id', (int) $filters['origin_location_id']);
+        }
+
+        if (! empty($filters['destination_location_id'])) {
+            $query->where('destination_location_id', (int) $filters['destination_location_id']);
+        }
+
+        if (! empty($filters['location_id'])) {
+            $locationId = (int) $filters['location_id'];
+            $query->where(function ($q) use ($locationId) {
+                $q->where('origin_location_id', $locationId)
+                    ->orWhere('destination_location_id', $locationId);
+            });
+        }
+
         if (! empty($filters['search'])) {
             $search = addcslashes(trim((string) $filters['search']), '%_\\');
-            $query->where('transfer_number', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('transfer_number', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhereHas('originLocation', fn ($lq) => $lq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"))
+                    ->orWhereHas('destinationLocation', fn ($lq) => $lq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+            });
         }
 
         if (! empty($filters['start_date'])) {

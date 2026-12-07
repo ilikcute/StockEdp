@@ -22,59 +22,67 @@
             :to="detailTo"
             class="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
           >
-            Buka Halaman Dokumen / Post / Cetak →
+            {{ detailActionLabel }}
           </router-link>
         </div>
-        <table class="w-full text-left text-[11px] border-collapse">
-          <thead class="bg-gray-50/70 text-gray-500 border-b border-gray-100">
-            <tr>
-              <th class="py-1 px-2.5 w-8 text-center">
-                #
-              </th>
-              <th class="py-1 px-2.5">
-                SKU / Produk
-              </th>
-              <th class="py-1 px-2.5">
-                Lokasi Gudang
-              </th>
-              <th class="py-1 px-2.5 text-right">
-                Harga Satuan
-              </th>
-              <th class="py-1 px-2.5 text-right">
-                Kuantitas
-              </th>
-              <th class="py-1 px-2.5 text-right">
-                Subtotal
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100">
-            <tr
-              v-for="(line, lineIdx) in (item.items || [])"
-              :key="line.id"
-            >
-              <td class="py-1 px-2.5 text-center font-mono text-gray-400">
-                {{ lineIdx + 1 }}
-              </td>
-              <td class="py-1 px-2.5">
-                <span class="font-mono text-indigo-600 font-semibold mr-1.5">{{ line.product?.sku }}</span>
-                <span class="text-gray-900 font-medium">{{ line.product?.name }}</span>
-              </td>
-              <td class="py-1 px-2.5 text-gray-600">
-                {{ line.location?.code ? `${line.location.code} — ` : '' }}{{ line.location?.name || '-' }}
-              </td>
-              <td class="py-1 px-2.5 text-right font-mono text-gray-700">
-                {{ formatRupiah(line.product?.unit_price || 0) }}
-              </td>
-              <td class="py-1 px-2.5 text-right font-mono font-semibold text-gray-900">
-                {{ formatQuantity(line.quantity, false) }} {{ line.product?.unit?.symbol || line.product?.unit?.name || '' }}
-              </td>
-              <td class="py-1 px-2.5 text-right font-mono font-semibold text-indigo-700">
-                {{ formatRupiah(line.subtotal ?? 0) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <slot>
+          <table class="w-full text-left text-[11px] border-collapse">
+            <thead class="bg-gray-50/70 text-gray-500 border-b border-gray-100">
+              <tr>
+                <th class="py-1 px-2.5 w-8 text-center">
+                  #
+                </th>
+                <th class="py-1 px-2.5">
+                  SKU / Produk
+                </th>
+                <th class="py-1 px-2.5">
+                  {{ locationHeader }}
+                </th>
+                <th class="py-1 px-2.5 text-right">
+                  Harga Satuan
+                </th>
+                <th class="py-1 px-2.5 text-right">
+                  Kuantitas
+                </th>
+                <th class="py-1 px-2.5 text-right">
+                  Subtotal
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr
+                v-for="(line, lineIdx) in (item.items || [])"
+                :key="line.id"
+              >
+                <td class="py-1 px-2.5 text-center font-mono text-gray-400">
+                  {{ lineIdx + 1 }}
+                </td>
+                <td class="py-1 px-2.5">
+                  <span class="font-mono text-indigo-600 font-semibold mr-1.5">{{ line.product?.sku }}</span>
+                  <span class="text-gray-900 font-medium">{{ line.product?.name }}</span>
+                </td>
+                <td class="py-1 px-2.5 text-gray-600">
+                  {{ line.location ? `${line.location.code ? `${line.location.code} — ` : ''}${line.location.name || '-'}` : (fallbackLocationText || '-') }}
+                </td>
+                <td class="py-1 px-2.5 text-right font-mono text-gray-700">
+                  {{ formatRupiah(line.product?.unit_price || 0) }}
+                </td>
+                <td class="py-1 px-2.5 text-right font-mono font-semibold text-gray-900">
+                  <div>{{ formatQuantity(line.quantity, false) }} {{ line.product?.unit?.symbol || line.product?.unit?.name || '' }}</div>
+                  <div
+                    v-if="line.received_quantity !== null && line.received_quantity !== undefined"
+                    class="text-[10px] font-normal text-emerald-700"
+                  >
+                    Diterima: {{ formatQuantity(line.received_quantity, false) }}
+                  </div>
+                </td>
+                <td class="py-1 px-2.5 text-right font-mono font-semibold text-indigo-700">
+                  {{ formatRupiah(line.subtotal ?? 0) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </slot>
       </div>
     </td>
   </tr>
@@ -103,6 +111,18 @@ defineProps({
     extraSummary: {
         type: String,
         default: '',
+    },
+    locationHeader: {
+        type: String,
+        default: 'Lokasi Gudang',
+    },
+    fallbackLocationText: {
+        type: String,
+        default: '',
+    },
+    detailActionLabel: {
+        type: String,
+        default: 'Buka Halaman Dokumen / Post / Cetak →',
     },
 });
 </script>

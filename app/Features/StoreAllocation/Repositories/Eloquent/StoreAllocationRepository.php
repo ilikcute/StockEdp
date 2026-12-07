@@ -20,7 +20,7 @@ class StoreAllocationRepository implements StoreAllocationRepositoryInterface
             'creator',
             'items.product.unit',
             'items.pulledProduct.unit',
-        ]);
+        ])->withCount('items');
 
         if (! empty($filters['scoped_user_id'])) {
             $scopedUserId = (int) $filters['scoped_user_id'];
@@ -37,8 +37,10 @@ class StoreAllocationRepository implements StoreAllocationRepositoryInterface
             $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('allocation_number', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
                     ->orWhereHas('store', fn ($sq) => $sq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"))
-                    ->orWhereHas('technician', fn ($tq) => $tq->where('name', 'like', "%{$search}%"));
+                    ->orWhereHas('technician', fn ($tq) => $tq->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('items', fn ($iq) => $iq->where('serial_number', 'like', "%{$search}%")->orWhere('pulled_serial_number', 'like', "%{$search}%"));
             });
         }
 

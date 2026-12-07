@@ -91,7 +91,7 @@ export function useDocumentList({ store, fetch, collection, extraFilters = ref({
     const summarizeFirstProduct = (docItem) => {
         const items = docItem?.items || [];
         if (items.length === 0) return `${docItem.items_count ?? 0} item`;
-        const first = items[0].product?.name || items[0].product?.sku || 'Produk';
+        const first = items[0].product?.name || items[0].product?.sku || items[0].product_name || items[0].product_sku || 'Produk';
         return items.length > 1 ? `${first} (+${items.length - 1} lain)` : first;
     };
 

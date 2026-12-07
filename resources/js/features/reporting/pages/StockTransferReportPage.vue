@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="transferHubTabs" />
+
     <!-- TOP Header Compact -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -18,10 +20,10 @@
                 d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
               />
             </svg>
-            Laporan Transfer Stok
+            Laporan Rincian Transfer Per Barang
           </h1>
           <p class="text-[11px] text-gray-500 mt-0.5">
-            Laporan antar lokasi berdasarkan waktu pengiriman (SENT_AT) atau penerimaan (RECEIVED_AT).
+            Tampilan datar per item transfer (SENT_AT / RECEIVED_AT) &amp; ekspor CSV/XLSX. Pakai tab Mode Dokumen untuk Draft/Kirim/Terima.
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -99,12 +101,14 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStockTransferReportStore } from '../stores/useStockTransferReportStore';
 import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsStore';
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import { cleanReportFilters, cleanReportExportFilters, validatePeriod } from '../utils/reportHelpers';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { getStockTransferHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import StockTransferReportFilters from '../components/transfer/StockTransferReportFilters.vue';
 import StockTransferReportTable from '../components/transfer/StockTransferReportTable.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
@@ -138,6 +142,16 @@ const filters = reactive({ ...defaultFilters });
 const productSearch = ref('');
 const localValidationError = ref('');
 const hasFetched = ref(false);
+
+const transferHubTabs = computed(() =>
+    getStockTransferHubTabs({
+        search: filters.search,
+        origin_location_id: filters.origin_location_id,
+        destination_location_id: filters.destination_location_id,
+        start_date: filters.start_date,
+        end_date: filters.end_date,
+    })
+);
 
 let debounceTimer = null;
 const debouncedFetch = () => {
@@ -237,6 +251,10 @@ onMounted(async () => {
     }
     if (route.query.search) {
         filters.search = String(route.query.search);
+    }
+    if (route.query.start_date && route.query.end_date) {
+        filters.start_date = String(route.query.start_date);
+        filters.end_date = String(route.query.end_date);
     }
     await masterStore.fetchBaseOptions();
     fetchData(1);

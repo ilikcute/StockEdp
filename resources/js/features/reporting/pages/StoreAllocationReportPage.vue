@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="allocationHubTabs" />
+
     <!-- 1. Top Header & Filter Toolbar -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Controls Row -->
@@ -23,7 +25,7 @@
             Laporan Histori Kerusakan & Alokasi Toko
           </h1>
           <p class="text-[11px] text-gray-500 mt-0.5">
-            Analisis tren alokasi, peringkat pengeluaran item terbesar, dan toko dengan pembebanan tertinggi.
+            Analisis tren alokasi, rincian item &amp; ekspor CSV/XLSX. Pakai tab Mode Dokumen untuk catat &amp; lihat dokumen alokasi.
           </p>
         </div>
 
@@ -1225,15 +1227,19 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { useStoreAllocationReportStore } from '../stores/useStoreAllocationReportStore';
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import { storeApi } from '@/features/store/api/store_api';
 import { reportingApi } from '../api/reportingApi';
 import { formatQuantity, formatRupiah } from '@/shared/utils/formatters';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { getStoreAllocationHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import ReportExportControl from '../components/ReportExportControl.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 
+const route = useRoute();
 const store = useStoreAllocationReportStore();
 const exportStore = useReportCsvExportStore();
 
@@ -1248,6 +1254,15 @@ const filters = reactive({
     product_id: '',
     search: '',
 });
+
+const allocationHubTabs = computed(() =>
+    getStoreAllocationHubTabs({
+        search: filters.search,
+        store_id: filters.store_id,
+        start_date: filters.start_date,
+        end_date: filters.end_date,
+    })
+);
 
 // Ranking Sort Controls
 const topProductSort = ref('quantity'); // 'quantity' | 'value'
@@ -1523,6 +1538,18 @@ const formatMonthLabel = (periodMonth) => {
 };
 
 onMounted(() => {
+    if (route.query.store_id) {
+        filters.store_id = String(route.query.store_id);
+    }
+    if (route.query.search) {
+        filters.search = String(route.query.search);
+    }
+    if (route.query.start_date && route.query.end_date) {
+        filters.start_date = String(route.query.start_date);
+        filters.end_date = String(route.query.end_date);
+        selectedPreset.value = 'custom';
+        showDateFilter.value = true;
+    }
     loadStores();
     fetchData(1);
 });
