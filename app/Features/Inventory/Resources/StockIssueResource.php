@@ -35,6 +35,17 @@ class StockIssueResource extends JsonResource
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'items_count' => $this->relationLoaded('items') ? $this->items->count() : (int) ($this->items_count ?? 0),
+            'total_quantity' => $this->relationLoaded('items')
+                ? (string) $this->items->reduce(fn ($sum, $i) => bcadd($sum, (string) $i->quantity, 4), '0.0000')
+                : (string) ($this->total_quantity ?? '0.0000'),
+            'total_amount' => $this->whenLoaded(
+                'items',
+                fn () => (float) $this->items->reduce(
+                    fn ($sum, $i) => bcadd($sum, bcmul((string) $i->quantity, (string) ($i->product?->unit_price ?? '0'), 2), 2),
+                    '0.00'
+                )
+            ),
             'items' => StockIssueItemResource::collection($this->whenLoaded('items')),
             'creator' => [
                 'id' => $this->creator->id ?? null,

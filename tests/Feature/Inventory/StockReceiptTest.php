@@ -185,4 +185,63 @@ class StockReceiptTest extends TestCase
         // Wait, Action throw InvalidArgumentException which will cause 500 error on API if we don't catch it.
         // We should handle it properly or expect 500 for now since it's a domain boundary.
     }
+
+    public function test_index_searches_memo_number_and_supplier_name_filters_location_and_returns_item_summary()
+    {
+        $namedSupplier = Supplier::factory()->create(['name' => 'PT Mitra Terminal', 'is_active' => true]);
+        $otherSupplier = Supplier::factory()->create(['name' => 'CV Vendor Lain', 'is_active' => true]);
+        $secondLocation = Location::factory()->create(['is_active' => true]);
+        $this->admin->locations()->attach($secondLocation);
+
+        $target = StockReceipt::create([
+            'receipt_number' => 'RC-202612-0001',
+            'memo_number' => 'SPB-GA-9988',
+            'supplier_id' => $namedSupplier->id,
+            'status' => ReceiptStatus::DRAFT->value,
+            'date' => '2026-12-01',
+            'created_by' => $this->admin->id,
+        ]);
+        $target->items()->create([
+            'product_id' => $this->product1->id,
+            'location_id' => $this->location->id,
+            'quantity' => '4.0000',
+        ]);
+
+        $other = StockReceipt::create([
+            'receipt_number' => 'RC-202612-0002',
+            'memo_number' => 'SPB-GA-1111',
+            'supplier_id' => $otherSupplier->id,
+            'status' => ReceiptStatus::POSTED->value,
+            'date' => '2026-12-02',
+            'created_by' => $this->admin->id,
+        ]);
+        $other->items()->create([
+            'product_id' => $this->product2->id,
+            'location_id' => $secondLocation->id,
+            'quantity' => '2.0000',
+        ]);
+
+        // Search by SPB / memo_number
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson('/api/v1/stock-receipts?search=9988')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.data')
+            ->assertJsonPath('data.data.0.receipt_number', 'RC-202612-0001')
+            ->assertJsonPath('data.data.0.items_count', 1)
+            ->assertJsonCount(1, 'data.data.0.items');
+
+        // Search by supplier name
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson('/api/v1/stock-receipts?search=Mitra Terminal')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.data')
+            ->assertJsonPath('data.data.0.receipt_number', 'RC-202612-0001');
+
+        // Filter by location_id
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson("/api/v1/stock-receipts?location_id={$secondLocation->id}")
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.data')
+            ->assertJsonPath('data.data.0.receipt_number', 'RC-202612-0002');
+    }
 }

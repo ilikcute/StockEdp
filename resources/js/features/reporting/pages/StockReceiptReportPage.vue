@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="receiptHubTabs" />
+
     <!-- TOP Header Compact -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -18,10 +20,10 @@
                 d="M19 14l-7 7m0 0l-7-7m7 7V3"
               />
             </svg>
-            Laporan Penerimaan Stok
+            Laporan Rincian Penerimaan Per Barang
           </h1>
           <p class="text-[11px] text-gray-500 mt-0.5">
-            Periode laporan menggunakan waktu posting movement penerimaan (MOVEMENT_POSTED_AT).
+            Tampilan datar per item yang sudah diposting (MOVEMENT_POSTED_AT) &amp; ekspor CSV/XLSX. Pakai tab Mode Dokumen untuk Draft/Post.
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -104,12 +106,14 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStockReceiptReportStore } from '../stores/useStockReceiptReportStore';
 import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsStore';
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import { cleanReportFilters, cleanReportExportFilters, validatePeriod } from '../utils/reportHelpers';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { getStockReceiptHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import StockReceiptReportFilters from '../components/receipt/StockReceiptReportFilters.vue';
 import StockReceiptReportTable from '../components/receipt/StockReceiptReportTable.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
@@ -142,6 +146,16 @@ const productSearch = ref('');
 const supplierSearch = ref('');
 const localValidationError = ref('');
 const hasFetched = ref(false);
+
+const receiptHubTabs = computed(() =>
+    getStockReceiptHubTabs({
+        search: filters.search,
+        location_id: filters.location_id,
+        supplier_id: filters.supplier_id,
+        start_date: filters.start_date,
+        end_date: filters.end_date,
+    })
+);
 
 let debounceTimer = null;
 const debouncedFetch = () => {
@@ -255,8 +269,21 @@ onMounted(async () => {
     if (route.query.search) {
         filters.search = String(route.query.search);
     }
+    if (route.query.start_date && route.query.end_date) {
+        filters.start_date = String(route.query.start_date);
+        filters.end_date = String(route.query.end_date);
+    }
     await masterStore.fetchBaseOptions();
     await masterStore.searchSuppliers('');
+    if (route.query.supplier_id) {
+        filters.supplier_id = String(route.query.supplier_id);
+        const matched = masterStore.suppliers.find(
+            (sup) => String(sup.id) === String(route.query.supplier_id)
+        );
+        if (matched) {
+            supplierSearch.value = matched.name;
+        }
+    }
     fetchData(1);
 });
 </script>

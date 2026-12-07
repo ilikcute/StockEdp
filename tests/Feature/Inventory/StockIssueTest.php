@@ -220,4 +220,44 @@ class StockIssueTest extends TestCase
             'department_id' => $dept->id,
         ]);
     }
+
+    public function test_index_filters_by_location_and_returns_item_summary()
+    {
+        $secondLocation = Location::factory()->create(['is_active' => true]);
+        $this->admin->locations()->attach($secondLocation);
+
+        $issue1 = StockIssue::create([
+            'issue_number' => 'IS-202612-0001',
+            'purpose' => 'Operasional Cabang A',
+            'status' => IssueStatus::DRAFT->value,
+            'date' => '2026-12-01',
+            'created_by' => $this->admin->id,
+        ]);
+        $issue1->items()->create([
+            'product_id' => $this->product->id,
+            'location_id' => $this->location->id,
+            'quantity' => '3.0000',
+        ]);
+
+        $issue2 = StockIssue::create([
+            'issue_number' => 'IS-202612-0002',
+            'purpose' => 'Operasional Cabang B',
+            'status' => IssueStatus::POSTED->value,
+            'date' => '2026-12-02',
+            'created_by' => $this->admin->id,
+        ]);
+        $issue2->items()->create([
+            'product_id' => $this->product->id,
+            'location_id' => $secondLocation->id,
+            'quantity' => '7.0000',
+        ]);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson("/api/v1/stock-issues?location_id={$secondLocation->id}")
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.data')
+            ->assertJsonPath('data.data.0.issue_number', 'IS-202612-0002')
+            ->assertJsonPath('data.data.0.items_count', 1)
+            ->assertJsonCount(1, 'data.data.0.items');
+    }
 }

@@ -30,7 +30,7 @@ class StockIssueController extends Controller
     {
         Gate::authorize('viewAny', StockIssue::class);
 
-        $filters = $request->only(['status', 'start_date', 'end_date', 'search', 'department_id']);
+        $filters = $request->only(['status', 'location_id', 'start_date', 'end_date', 'search', 'department_id']);
         $sortField = $request->input('sort_field', 'created_at');
         $sortDirection = $request->input('sort_direction', 'desc');
         $perPage = max(1, min(100, (int) $request->input('per_page', 15)));

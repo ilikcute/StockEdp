@@ -13,7 +13,9 @@ class StockReceiptRepository implements StockReceiptRepositoryInterface
 {
     public function getPaginatedReceipts(array $filters, string $sortField, string $sortDirection, int $perPage): LengthAwarePaginator
     {
-        $query = StockReceipt::with(['supplier', 'creator']);
+        $query = StockReceipt::with(['supplier', 'creator', 'items.product.unit', 'items.location'])
+            ->withCount('items')
+            ->withSum('items as total_quantity', 'quantity');
 
         $allowedLocations = auth()->user() ? auth()->user()->getAllowedLocationIds() : [];
         $query->whereDoesntHave('items', function ($q) use ($allowedLocations) {
@@ -28,6 +30,13 @@ class StockReceiptRepository implements StockReceiptRepositoryInterface
             $query->where('supplier_id', $filters['supplier_id']);
         }
 
+        if (! empty($filters['location_id'])) {
+            $locationId = (int) $filters['location_id'];
+            $query->whereHas('items', function ($q) use ($locationId) {
+                $q->where('location_id', $locationId);
+            });
+        }
+
         if (! empty($filters['start_date'])) {
             $query->whereDate('date', '>=', $filters['start_date']);
         }
@@ -40,7 +49,11 @@ class StockReceiptRepository implements StockReceiptRepositoryInterface
             $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('receipt_number', 'like', "%{$search}%")
-                    ->orWhere('notes', 'like', "%{$search}%");
+                    ->orWhere('memo_number', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhereHas('supplier', function ($sq) use ($search) {
+                        $sq->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 

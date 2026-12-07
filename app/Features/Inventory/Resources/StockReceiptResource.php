@@ -43,6 +43,17 @@ class StockReceiptResource extends JsonResource
                 'name' => $this->creator->name ?? null,
             ],
 
+            'items_count' => $this->relationLoaded('items') ? $this->items->count() : (int) ($this->items_count ?? 0),
+            'total_quantity' => $this->relationLoaded('items')
+                ? (string) $this->items->reduce(fn ($sum, $i) => bcadd($sum, (string) $i->quantity, 4), '0.0000')
+                : (string) ($this->total_quantity ?? '0.0000'),
+            'total_amount' => $this->whenLoaded(
+                'items',
+                fn () => (float) $this->items->reduce(
+                    fn ($sum, $i) => bcadd($sum, bcmul((string) $i->quantity, (string) ($i->product?->unit_price ?? '0'), 2), 2),
+                    '0.00'
+                )
+            ),
             'items' => StockReceiptItemResource::collection($this->whenLoaded('items')),
         ];
     }

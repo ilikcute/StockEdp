@@ -13,7 +13,9 @@ class StockIssueRepository implements StockIssueRepositoryInterface
 {
     public function getPaginatedIssues(array $filters, string $sortField, string $sortDirection, int $perPage): LengthAwarePaginator
     {
-        $query = StockIssue::with(['creator', 'department']);
+        $query = StockIssue::with(['creator', 'department', 'items.product.unit', 'items.location'])
+            ->withCount('items')
+            ->withSum('items as total_quantity', 'quantity');
 
         $allowedLocations = auth()->user() ? auth()->user()->getAllowedLocationIds() : [];
         $query->whereDoesntHave('items', function ($q) use ($allowedLocations) {
@@ -26,6 +28,13 @@ class StockIssueRepository implements StockIssueRepositoryInterface
 
         if (! empty($filters['department_id'])) {
             $query->where('department_id', $filters['department_id']);
+        }
+
+        if (! empty($filters['location_id'])) {
+            $locationId = (int) $filters['location_id'];
+            $query->whereHas('items', function ($q) use ($locationId) {
+                $q->where('location_id', $locationId);
+            });
         }
 
         if (! empty($filters['start_date'])) {

@@ -113,6 +113,53 @@ export function getReplenishmentHubTabs(locationId) {
     ];
 }
 
+function buildDocumentModeHubTabs({ listPath, reportPath, listPerm, reportPerm, filters = {} }) {
+    const query = {};
+    if (filters.search) query.search = String(filters.search);
+    if (filters.location_id) query.location_id = String(filters.location_id);
+    if (filters.supplier_id) query.supplier_id = String(filters.supplier_id);
+    if (filters.start_date && filters.end_date) {
+        query.start_date = String(filters.start_date);
+        query.end_date = String(filters.end_date);
+    }
+    const cleanQuery = Object.keys(query).length > 0 ? query : undefined;
+
+    return [
+        {
+            label: 'Mode Dokumen (Input & Post)',
+            to: { path: listPath, query: cleanQuery },
+            matchPath: listPath,
+            permission: listPerm,
+        },
+        {
+            label: 'Rincian Per Barang & Ekspor',
+            to: { path: reportPath, query: cleanQuery },
+            matchPath: reportPath,
+            permission: reportPerm,
+        },
+    ];
+}
+
+export function getStockReceiptHubTabs(filters = {}) {
+    return buildDocumentModeHubTabs({
+        listPath: '/inventory/receipts',
+        reportPath: '/reports/stock-receipts',
+        listPerm: 'stock_receipts.view',
+        reportPerm: 'reports.stock_receipts.view',
+        filters,
+    });
+}
+
+export function getStockIssueHubTabs(filters = {}) {
+    return buildDocumentModeHubTabs({
+        listPath: '/inventory/issues',
+        reportPath: '/reports/stock-issues',
+        listPerm: 'stock_issues.view',
+        reportPerm: 'reports.stock_issues.view',
+        filters,
+    });
+}
+
 export function hasAnyPermission(authStore, permissions) {
     return permissions.some((permission) => authStore.hasPermission(permission));
 }

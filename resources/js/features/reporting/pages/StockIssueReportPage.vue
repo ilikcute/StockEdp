@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="issueHubTabs" />
+
     <!-- TOP Header Compact -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -18,10 +20,10 @@
                 d="M5 10l7-7m0 0l7 7m-7-7v18"
               />
             </svg>
-            Laporan Pengeluaran Stok
+            Laporan Rincian Pengeluaran Per Barang
           </h1>
           <p class="text-[11px] text-gray-500 mt-0.5">
-            Periode laporan menggunakan waktu posting movement pengeluaran (MOVEMENT_POSTED_AT).
+            Tampilan datar per item yang sudah diposting (MOVEMENT_POSTED_AT) &amp; ekspor CSV/XLSX. Pakai tab Mode Dokumen untuk Draft/Post.
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -99,12 +101,14 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStockIssueReportStore } from '../stores/useStockIssueReportStore';
 import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsStore';
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import { cleanReportFilters, cleanReportExportFilters, validatePeriod } from '../utils/reportHelpers';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { getStockIssueHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import StockIssueReportFilters from '../components/issue/StockIssueReportFilters.vue';
 import StockIssueReportTable from '../components/issue/StockIssueReportTable.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
@@ -135,6 +139,15 @@ const filters = reactive({ ...defaultFilters });
 const productSearch = ref('');
 const localValidationError = ref('');
 const hasFetched = ref(false);
+
+const issueHubTabs = computed(() =>
+    getStockIssueHubTabs({
+        search: filters.search,
+        location_id: filters.location_id,
+        start_date: filters.start_date,
+        end_date: filters.end_date,
+    })
+);
 
 let debounceTimer = null;
 const debouncedFetch = () => {
@@ -221,6 +234,10 @@ onMounted(async () => {
     }
     if (route.query.search) {
         filters.search = String(route.query.search);
+    }
+    if (route.query.start_date && route.query.end_date) {
+        filters.start_date = String(route.query.start_date);
+        filters.end_date = String(route.query.end_date);
     }
     await masterStore.fetchBaseOptions();
     fetchData(1);
