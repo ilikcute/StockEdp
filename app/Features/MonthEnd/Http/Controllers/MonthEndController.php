@@ -3,6 +3,8 @@
 namespace App\Features\MonthEnd\Http\Controllers;
 
 use App\Features\Auth\Enums\PermissionCode;
+use App\Features\Inventory\Enums\MovementType;
+use App\Features\Inventory\Models\StockMovement;
 use App\Features\MonthEnd\Actions\CloseInventoryPeriodAction;
 use App\Features\MonthEnd\Actions\ReopenInventoryPeriodAction;
 use App\Features\MonthEnd\Enums\PeriodStatus;
@@ -296,8 +298,53 @@ class MonthEndController extends Controller
 
         $this->applySnapshotFilters($query, $request, $period->id, $allowedLocationIds, includeCategoryAndSearch: true);
 
+        $adjRows = [];
+        if ($period->start_date && $period->end_date) {
+            $adjQuery = StockMovement::query()
+                ->whereBetween('occurred_at', [
+                    $period->start_date->toDateString().' 00:00:00',
+                    $period->end_date->toDateString().' 23:59:59',
+                ])
+                ->whereIn('movement_type', [
+                    MovementType::ADJUSTMENT_IN->value,
+                    MovementType::OPNAME_IN->value,
+                    MovementType::ADJUSTMENT_OUT->value,
+                    MovementType::OPNAME_OUT->value,
+                ]);
+
+            if ($allowedLocationIds !== null) {
+                $adjQuery->whereIn('location_id', $allowedLocationIds);
+            }
+            if ($request->filled('location_id')) {
+                $adjQuery->where('location_id', $request->input('location_id'));
+            }
+
+            $adjRows = $adjQuery
+                ->select([
+                    'product_id',
+                    'location_id',
+                    'condition',
+                    DB::raw("SUM(CASE WHEN movement_type IN ('ADJUSTMENT_IN', 'OPNAME_IN') THEN quantity ELSE 0 END) as adj_in"),
+                    DB::raw("SUM(CASE WHEN movement_type IN ('ADJUSTMENT_OUT', 'OPNAME_OUT') THEN quantity ELSE 0 END) as adj_out"),
+                ])
+                ->groupBy('product_id', 'location_id', 'condition')
+                ->toBase()
+                ->get();
+        }
+
+        $adjMap = [];
+        foreach ($adjRows as $adjRow) {
+            $key = "{$adjRow->product_id}_{$adjRow->location_id}_{$adjRow->condition}";
+            $adjMap[$key] = [
+                'in' => number_format((float) $adjRow->adj_in, 4, '.', ''),
+                'out' => number_format((float) $adjRow->adj_out, 4, '.', ''),
+            ];
+        }
+
         $cursor = $query
             ->select([
+                'inventory_period_snapshots.product_id',
+                'inventory_period_snapshots.location_id',
                 'products.sku',
                 'products.name as product_name',
                 'products.barcode',
@@ -322,15 +369,57 @@ class MonthEndController extends Controller
             ->cursor();
 
         $headers = [
-            'Periode', 'Kategori', 'SKU', 'Nama Produk', 'Barcode', 'Satuan',
-            'Kode Lokasi', 'Nama Lokasi', 'Kondisi',
-            'Saldo Awal', 'Masuk', 'Keluar', 'Penyesuaian', 'Saldo Akhir',
-            'Harga Satuan', 'Total Nilai',
+            'Periode',
+            'Kategori',
+            'SKU',
+            'Nama Produk',
+            'Barcode',
+            'Satuan',
+            'Kode Lokasi',
+            'Lokasi',
+            'Kondisi',
+            'Saldo Awal (Qty)',
+            'Saldo Awal (Rp)',
+            'Masuk (Qty)',
+            'Masuk (Rp)',
+            'Keluar (Qty)',
+            'Keluar (Rp)',
+            'Penyesuaian (Qty)',
+            'Penyesuaian (Rp)',
+            'Saldo Akhir (Qty)',
+            'Saldo Akhir (Rp)',
+            'Harga Satuan',
         ];
 
         $periodKey = $period->period_key;
-        $rows = (function () use ($cursor, $periodKey): \Generator {
+        $rows = (function () use ($cursor, $periodKey, $adjMap): \Generator {
             foreach ($cursor as $row) {
+                $key = "{$row->product_id}_{$row->location_id}_{$row->condition}";
+                $openingQty = number_format((float) $row->opening_balance, 4, '.', '');
+                $grossIn = number_format((float) $row->total_in, 4, '.', '');
+                $grossOut = number_format((float) $row->total_out, 4, '.', '');
+                $adjQty = number_format((float) $row->total_adjustment, 4, '.', '');
+                $closingQty = number_format((float) $row->closing_balance, 4, '.', '');
+                $unitPrice = number_format((float) $row->unit_price, 2, '.', '');
+
+                // Pisahkan adjustment dari Masuk/Keluar agar Saldo Awal + Masuk - Keluar + Penyesuaian = Saldo Akhir
+                if (isset($adjMap[$key])) {
+                    $pureIn = bcsub($grossIn, $adjMap[$key]['in'], 4);
+                    $pureOut = bcsub($grossOut, $adjMap[$key]['out'], 4);
+                } elseif (bccomp($adjQty, '0.0000', 4) > 0 && bccomp($grossIn, $adjQty, 4) >= 0) {
+                    $pureIn = bcsub($grossIn, $adjQty, 4);
+                    $pureOut = $grossOut;
+                } elseif (bccomp($adjQty, '0.0000', 4) < 0 && bccomp($grossOut, ltrim($adjQty, '-'), 4) >= 0) {
+                    $pureIn = $grossIn;
+                    $pureOut = bcsub($grossOut, ltrim($adjQty, '-'), 4);
+                } else {
+                    $pureIn = $grossIn;
+                    $pureOut = $grossOut;
+                }
+
+                $pureIn = bccomp($pureIn, '0.0000', 4) < 0 ? '0.0000' : $pureIn;
+                $pureOut = bccomp($pureOut, '0.0000', 4) < 0 ? '0.0000' : $pureOut;
+
                 yield [
                     $periodKey,
                     $row->category_name,
@@ -341,13 +430,17 @@ class MonthEndController extends Controller
                     $row->location_code ?? '',
                     $row->location_name ?? '',
                     $row->condition === 'DEFECTIVE' ? 'RUSAK (DEFECTIVE)' : 'BAIK (GOOD)',
-                    (string) $row->opening_balance,
-                    (string) $row->total_in,
-                    (string) $row->total_out,
-                    (string) $row->total_adjustment,
-                    (string) $row->closing_balance,
-                    (string) $row->unit_price,
-                    (string) $row->total_value,
+                    $openingQty,
+                    bcmul($openingQty, $unitPrice, 2),
+                    $pureIn,
+                    bcmul($pureIn, $unitPrice, 2),
+                    $pureOut,
+                    bcmul($pureOut, $unitPrice, 2),
+                    $adjQty,
+                    bcmul($adjQty, $unitPrice, 2),
+                    $closingQty,
+                    number_format((float) $row->total_value, 2, '.', ''),
+                    $unitPrice,
                 ];
             }
         })();

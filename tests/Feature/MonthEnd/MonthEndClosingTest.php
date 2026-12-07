@@ -489,6 +489,75 @@ class MonthEndClosingTest extends TestCase
             ->assertJsonPath('data.pending_count', 0);
     }
 
+    public function test_export_separates_adjustments_from_in_out_and_outputs_20_columns_with_rupiah_values(): void
+    {
+        // Uji pemisahan Masuk/Keluar murni vs Penyesuaian netto (termasuk ketika ADJUSTMENT_IN dan ADJUSTMENT_OUT terjadi bersama)
+        // Saldo awal = 10, RECEIPT = +5, ISSUE = -2, ADJUSTMENT_IN = +8, ADJUSTMENT_OUT = -3 => Saldo akhir = 18
+        InventoryBalance::where('product_id', $this->product->id)
+            ->where('location_id', $this->warehouse->id)
+            ->where('condition', StockCondition::GOOD->value)
+            ->update(['quantity' => 18]);
+
+        $this->recordTestMovement(StockCondition::GOOD->value, MovementType::RECEIPT->value, '5.0000', '10.0000', '15.0000', '2026-10-05 10:00:00', 101);
+        $this->recordTestMovement(StockCondition::GOOD->value, MovementType::ISSUE->value, '2.0000', '15.0000', '13.0000', '2026-10-08 10:00:00', 102);
+        $this->recordTestMovement(StockCondition::GOOD->value, MovementType::ADJUSTMENT_IN->value, '8.0000', '13.0000', '21.0000', '2026-10-12 10:00:00', 103);
+        $this->recordTestMovement(StockCondition::GOOD->value, MovementType::ADJUSTMENT_OUT->value, '3.0000', '21.0000', '18.0000', '2026-10-15 10:00:00', 104);
+
+        $this->actingAs($this->admin)->postJson('/api/v1/month-end/periods/close', [
+            'year' => 2026,
+            'month' => 10,
+            'force' => true,
+        ])->assertStatus(200);
+
+        $period = InventoryPeriod::where('period_key', '2026-10')->firstOrFail();
+
+        $csvRes = $this->actingAs($this->admin)->get(
+            "/api/v1/month-end/periods/{$period->id}/export?format=csv&search={$this->product->sku}"
+        );
+        $csvRes->assertStatus(200);
+
+        $raw = ltrim($csvRes->streamedContent(), "\xEF\xBB\xBF");
+        $lines = array_values(array_filter(preg_split("/\r\n|\n|\r/", trim($raw))));
+        $this->assertCount(2, $lines);
+
+        $headers = str_getcsv($lines[0]);
+        $row = str_getcsv($lines[1]);
+
+        $this->assertSame([
+            'Periode', 'Kategori', 'SKU', 'Nama Produk', 'Barcode', 'Satuan',
+            'Kode Lokasi', 'Lokasi', 'Kondisi',
+            'Saldo Awal (Qty)', 'Saldo Awal (Rp)',
+            'Masuk (Qty)', 'Masuk (Rp)',
+            'Keluar (Qty)', 'Keluar (Rp)',
+            'Penyesuaian (Qty)', 'Penyesuaian (Rp)',
+            'Saldo Akhir (Qty)', 'Saldo Akhir (Rp)',
+            'Harga Satuan',
+        ], $headers);
+
+        $this->assertCount(20, $row);
+        $this->assertSame('2026-10', $row[0]);
+        $this->assertSame($this->product->sku, $row[2]);
+        $this->assertEquals('10.0000', $row[9]);     // Saldo Awal (Qty)
+        $this->assertEquals('2000000.00', $row[10]); // Saldo Awal (Rp) = 10 * 200.000
+        $this->assertEquals('5.0000', $row[11]);     // Masuk murni (Qty) = 5 (tanpa ADJUSTMENT_IN)
+        $this->assertEquals('1000000.00', $row[12]); // Masuk (Rp) = 5 * 200.000
+        $this->assertEquals('2.0000', $row[13]);     // Keluar murni (Qty) = 2 (tanpa ADJUSTMENT_OUT)
+        $this->assertEquals('400000.00', $row[14]);  // Keluar (Rp) = 2 * 200.000
+        $this->assertEquals('5.0000', $row[15]);     // Penyesuaian neto (Qty) = 8 - 3 = 5
+        $this->assertEquals('1000000.00', $row[16]); // Penyesuaian (Rp) = 5 * 200.000
+        $this->assertEquals('18.0000', $row[17]);    // Saldo Akhir (Qty) = 10 + 5 - 2 + 5
+        $this->assertEquals('3600000.00', $row[18]); // Saldo Akhir (Rp) = 2000000 + 1000000 - 400000 + 1000000
+        $this->assertEquals('200000.00', $row[19]);  // Harga Satuan
+
+        // Pastikan ekspor .xlsx juga ter-stream valid dengan filter yang sama
+        $xlsxRes = $this->actingAs($this->admin)->get(
+            "/api/v1/month-end/periods/{$period->id}/export?format=xlsx&search={$this->product->sku}"
+        );
+        $xlsxRes->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringStartsWith('PK', $xlsxRes->streamedContent());
+    }
+
     private function recordTestMovement(
         string $condition,
         string $movementType,
