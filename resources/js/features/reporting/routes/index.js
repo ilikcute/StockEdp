@@ -18,6 +18,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.inventory_balance.view',
+            title: 'Laporan Saldo Persediaan',
         },
     },
     {
@@ -27,6 +28,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.field_balances.view',
+            title: 'Laporan Saldo Teknisi Lapangan',
         },
     },
     {
@@ -36,6 +38,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.store_allocations.view',
+            title: 'Laporan Alokasi & Penarikan Toko',
         },
     },
     {
@@ -45,6 +48,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.low_stock.view',
+            title: 'Laporan Stok Minimum',
         },
     },
     {
@@ -54,6 +58,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.inventory_movement.view',
+            title: 'Analisis Pergerakan Stok (Slow & Fast Moving)',
         },
     },
     {
@@ -63,6 +68,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.stock_card.view',
+            title: 'Kartu Stok (Stock Card)',
         },
     },
     {
@@ -72,6 +78,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.stock_receipts.view',
+            title: 'Laporan Penerimaan Stok',
         },
     },
     {
@@ -81,6 +88,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.stock_issues.view',
+            title: 'Laporan Pengeluaran Stok',
         },
     },
     {
@@ -90,6 +98,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.stock_transfers.view',
+            title: 'Laporan Transfer Stok',
         },
     },
     {
@@ -99,6 +108,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.stock_adjustments.view',
+            title: 'Laporan Penyesuaian Stok',
         },
     },
     {
@@ -108,6 +118,7 @@ export const reportingRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'reports.stock_opnames.view',
+            title: 'Laporan Hasil Stock Opname',
         },
     },
 ];

@@ -1,12 +1,13 @@
 <template>
   <nav
     v-if="authStore.isAuthenticated"
-    class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pb-safe shadow-lg"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pb-safe shadow-lg"
     aria-label="Navigasi Bawah Mobile"
   >
-    <div class="grid grid-cols-5 h-14 items-center justify-around px-1 max-w-md mx-auto">
+    <div class="grid grid-flow-col auto-cols-fr h-14 items-center justify-around px-1 max-w-md mx-auto">
       <!-- 1. Dashboard -->
       <router-link
+        v-if="authStore.hasPermission('dashboard.view')"
         to="/dashboard"
         class="flex flex-col items-center justify-center py-1 text-[10px] font-medium transition-colors"
         :class="isRouteActive('/dashboard') ? 'text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'"
@@ -30,9 +31,10 @@
 
       <!-- 2. Master Data -->
       <router-link
-        to="/products"
+        v-if="firstMasterRoute"
+        :to="firstMasterRoute"
         class="flex flex-col items-center justify-center py-1 text-[10px] font-medium transition-colors"
-        :class="isRouteActive(['/products', '/categories', '/units', '/suppliers', '/locations', '/stores', '/departments']) ? 'text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'"
+        :class="isRouteActive(masterPaths) ? 'text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'"
       >
         <svg
           class="w-5 h-5 mb-0.5"
@@ -53,9 +55,10 @@
 
       <!-- 3. Persediaan / Transaksi -->
       <router-link
-        to="/inventory/transfers"
+        v-if="firstInventoryRoute"
+        :to="firstInventoryRoute"
         class="flex flex-col items-center justify-center py-1 text-[10px] font-medium transition-colors"
-        :class="isRouteActive(['/inventory/receipts', '/inventory/issues', '/inventory/transfers', '/inventory/adjustments', '/inventory/opnames', '/inventory/replenishment', '/inventory/store-allocations', '/inventory/movements']) ? 'text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'"
+        :class="isRouteActive(inventoryPaths) ? 'text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'"
       >
         <svg
           class="w-5 h-5 mb-0.5"
@@ -76,7 +79,8 @@
 
       <!-- 4. Laporan -->
       <router-link
-        to="/reports/inventory-balances"
+        v-if="firstReportRoute"
+        :to="firstReportRoute"
         class="flex flex-col items-center justify-center py-1 text-[10px] font-medium transition-colors"
         :class="isRouteActive(['/reports']) ? 'text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'"
       >
@@ -125,13 +129,32 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/features/auth/stores/use_auth_store';
+import {
+  masterNavLinks,
+  inventoryNavLinks,
+  inventoryReportNavLinks,
+  transactionReportNavLinks,
+  masterPaths,
+  resolveNavTarget,
+} from './navigationPermissions';
 
 const route = useRoute();
 const authStore = useAuthStore();
 
 const emit = defineEmits(['toggle-menu']);
+
+const inventoryPaths = inventoryNavLinks.map((item) => item.to);
+const firstPermittedPath = (links) => {
+  const match = links.find((item) => authStore.hasPermission(item.permission));
+  return match ? resolveNavTarget(authStore, match) : null;
+};
+
+const firstMasterRoute = computed(() => firstPermittedPath(masterNavLinks));
+const firstInventoryRoute = computed(() => firstPermittedPath(inventoryNavLinks));
+const firstReportRoute = computed(() => firstPermittedPath([...inventoryReportNavLinks, ...transactionReportNavLinks]));
 
 const isRouteActive = (paths) => {
   if (Array.isArray(paths)) {

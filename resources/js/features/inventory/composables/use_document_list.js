@@ -6,8 +6,10 @@ export function useDocumentList({ store, fetch, collection, extraFilters = ref({
 
     const searchQuery = ref('');
     const statusFilter = ref('');
+    const startDate = ref('');
+    const endDate = ref('');
 
-    watch([statusFilter, extraFilters], () => fetchData(1), { deep: true });
+    watch([statusFilter, startDate, endDate, extraFilters], () => fetchData(1), { deep: true });
 
     const fetchData = (page = 1) => {
         const extra = typeof extraFilters.value === 'object' ? extraFilters.value : {};
@@ -15,6 +17,8 @@ export function useDocumentList({ store, fetch, collection, extraFilters = ref({
             page,
             search: searchQuery.value,
             status: statusFilter.value,
+            start_date: startDate.value || undefined,
+            end_date: endDate.value || undefined,
             ...extra,
         });
     };
@@ -38,5 +42,15 @@ export function useDocumentList({ store, fetch, collection, extraFilters = ref({
         fetchData();
     });
 
-    return { store, searchQuery, statusFilter, fetchData, onSearch, changePage, hasPermission };
+    return {
+        store,
+        searchQuery,
+        statusFilter,
+        startDate,
+        endDate,
+        fetchData,
+        onSearch,
+        changePage,
+        hasPermission,
+    };
 }

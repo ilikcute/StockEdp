@@ -5,14 +5,25 @@
       :is="canNavigate('reports.inventory_balance.view') ? 'button' : 'div'"
       type="button"
       :class="[
-        'bg-white rounded-xl border border-rose-200 p-3 shadow-xs text-left transition-all',
+        'bg-white rounded-xl border p-3 shadow-xs text-left transition-all',
+        hasOutOfStock ? 'border-rose-200' : 'border-gray-200',
         canNavigate('reports.inventory_balance.view') ? 'hover:shadow-md cursor-pointer group focus:outline-none focus:ring-2 focus:ring-rose-500' : ''
       ]"
       @click="canNavigate('reports.inventory_balance.view') && navigateTo('reports.inventory-balances', locationId ? { location_id: locationId, zero_stock: 1 } : { zero_stock: 1 })"
     >
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-semibold text-rose-600 uppercase tracking-wider">Stok Habis (0)</span>
-        <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <span
+          :class="[
+            'text-[11px] font-semibold uppercase tracking-wider',
+            hasOutOfStock ? 'text-rose-600' : 'text-gray-500'
+          ]"
+        >Stok Habis (0)</span>
+        <div
+          :class="[
+            'w-7 h-7 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform',
+            hasOutOfStock ? 'bg-rose-50 text-rose-600' : 'bg-gray-100 text-gray-500'
+          ]"
+        >
           <svg
             class="w-3.5 h-3.5"
             fill="none"
@@ -31,11 +42,17 @@
       <div class="mt-1.5 flex items-baseline justify-between">
         <span
           id="stat-out-of-stock-count"
-          class="text-xl font-bold text-gray-900"
+          :class="[
+            'text-xl font-bold tabular-nums',
+            hasOutOfStock ? 'text-rose-700' : 'text-gray-900'
+          ]"
         >{{ data.out_of_stock_count || 0 }}</span>
         <span
           v-if="canNavigate('reports.inventory_balance.view')"
-          class="text-[11px] text-rose-600 font-medium group-hover:underline flex items-center gap-1"
+          :class="[
+            'text-[11px] font-medium group-hover:underline flex items-center gap-1',
+            hasOutOfStock ? 'text-rose-600' : 'text-gray-500'
+          ]"
         >
           Lihat &rarr;
         </span>
@@ -47,14 +64,25 @@
       :is="canNavigate('reports.low_stock.view') ? 'button' : 'div'"
       type="button"
       :class="[
-        'bg-white rounded-xl border border-amber-200 p-3 shadow-xs text-left transition-all',
+        'bg-white rounded-xl border p-3 shadow-xs text-left transition-all',
+        hasLowStock ? 'border-amber-200' : 'border-gray-200',
         canNavigate('reports.low_stock.view') ? 'hover:shadow-md cursor-pointer group focus:outline-none focus:ring-2 focus:ring-amber-500' : ''
       ]"
       @click="canNavigate('reports.low_stock.view') && navigateTo('reports.low-stock', locationId ? { location_id: locationId } : {})"
     >
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-semibold text-amber-600 uppercase tracking-wider">Di Bawah Min. Stok</span>
-        <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <span
+          :class="[
+            'text-[11px] font-semibold uppercase tracking-wider',
+            hasLowStock ? 'text-amber-600' : 'text-gray-500'
+          ]"
+        >Di Bawah Min. Stok</span>
+        <div
+          :class="[
+            'w-7 h-7 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform',
+            hasLowStock ? 'bg-amber-50 text-amber-600' : 'bg-gray-100 text-gray-500'
+          ]"
+        >
           <svg
             class="w-3.5 h-3.5"
             fill="none"
@@ -73,11 +101,17 @@
       <div class="mt-1.5 flex items-baseline justify-between">
         <span
           id="stat-low-stock-count"
-          class="text-xl font-bold text-gray-900"
+          :class="[
+            'text-xl font-bold tabular-nums',
+            hasLowStock ? 'text-amber-700' : 'text-gray-900'
+          ]"
         >{{ data.low_stock_count || 0 }}</span>
         <span
           v-if="canNavigate('reports.low_stock.view')"
-          class="text-[11px] text-amber-600 font-medium group-hover:underline flex items-center gap-1"
+          :class="[
+            'text-[11px] font-medium group-hover:underline flex items-center gap-1',
+            hasLowStock ? 'text-amber-600' : 'text-gray-500'
+          ]"
         >
           Laporan &rarr;
         </span>
@@ -89,14 +123,25 @@
       :is="canNavigate('stock_opnames.view') ? 'button' : 'div'"
       type="button"
       :class="[
-        'bg-white rounded-xl border border-purple-200 p-3 shadow-xs text-left transition-all',
+        'bg-white rounded-xl border p-3 shadow-xs text-left transition-all',
+        hasActiveOpname ? 'border-purple-200' : 'border-gray-200',
         canNavigate('stock_opnames.view') ? 'hover:shadow-md cursor-pointer group focus:outline-none focus:ring-2 focus:ring-purple-500' : ''
       ]"
       @click="canNavigate('stock_opnames.view') && navigateTo('stockOpnames')"
     >
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-semibold text-purple-600 uppercase tracking-wider">Opname Aktif</span>
-        <div class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <span
+          :class="[
+            'text-[11px] font-semibold uppercase tracking-wider',
+            hasActiveOpname ? 'text-purple-600' : 'text-gray-500'
+          ]"
+        >Opname Aktif</span>
+        <div
+          :class="[
+            'w-7 h-7 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform',
+            hasActiveOpname ? 'bg-purple-50 text-purple-600' : 'bg-gray-100 text-gray-500'
+          ]"
+        >
           <svg
             class="w-3.5 h-3.5"
             fill="none"
@@ -115,11 +160,17 @@
       <div class="mt-1.5 flex items-baseline justify-between">
         <span
           id="stat-active-opname-count"
-          class="text-xl font-bold text-gray-900"
+          :class="[
+            'text-xl font-bold tabular-nums',
+            hasActiveOpname ? 'text-purple-700' : 'text-gray-900'
+          ]"
         >{{ data.active_opname_count || 0 }}</span>
         <span
           v-if="canNavigate('stock_opnames.view')"
-          class="text-[11px] text-purple-600 font-medium group-hover:underline flex items-center gap-1"
+          :class="[
+            'text-[11px] font-medium group-hover:underline flex items-center gap-1',
+            hasActiveOpname ? 'text-purple-600' : 'text-gray-500'
+          ]"
         >
           Kelola &rarr;
         </span>
@@ -131,14 +182,25 @@
       :is="canNavigate('locations.view') ? 'button' : 'div'"
       type="button"
       :class="[
-        'bg-white rounded-xl border border-cyan-200 p-3 shadow-xs text-left transition-all',
+        'bg-white rounded-xl border p-3 shadow-xs text-left transition-all',
+        hasFrozenLocation ? 'border-cyan-200' : 'border-gray-200',
         canNavigate('locations.view') ? 'hover:shadow-md cursor-pointer group focus:outline-none focus:ring-2 focus:ring-cyan-500' : ''
       ]"
       @click="canNavigate('locations.view') && navigateTo('locations.index')"
     >
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-semibold text-cyan-600 uppercase tracking-wider">Lokasi Beku</span>
-        <div class="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <span
+          :class="[
+            'text-[11px] font-semibold uppercase tracking-wider',
+            hasFrozenLocation ? 'text-cyan-600' : 'text-gray-500'
+          ]"
+        >Lokasi Beku</span>
+        <div
+          :class="[
+            'w-7 h-7 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform',
+            hasFrozenLocation ? 'bg-cyan-50 text-cyan-600' : 'bg-gray-100 text-gray-500'
+          ]"
+        >
           <svg
             class="w-3.5 h-3.5"
             fill="none"
@@ -157,11 +219,17 @@
       <div class="mt-1.5 flex items-baseline justify-between">
         <span
           id="stat-frozen-location-count"
-          class="text-xl font-bold text-gray-900"
+          :class="[
+            'text-xl font-bold tabular-nums',
+            hasFrozenLocation ? 'text-cyan-700' : 'text-gray-900'
+          ]"
         >{{ data.frozen_location_count || 0 }}</span>
         <span
           v-if="canNavigate('locations.view')"
-          class="text-[11px] text-cyan-600 font-medium group-hover:underline flex items-center gap-1"
+          :class="[
+            'text-[11px] font-medium group-hover:underline flex items-center gap-1',
+            hasFrozenLocation ? 'text-cyan-600' : 'text-gray-500'
+          ]"
         >
           Lokasi &rarr;
         </span>
@@ -171,10 +239,11 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../auth/stores/use_auth_store';
 
-defineProps({
+const props = defineProps({
   data: {
     type: Object,
     default: () => ({
@@ -192,6 +261,11 @@ defineProps({
 
 const router = useRouter();
 const authStore = useAuthStore();
+
+const hasOutOfStock = computed(() => Number(props.data?.out_of_stock_count || 0) > 0);
+const hasLowStock = computed(() => Number(props.data?.low_stock_count || 0) > 0);
+const hasActiveOpname = computed(() => Number(props.data?.active_opname_count || 0) > 0);
+const hasFrozenLocation = computed(() => Number(props.data?.frozen_location_count || 0) > 0);
 
 const canNavigate = (permission) => {
   return authStore && authStore.hasPermission ? authStore.hasPermission(permission) : false;

@@ -1,4 +1,5 @@
-import { ref, reactive } from 'vue';
+import { ref, reactive, onBeforeUnmount } from 'vue';
+import axios from 'axios';
 import dashboardApi from '../api/dashboard_api';
 
 export function useDashboard() {
@@ -11,7 +12,16 @@ export function useDashboard() {
         period: '7d',
     });
 
+    let activeController = null;
+    let latestRequestSeq = 0;
+
     const fetchDashboard = async () => {
+        if (activeController) {
+            activeController.abort();
+        }
+        activeController = new AbortController();
+        const requestSeq = ++latestRequestSeq;
+
         loading.value = true;
         error.value = null;
 
@@ -24,19 +34,35 @@ export function useDashboard() {
                 params.period = filters.period;
             }
 
-            const response = await dashboardApi.getDashboard(params);
+            const response = await dashboardApi.getDashboard(params, {
+                signal: activeController.signal,
+            });
+            if (requestSeq !== latestRequestSeq) return;
+
             if (response?.data?.success) {
                 dashboardData.value = response.data.data;
             } else {
                 dashboardData.value = response?.data || null;
             }
         } catch (err) {
+            if (axios.isCancel(err) || err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') {
+                return;
+            }
+            if (requestSeq !== latestRequestSeq) return;
             console.error('Failed to load operational dashboard:', err);
             error.value = err.response?.data?.message || 'Gagal memuat data dashboard operasional.';
         } finally {
-            loading.value = false;
+            if (requestSeq === latestRequestSeq) {
+                loading.value = false;
+            }
         }
     };
+
+    onBeforeUnmount(() => {
+        if (activeController) {
+            activeController.abort();
+        }
+    });
 
     return {
         loading,

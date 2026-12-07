@@ -87,10 +87,13 @@
               value="IN_TRANSIT"
               :disabled="filters.date_basis === 'RECEIVED_AT'"
             >
-              IN_TRANSIT
+              Dikirim (In-Transit)
             </option>
             <option value="RECEIVED">
-              RECEIVED
+              Diterima
+            </option>
+            <option value="DISCREPANCY">
+              Selisih (Discrepancy)
             </option>
           </select>
         </div>

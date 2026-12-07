@@ -132,6 +132,7 @@ export function getDateBasisDescription(dateBasis) {
 export function getTransferStatusLabel(status) {
     if (status === 'IN_TRANSIT') return 'Dikirim';
     if (status === 'RECEIVED') return 'Diterima';
+    if (status === 'DISCREPANCY') return 'Selisih';
     return status;
 }
 

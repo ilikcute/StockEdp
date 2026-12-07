@@ -13,7 +13,7 @@
           <select
             id="dashboard-location-filter"
             :value="locationId"
-            class="w-full rounded-lg border border-gray-200 bg-white text-gray-900 text-xs px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            class="w-full rounded-lg border border-gray-200 bg-white text-gray-900 text-xs px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
             @change="handleLocationChange"
           >
             <option value="">
@@ -43,7 +43,7 @@
               :class="[
                 'px-2.5 py-1 text-xs font-medium rounded-md transition-all duration-150 cursor-pointer',
                 period === p.value
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               ]"
               @click="$emit('update:period', p.value)"
@@ -68,7 +68,7 @@
           id="refresh-dashboard-btn"
           type="button"
           :disabled="loading"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
           @click="$emit('refresh')"
         >
           <svg
@@ -103,7 +103,7 @@ const props = defineProps({
   dateTo: { type: String, default: '' },
 });
 
-const emit = defineEmits(['update:locationId', 'update:location-id', 'update:period', 'refresh']);
+const emit = defineEmits(['update:location-id', 'update:period', 'refresh']);
 
 const periods = [
   { value: 'today', label: 'Hari Ini' },
@@ -117,7 +117,7 @@ const dateRangeText = computed(() => {
   return `${props.dateFrom} s/d ${props.dateTo}`;
 });
 
-const hasUserSelected = ref(false);
+const hasInitializedDefault = ref(false);
 
 const findMainWarehouse = (locs) => {
   if (!locs || locs.length === 0) return null;
@@ -135,8 +135,7 @@ const findMainWarehouse = (locs) => {
 };
 
 const handleLocationChange = (event) => {
-  hasUserSelected.value = true;
-  emit('update:locationId', event.target.value);
+  hasInitializedDefault.value = true;
   emit('update:location-id', event.target.value);
 };
 
@@ -152,14 +151,14 @@ const formatLocationOption = (loc) => {
   return `${loc.code} — ${loc.name}${typeLabel}`;
 };
 
-// Set default location to main gudang when locations are loaded and no location has been selected yet
+// Auto-select main warehouse once on first location list load so user overrides are preserved
 watch(
   () => props.locations,
   (newLocations) => {
-    if (!hasUserSelected.value && (!props.locationId || props.locationId === '') && newLocations && newLocations.length > 0) {
+    if (!hasInitializedDefault.value && (!props.locationId || props.locationId === '') && newLocations && newLocations.length > 0) {
+      hasInitializedDefault.value = true;
       const mainWarehouse = findMainWarehouse(newLocations);
       if (mainWarehouse) {
-        emit('update:locationId', mainWarehouse.id);
         emit('update:location-id', mainWarehouse.id);
       }
     }

@@ -1,86 +1,129 @@
 <template>
   <div class="space-y-3">
     <!-- Top Header & Filter Toolbar (Compact) -->
-    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
-          <svg
-            class="w-4 h-4 text-blue-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-            />
-          </svg>
-          Daftar Transfer Stok Antar Gudang
-        </h1>
-        <p class="text-[11px] text-gray-500 mt-0.5">
-          Pencatatan perpindahan fisik stok barang antar lokasi dan penerimaan transfer.
-        </p>
-      </div>
-
-      <!-- Actions, Filter & Search (Unified in Top Header) -->
-      <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-        <!-- Search Input -->
-        <div class="w-full sm:w-56">
-          <input
-            id="search"
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cari Nomor Transfer..."
-            class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 px-2.5 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            @input="handleSearch"
-          >
+    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
+            <svg
+              class="w-4 h-4 text-blue-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+              />
+            </svg>
+            Daftar Transfer Stok Antar Gudang
+          </h1>
+          <p class="text-[11px] text-gray-500 mt-0.5">
+            Pencatatan perpindahan fisik stok barang antar lokasi dan penerimaan transfer.
+          </p>
         </div>
 
-        <!-- Status Filter -->
-        <select
-          v-model="statusFilter"
-          class="block rounded-lg border border-gray-300 bg-white py-1.5 pl-2.5 pr-8 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        <!-- Actions, Filter & Search -->
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <!-- Search Input -->
+          <div class="w-full sm:w-52">
+            <input
+              id="search"
+              v-model="searchQuery"
+              type="text"
+              placeholder="Cari Nomor Transfer..."
+              class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 px-2.5 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              @input="handleSearch"
+            >
+          </div>
+
+          <!-- Status Filter -->
+          <select
+            v-model="statusFilter"
+            class="block rounded-lg border border-gray-300 bg-white py-1.5 pl-2.5 pr-8 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            @change="fetchData(1)"
+          >
+            <option value="">
+              Semua Status
+            </option>
+            <option value="DRAFT">
+              Draft
+            </option>
+            <option value="IN_TRANSIT">
+              Dikirim / In-Transit
+            </option>
+            <option value="RECEIVED">
+              Diterima
+            </option>
+            <option value="DISCREPANCY">
+              Selisih (Discrepancy)
+            </option>
+            <option value="CANCELED">
+              Dibatalkan
+            </option>
+          </select>
+
+          <button
+            v-if="hasActiveFilters"
+            type="button"
+            class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-50 shadow-2xs cursor-pointer whitespace-nowrap"
+            title="Reset Filter"
+            @click="resetFilters"
+          >
+            Reset
+          </button>
+
+          <router-link
+            v-if="hasPermission('reports.stock_transfers.view')"
+            to="/reports/stock-transfers"
+            class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 shadow-2xs transition-colors whitespace-nowrap"
+          >
+            <span>Lap. &amp; Ekspor ↗</span>
+          </router-link>
+
+          <router-link
+            v-if="hasPermission('stock_transfers.create')"
+            to="/inventory/transfers/create"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Buat Transfer Baru</span>
+          </router-link>
+        </div>
+      </div>
+
+      <!-- Compact Date Range Row -->
+      <div class="border-t border-gray-100 pt-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-[11px] font-medium text-gray-500">Tanggal Transfer:</span>
+        <input
+          v-model="startDate"
+          type="date"
+          aria-label="Tanggal Mulai"
+          class="rounded-lg border border-gray-300 bg-white py-1 px-2 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
           @change="fetchData(1)"
         >
-          <option value="">
-            Semua Status
-          </option>
-          <option value="DRAFT">
-            Draft
-          </option>
-          <option value="IN_TRANSIT">
-            Dikirim / In-Transit
-          </option>
-          <option value="RECEIVED">
-            Diterima
-          </option>
-          <option value="CANCELED">
-            Dibatalkan
-          </option>
-        </select>
-
-        <router-link
-          v-if="hasPermission('stock_transfers.create')"
-          to="/inventory/transfers/create"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
+        <span class="text-gray-400 text-[11px]">s/d</span>
+        <input
+          v-model="endDate"
+          type="date"
+          aria-label="Tanggal Sampai"
+          class="rounded-lg border border-gray-300 bg-white py-1 px-2 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          @change="fetchData(1)"
         >
-          <svg
-            class="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          <span>Buat Transfer Baru</span>
-        </router-link>
       </div>
     </div>
 
@@ -286,6 +329,8 @@ const authStore = useAuthStore();
 
 const searchQuery = ref('');
 const statusFilter = ref('');
+const startDate = ref('');
+const endDate = ref('');
 
 const showDeleteModal = ref(false);
 const itemToDelete = ref(null);
@@ -318,7 +363,7 @@ const handleConfirmDelete = async () => {
 };
 
 const hasActiveFilters = computed(() => {
-  return Boolean(searchQuery.value || statusFilter.value);
+  return Boolean(searchQuery.value || statusFilter.value || startDate.value || endDate.value);
 });
 
 let debounceTimer = null;
@@ -332,7 +377,18 @@ const fetchData = (page = 1) => {
     page,
     search: searchQuery.value,
     status: statusFilter.value,
+    start_date: startDate.value || undefined,
+    end_date: endDate.value || undefined,
   });
+};
+
+const resetFilters = () => {
+  clearTimeout(debounceTimer);
+  searchQuery.value = '';
+  statusFilter.value = '';
+  startDate.value = '';
+  endDate.value = '';
+  fetchData(1);
 };
 
 const changePage = (page) => {

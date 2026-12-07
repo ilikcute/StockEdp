@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="hubTabs" />
+
     <!-- Top Header & Filter Toolbar (Compact) -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Header Row: Title & Primary Controls -->
@@ -503,6 +505,8 @@ import { useLowStockReportStore } from '../stores/useLowStockReportStore';
 import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsStore';
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import ReportExportControl from '../components/ReportExportControl.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { getReplenishmentHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
@@ -534,6 +538,8 @@ const filters = reactive({
     sort_order: 'desc',
     per_page: '15',
 });
+
+const hubTabs = computed(() => getReplenishmentHubTabs(filters.location_id));
 
 const activeExtraFiltersCount = computed(() => {
     let count = 0;

@@ -1,58 +1,75 @@
 <template>
   <div class="space-y-3">
-    <!-- Top Header Toolbar (Compact) -->
-    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
-          <svg
-            class="w-4 h-4 text-indigo-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
-            />
-          </svg>
-          Penyesuaian Stok (Stock Adjustment)
-        </h1>
-        <p class="text-[11px] text-gray-500 mt-0.5">
-          Daftar dokumen koreksi saldo stok karena barang ditemukan, rusak, kedaluwarsa, atau selisih fisik.
-        </p>
-      </div>
-
-      <!-- Actions -->
-      <div class="flex items-center gap-2">
-        <router-link
-          v-if="hasPermission('stock_adjustments.create')"
-          to="/inventory/adjustments/create"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
-        >
-          <svg
-            class="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          <span>Buat Adjustment Baru</span>
-        </router-link>
-      </div>
-    </div>
-
-    <!-- Quick Tab Filters & Filter Bar (Compact) -->
+    <!-- Top Header & Unified Filter Card (Compact) -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
-      <!-- Quick Tab Filters -->
-      <div class="border-b border-gray-100 pb-1.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
+            <svg
+              class="w-4 h-4 text-indigo-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+              />
+            </svg>
+            Penyesuaian Stok (Stock Adjustment)
+          </h1>
+          <p class="text-[11px] text-gray-500 mt-0.5">
+            Daftar dokumen koreksi saldo stok karena barang ditemukan, rusak, kedaluwarsa, atau selisih fisik.
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            v-if="hasActiveFilter"
+            type="button"
+            class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-50 shadow-2xs cursor-pointer whitespace-nowrap"
+            title="Reset Filter"
+            @click="resetFilters"
+          >
+            Reset
+          </button>
+
+          <router-link
+            v-if="hasPermission('reports.stock_adjustments.view')"
+            to="/reports/stock-adjustments"
+            class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 shadow-2xs transition-colors whitespace-nowrap"
+          >
+            <span>Lap. &amp; Ekspor ↗</span>
+          </router-link>
+
+          <router-link
+            v-if="hasPermission('stock_adjustments.create')"
+            to="/inventory/adjustments/create"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Buat Adjustment Baru</span>
+          </router-link>
+        </div>
+      </div>
+
+      <!-- Quick Status Tabs & Period Row -->
+      <div class="border-t border-b border-gray-100 py-1.5 flex flex-wrap items-center justify-between gap-2">
         <nav
           class="-mb-px flex space-x-4"
           aria-label="Tabs"
@@ -72,10 +89,27 @@
             {{ tab.name }}
           </button>
         </nav>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-[11px] font-medium text-gray-500">Tanggal:</span>
+          <input
+            v-model="startDate"
+            type="date"
+            aria-label="Tanggal Mulai"
+            class="rounded-lg border border-gray-300 bg-white py-1 px-2 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          >
+          <span class="text-gray-400 text-[11px]">s/d</span>
+          <input
+            v-model="endDate"
+            type="date"
+            aria-label="Tanggal Sampai"
+            class="rounded-lg border border-gray-300 bg-white py-1 px-2 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          >
+        </div>
       </div>
 
       <!-- Filters Section -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         <div>
           <label
             for="search"
@@ -159,28 +193,6 @@
               :value="loc.id"
             >
               {{ loc.name }}
-            </option>
-          </select>
-        </div>
-
-        <div>
-          <select
-            id="statusFilter"
-            v-model="statusFilter"
-            aria-label="Filter Status"
-            class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 pl-2.5 pr-8 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          >
-            <option value="">
-              Semua Status
-            </option>
-            <option value="DRAFT">
-              Draft
-            </option>
-            <option value="POSTED">
-              Diposting
-            </option>
-            <option value="CANCELED">
-              Dibatalkan
             </option>
           </select>
         </div>
@@ -406,6 +418,8 @@ const statusFilter = ref('');
 const directionFilter = ref('');
 const reasonFilter = ref('');
 const locationFilter = ref('');
+const startDate = ref('');
+const endDate = ref('');
 const activeTab = ref('ALL');
 
 const showDeleteModal = ref(false);
@@ -448,7 +462,15 @@ const tabs = [
 ];
 
 const hasActiveFilter = computed(() => {
-  return searchQuery.value || statusFilter.value || directionFilter.value || reasonFilter.value || locationFilter.value;
+  return Boolean(
+    searchQuery.value ||
+    statusFilter.value ||
+    directionFilter.value ||
+    reasonFilter.value ||
+    locationFilter.value ||
+    startDate.value ||
+    endDate.value
+  );
 });
 
 const selectTab = (tabValue) => {
@@ -462,8 +484,26 @@ const debouncedSearch = () => {
   debounceTimer = setTimeout(() => fetchData(1), 400);
 };
 
+const resetFilters = () => {
+  clearTimeout(debounceTimer);
+  const hadWatchedChange = Boolean(
+    statusFilter.value || directionFilter.value || reasonFilter.value || locationFilter.value || startDate.value || endDate.value
+  );
+  searchQuery.value = '';
+  statusFilter.value = '';
+  directionFilter.value = '';
+  reasonFilter.value = '';
+  locationFilter.value = '';
+  startDate.value = '';
+  endDate.value = '';
+  activeTab.value = 'ALL';
+  if (!hadWatchedChange) {
+    fetchData(1);
+  }
+};
+
 watch(searchQuery, debouncedSearch);
-watch([statusFilter, directionFilter, reasonFilter, locationFilter], () => {
+watch([statusFilter, directionFilter, reasonFilter, locationFilter, startDate, endDate], () => {
   if (statusFilter.value !== activeTab.value && activeTab.value !== 'ALL') {
     activeTab.value = statusFilter.value || 'ALL';
   }
@@ -478,6 +518,8 @@ const fetchData = (page = 1) => {
     direction: directionFilter.value,
     reason_code: reasonFilter.value,
     location_id: locationFilter.value,
+    start_date: startDate.value || undefined,
+    end_date: endDate.value || undefined,
   });
 };
 

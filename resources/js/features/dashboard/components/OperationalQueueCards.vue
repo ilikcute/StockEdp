@@ -5,7 +5,7 @@
         <div>
           <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
             <svg
-              class="w-4 h-4 text-blue-600"
+              class="w-4 h-4 text-indigo-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -26,140 +26,30 @@
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <!-- Receipt Drafts -->
         <component
-          :is="canNavigate('stock_receipts.view') ? 'button' : 'div'"
+          :is="canNavigate(item.permission) ? 'button' : 'div'"
+          v-for="item in queueItems"
+          :key="item.id"
           type="button"
           :class="[
-            'bg-gray-50/80 border border-gray-200 rounded-lg p-2 text-left transition-all',
-            canNavigate('stock_receipts.view') ? 'hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500' : ''
+            'rounded-lg p-2 text-left transition-all border',
+            item.count > 0 ? 'bg-indigo-50/40 border-indigo-200/80' : 'bg-gray-50/80 border-gray-200',
+            canNavigate(item.permission) ? 'hover:bg-indigo-50/70 hover:border-indigo-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-indigo-500' : ''
           ]"
-          @click="canNavigate('stock_receipts.view') && navigateTo('inventory.receipts')"
+          @click="canNavigate(item.permission) && navigateTo(item.routeName)"
         >
-          <span class="text-[10px] font-medium text-gray-500 block truncate">Draft Penerimaan</span>
+          <span class="text-[10px] font-medium text-gray-500 block truncate">{{ item.label }}</span>
           <div class="mt-1 flex items-baseline justify-between">
             <span
-              id="queue-receipt-draft-count"
-              class="text-base font-bold text-gray-900"
-            >{{ data.receipt_draft_count || 0 }}</span>
+              :id="item.id"
+              :class="[
+                'text-base font-bold tabular-nums',
+                item.count > 0 ? 'text-indigo-700' : 'text-gray-900'
+              ]"
+            >{{ item.count }}</span>
             <span
-              v-if="canNavigate('stock_receipts.view')"
-              class="text-[10px] text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform"
-            >&rarr;</span>
-          </div>
-        </component>
-
-        <!-- Issue Drafts -->
-        <component
-          :is="canNavigate('stock_issues.view') ? 'button' : 'div'"
-          type="button"
-          :class="[
-            'bg-gray-50/80 border border-gray-200 rounded-lg p-2 text-left transition-all',
-            canNavigate('stock_issues.view') ? 'hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500' : ''
-          ]"
-          @click="canNavigate('stock_issues.view') && navigateTo('inventory.issues')"
-        >
-          <span class="text-[10px] font-medium text-gray-500 block truncate">Draft Pengeluaran</span>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span
-              id="queue-issue-draft-count"
-              class="text-base font-bold text-gray-900"
-            >{{ data.issue_draft_count || 0 }}</span>
-            <span
-              v-if="canNavigate('stock_issues.view')"
-              class="text-[10px] text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform"
-            >&rarr;</span>
-          </div>
-        </component>
-
-        <!-- Transfers Awaiting Receipt -->
-        <component
-          :is="canNavigate('stock_transfers.view') ? 'button' : 'div'"
-          type="button"
-          :class="[
-            'bg-gray-50/80 border border-gray-200 rounded-lg p-2 text-left transition-all',
-            canNavigate('stock_transfers.view') ? 'hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500' : ''
-          ]"
-          @click="canNavigate('stock_transfers.view') && navigateTo('inventory.transfers')"
-        >
-          <span class="text-[10px] font-medium text-gray-500 block truncate">Transfer Dikirim</span>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span
-              id="queue-transfer-awaiting-receipt-count"
-              class="text-base font-bold text-gray-900"
-            >{{ data.transfer_awaiting_receipt_count || 0 }}</span>
-            <span
-              v-if="canNavigate('stock_transfers.view')"
-              class="text-[10px] text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform"
-            >&rarr;</span>
-          </div>
-        </component>
-
-        <!-- Adjustment Pending -->
-        <component
-          :is="canNavigate('stock_adjustments.view') ? 'button' : 'div'"
-          type="button"
-          :class="[
-            'bg-gray-50/80 border border-gray-200 rounded-lg p-2 text-left transition-all',
-            canNavigate('stock_adjustments.view') ? 'hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500' : ''
-          ]"
-          @click="canNavigate('stock_adjustments.view') && navigateTo('inventory.adjustments')"
-        >
-          <span class="text-[10px] font-medium text-gray-500 block truncate">Draft Penyesuaian</span>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span
-              id="queue-adjustment-pending-count"
-              class="text-base font-bold text-gray-900"
-            >{{ data.adjustment_pending_count || 0 }}</span>
-            <span
-              v-if="canNavigate('stock_adjustments.view')"
-              class="text-[10px] text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform"
-            >&rarr;</span>
-          </div>
-        </component>
-
-        <!-- Opname In Progress -->
-        <component
-          :is="canNavigate('stock_opnames.view') ? 'button' : 'div'"
-          type="button"
-          :class="[
-            'bg-gray-50/80 border border-gray-200 rounded-lg p-2 text-left transition-all',
-            canNavigate('stock_opnames.view') ? 'hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500' : ''
-          ]"
-          @click="canNavigate('stock_opnames.view') && navigateTo('stockOpnames')"
-        >
-          <span class="text-[10px] font-medium text-gray-500 block truncate">Opname Dihitung</span>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span
-              id="queue-opname-in-progress-count"
-              class="text-base font-bold text-gray-900"
-            >{{ data.opname_in_progress_count || 0 }}</span>
-            <span
-              v-if="canNavigate('stock_opnames.view')"
-              class="text-[10px] text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform"
-            >&rarr;</span>
-          </div>
-        </component>
-
-        <!-- Opname Awaiting Post -->
-        <component
-          :is="canNavigate('stock_opnames.view') ? 'button' : 'div'"
-          type="button"
-          :class="[
-            'bg-gray-50/80 border border-gray-200 rounded-lg p-2 text-left transition-all',
-            canNavigate('stock_opnames.view') ? 'hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-500' : ''
-          ]"
-          @click="canNavigate('stock_opnames.view') && navigateTo('stockOpnames')"
-        >
-          <span class="text-[10px] font-medium text-gray-500 block truncate">Opname Menunggu Post</span>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span
-              id="queue-opname-awaiting-post-count"
-              class="text-base font-bold text-gray-900"
-            >{{ data.opname_awaiting_post_count || 0 }}</span>
-            <span
-              v-if="canNavigate('stock_opnames.view')"
-              class="text-[10px] text-blue-600 font-semibold group-hover:translate-x-0.5 transition-transform"
+              v-if="canNavigate(item.permission)"
+              class="text-[10px] text-indigo-600 font-semibold group-hover:translate-x-0.5 transition-transform"
             >&rarr;</span>
           </div>
         </component>
@@ -169,10 +59,11 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../auth/stores/use_auth_store';
 
-defineProps({
+const props = defineProps({
   data: {
     type: Object,
     default: () => ({
@@ -188,6 +79,51 @@ defineProps({
 
 const router = useRouter();
 const authStore = useAuthStore();
+
+const queueItems = computed(() => [
+  {
+    id: 'queue-receipt-draft-count',
+    label: 'Draft Penerimaan',
+    count: Number(props.data?.receipt_draft_count || 0),
+    permission: 'stock_receipts.view',
+    routeName: 'inventory.receipts',
+  },
+  {
+    id: 'queue-issue-draft-count',
+    label: 'Draft Pengeluaran',
+    count: Number(props.data?.issue_draft_count || 0),
+    permission: 'stock_issues.view',
+    routeName: 'inventory.issues',
+  },
+  {
+    id: 'queue-transfer-awaiting-receipt-count',
+    label: 'Transfer Dikirim',
+    count: Number(props.data?.transfer_awaiting_receipt_count || 0),
+    permission: 'stock_transfers.view',
+    routeName: 'inventory.transfers',
+  },
+  {
+    id: 'queue-adjustment-pending-count',
+    label: 'Draft Penyesuaian',
+    count: Number(props.data?.adjustment_pending_count || 0),
+    permission: 'stock_adjustments.view',
+    routeName: 'inventory.adjustments',
+  },
+  {
+    id: 'queue-opname-in-progress-count',
+    label: 'Opname Dihitung',
+    count: Number(props.data?.opname_in_progress_count || 0),
+    permission: 'stock_opnames.view',
+    routeName: 'stockOpnames',
+  },
+  {
+    id: 'queue-opname-awaiting-post-count',
+    label: 'Opname Menunggu Post',
+    count: Number(props.data?.opname_awaiting_post_count || 0),
+    permission: 'stock_opnames.view',
+    routeName: 'stockOpnames',
+  },
+]);
 
 const canNavigate = (permission) => {
   return authStore && authStore.hasPermission ? authStore.hasPermission(permission) : false;

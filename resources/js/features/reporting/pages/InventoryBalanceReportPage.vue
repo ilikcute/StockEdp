@@ -1,7 +1,9 @@
 <template>
   <div class="space-y-3">
-    <!-- Top Header & Search Bar (Clean & Focused - Tanpa Filter di Halaman Depan) -->
-    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs">
+    <BaseHubTabs :tabs="balanceHubTabs" />
+
+    <!-- Top Header & Search Bar -->
+    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <!-- Title & Subtitle -->
         <div>
@@ -22,14 +24,14 @@
             <span>Laporan Saldo Stok Global</span>
           </h1>
           <p class="text-[11px] text-gray-500 mt-0.5">
-            Akumulasi total stok dan nilai persediaan per SKU, Kategori, dan Kondisi. Klik baris produk untuk melihat rincian lokasi penyimpanan.
+            Akumulasi total stok dan nilai persediaan per SKU, Kategori, Lokasi, dan Kondisi. Klik baris produk untuk rincian lokasi.
           </p>
         </div>
 
-        <!-- Controls: Search Input, Per Page & Export -->
+        <!-- Controls: Search, Filter Toggle, Reset, Refresh & Export -->
         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <!-- Search Input -->
-          <div class="relative w-full sm:w-64">
+          <div class="relative w-full sm:w-56">
             <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-gray-400">
               <svg
                 class="w-3.5 h-3.5"
@@ -63,24 +65,49 @@
             </button>
           </div>
 
-          <!-- Per Page Select -->
-          <select
-            v-model="filters.per_page"
-            class="rounded-lg border border-gray-300 bg-white py-1.5 pl-2 pr-6 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer text-gray-700"
+          <!-- Toggle Advanced Filters -->
+          <button
+            type="button"
+            :class="[
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-colors cursor-pointer whitespace-nowrap',
+              showAdvancedFilters || activeExtraFiltersCount > 0
+                ? 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
+                : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+            ]"
+            @click="showAdvancedFilters = !showAdvancedFilters"
           >
-            <option value="15">
-              15 / hal
-            </option>
-            <option value="25">
-              25 / hal
-            </option>
-            <option value="50">
-              50 / hal
-            </option>
-            <option value="100">
-              100 / hal
-            </option>
-          </select>
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+              />
+            </svg>
+            <span>Filter</span>
+            <span
+              v-if="activeExtraFiltersCount > 0"
+              class="inline-flex items-center justify-center px-1.5 py-0.2 text-[10px] font-bold text-white bg-indigo-600 rounded-full"
+            >
+              {{ activeExtraFiltersCount }}
+            </span>
+          </button>
+
+          <!-- Reset Filter -->
+          <button
+            v-if="isAnyFilterActive"
+            type="button"
+            class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-50 shadow-2xs cursor-pointer whitespace-nowrap"
+            title="Reset Semua Filter"
+            @click="resetAllFilters"
+          >
+            Reset
+          </button>
 
           <!-- Refresh Button -->
           <button
@@ -121,6 +148,135 @@
           />
         </div>
       </div>
+
+      <!-- Secondary Filter Row -->
+      <div
+        v-show="showAdvancedFilters"
+        class="border-t border-gray-100 pt-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Location Filter -->
+          <select
+            v-model="filters.location_id"
+            aria-label="Filter Lokasi"
+            class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-7 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          >
+            <option value="">
+              Semua Lokasi
+            </option>
+            <option
+              v-for="loc in masterStore.locations"
+              :key="loc.id"
+              :value="String(loc.id)"
+            >
+              {{ loc.code ? `${loc.code} — ` : '' }}{{ loc.name }}
+            </option>
+          </select>
+
+          <!-- Category Filter -->
+          <select
+            v-model="filters.category_id"
+            aria-label="Filter Kategori"
+            class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-7 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          >
+            <option value="">
+              Semua Kategori
+            </option>
+            <option
+              v-for="cat in masterStore.categories"
+              :key="cat.id"
+              :value="String(cat.id)"
+            >
+              {{ cat.name }}
+            </option>
+          </select>
+
+          <!-- Condition Filter -->
+          <select
+            v-model="filters.condition"
+            aria-label="Filter Kondisi"
+            class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-7 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          >
+            <option value="">
+              Semua Kondisi
+            </option>
+            <option value="GOOD">
+              Bagus (GOOD)
+            </option>
+            <option value="DEFECTIVE">
+              Rusak (DEFECTIVE)
+            </option>
+          </select>
+
+          <!-- Stock Status Filter -->
+          <select
+            v-model="filters.stock_status"
+            aria-label="Filter Ketersediaan Stok"
+            class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-7 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+          >
+            <option value="">
+              Semua Level Stok
+            </option>
+            <option value="positive">
+              Stok Tersedia (&gt; 0)
+            </option>
+            <option value="zero">
+              Stok Habis (0)
+            </option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] text-gray-500">Baris:</span>
+          <select
+            v-model="filters.per_page"
+            aria-label="Jumlah baris per halaman"
+            class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-6 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer text-gray-700"
+          >
+            <option value="15">
+              15 / hal
+            </option>
+            <option value="25">
+              25 / hal
+            </option>
+            <option value="50">
+              50 / hal
+            </option>
+            <option value="100">
+              100 / hal
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Drill-down Filter Banner -->
+    <div
+      v-if="filters.stock_status === 'zero' || filters.location_id"
+      class="bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold">Filter Aktif:</span>
+        <span
+          v-if="filters.stock_status === 'zero'"
+          class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px] font-semibold"
+        >
+          Stok Habis (0)
+        </span>
+        <span
+          v-if="filters.location_id"
+          class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800 text-[11px] font-semibold"
+        >
+          {{ selectedLocationLabel }}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 underline cursor-pointer"
+        @click="clearQueryFilters"
+      >
+        Reset ke Saldo Global
+      </button>
     </div>
 
     <!-- Error State -->
@@ -951,7 +1107,7 @@
                     type="button"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white font-semibold text-[10px] transition-colors shadow-2xs border border-indigo-200/80 cursor-pointer"
                     title="Filter tabel berdasarkan kategori ini"
-                    @click="filterByCategory(cat.category_name)"
+                    @click="filterByCategory(cat)"
                   >
                     <svg
                       class="w-3 h-3"
@@ -1013,17 +1169,25 @@
 </template>
 
 <script setup>
-import { onMounted, watch, reactive, ref } from 'vue';
+import { computed, onMounted, watch, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useInventoryBalanceReportStore } from '../stores/useInventoryBalanceReportStore';
+import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsStore';
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import ReportExportControl from '../components/ReportExportControl.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { balanceHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 import { formatRupiah, formatQuantity, rowNumber } from '@/shared/utils/formatters.js';
 
+const route = useRoute();
+const router = useRouter();
 const store = useInventoryBalanceReportStore();
+const masterStore = useReportFilterOptionsStore();
 const exportStore = useReportCsvExportStore();
 const reportKey = 'inventory-balances';
+const showAdvancedFilters = ref(false);
 
 // Modal Detail State
 const showDetailModal = ref(false);
@@ -1037,17 +1201,72 @@ function openLocationDetail(item) {
 // Modal Category Summary State
 const showCategoryModal = ref(false);
 
-function filterByCategory(categoryName) {
-    if (!categoryName || categoryName === 'Tanpa Kategori') return;
-    filters.search = categoryName;
+function filterByCategory(category) {
+    if (!category || category.category_name === 'Tanpa Kategori') return;
+    if (category.category_id) {
+        filters.category_id = String(category.category_id);
+        showAdvancedFilters.value = true;
+    } else if (category.category_name) {
+        filters.search = category.category_name;
+    }
     showCategoryModal.value = false;
 }
 
-// Filter State: Clean, focused on Search & Per Page (Tanpa filter di halaman depan)
 const filters = reactive({
     search: '',
     per_page: '15',
+    location_id: '',
+    category_id: '',
+    condition: '',
+    stock_status: '',
 });
+
+const selectedLocationLabel = computed(() => {
+    if (!filters.location_id) return '';
+    const loc = masterStore.locations.find((l) => String(l.id) === String(filters.location_id));
+    return loc ? (loc.code ? `${loc.code} — ${loc.name}` : loc.name) : `Lokasi #${filters.location_id}`;
+});
+
+const activeExtraFiltersCount = computed(() => {
+    let count = 0;
+    if (filters.location_id) count++;
+    if (filters.category_id) count++;
+    if (filters.condition) count++;
+    if (filters.stock_status) count++;
+    if (filters.per_page !== '15') count++;
+    return count;
+});
+
+const isAnyFilterActive = computed(() => Boolean(filters.search || activeExtraFiltersCount.value > 0));
+
+const syncFiltersFromQuery = () => {
+    filters.location_id = route.query.location_id ? String(route.query.location_id) : '';
+    filters.stock_status = route.query.zero_stock === '1' ? 'zero' : '';
+};
+
+const clearQueryFilters = () => {
+    filters.location_id = '';
+    if (filters.stock_status === 'zero') {
+        filters.stock_status = '';
+    }
+    if (route.query.location_id || route.query.zero_stock) {
+        router.replace({ query: {} });
+    }
+};
+
+const resetAllFilters = () => {
+    filters.search = '';
+    filters.per_page = '15';
+    filters.location_id = '';
+    filters.category_id = '';
+    filters.condition = '';
+    filters.stock_status = '';
+    if (route.query.location_id || route.query.zero_stock) {
+        router.replace({ query: {} });
+    } else {
+        fetchData(1);
+    }
+};
 
 let debounceTimer = null;
 const debouncedFetch = () => {
@@ -1056,14 +1275,35 @@ const debouncedFetch = () => {
 };
 
 watch(() => filters.search, debouncedFetch);
-watch(() => filters.per_page, () => fetchData(1));
+watch(
+    () => [filters.location_id, filters.category_id, filters.condition, filters.stock_status, filters.per_page],
+    () => fetchData(1)
+);
+watch(
+    () => [route.query.location_id, route.query.zero_stock],
+    () => {
+        syncFiltersFromQuery();
+    }
+);
+
+const buildFilterParams = () => {
+    const params = {
+        search: filters.search ? filters.search.trim() : '',
+    };
+    if (filters.location_id) params.location_id = filters.location_id;
+    if (filters.category_id) params.category_id = filters.category_id;
+    if (filters.condition) params.condition = filters.condition;
+    if (filters.stock_status === 'positive') params.positive_stock = '1';
+    if (filters.stock_status === 'zero') params.zero_stock = '1';
+    return params;
+};
 
 const fetchData = (page = 1) => {
     store.fetchBalances({
         page,
         view_mode: 'grouped',
-        search: filters.search ? filters.search.trim() : '',
         per_page: filters.per_page,
+        ...buildFilterParams(),
     });
 };
 
@@ -1071,8 +1311,9 @@ const exportCsv = async (format = 'xlsx') => {
     const exportFormat = typeof format === 'string' && (format.toLowerCase() === 'csv' || format.toLowerCase() === 'xlsx')
         ? format.toLowerCase()
         : 'xlsx';
+
     await exportStore.exportReport(reportKey, {
-        search: filters.search ? filters.search.trim() : '',
+        ...buildFilterParams(),
         format: exportFormat,
     });
 };
@@ -1084,7 +1325,12 @@ const changePage = (page) => {
     fetchData(page);
 };
 
-onMounted(() => {
+onMounted(async () => {
+    syncFiltersFromQuery();
+    if (filters.location_id || filters.stock_status) {
+        showAdvancedFilters.value = true;
+    }
+    await masterStore.fetchOptions();
     fetchData(1);
 });
 </script>

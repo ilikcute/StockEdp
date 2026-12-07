@@ -8,6 +8,7 @@ export const categoryRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'categories.view',
+            title: 'Master Kategori',
         },
     },
 ];

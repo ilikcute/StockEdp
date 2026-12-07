@@ -156,8 +156,8 @@
             >
               <router-link
                 v-if="authStore.hasPermission(item.permission)"
-                :to="item.to"
-                :class="navLinkClass(item.to)"
+                :to="resolveNavTarget(authStore, item)"
+                :class="navLinkClass(item)"
                 :title="isCollapsed ? item.label : ''"
                 @click="$emit('closeMobile')"
               >
@@ -261,6 +261,20 @@
                   />
                 </svg>
                 <svg
+                  v-else-if="item.to.includes('vendor-rmas')"
+                  class="w-4 h-4 shrink-0 text-rose-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"
+                  />
+                </svg>
+                <svg
                   v-else-if="item.to.includes('month-end')"
                   class="w-4 h-4 shrink-0 text-rose-500"
                   fill="none"
@@ -325,6 +339,12 @@
             v-show="!isCollapsed && isReportsOpen || isCollapsed"
             class="space-y-1 mt-0.5"
           >
+            <div
+              v-if="!isCollapsed && inventoryReportNavLinks.some((i) => authStore.hasPermission(i.permission))"
+              class="px-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-indigo-400/90"
+            >
+              Saldo &amp; Analisis
+            </div>
             <!-- Laporan Persediaan -->
             <template
               v-for="item in inventoryReportNavLinks"
@@ -332,8 +352,8 @@
             >
               <router-link
                 v-if="authStore.hasPermission(item.permission)"
-                :to="item.to"
-                :class="navLinkClass(item.to)"
+                :to="resolveNavTarget(authStore, item)"
+                :class="navLinkClass(item)"
                 :title="isCollapsed ? item.label : ''"
                 @click="$emit('closeMobile')"
               >
@@ -357,6 +377,12 @@
               </router-link>
             </template>
 
+            <div
+              v-if="!isCollapsed && transactionReportNavLinks.some((i) => authStore.hasPermission(i.permission))"
+              class="px-2.5 pt-2 text-[9px] font-bold uppercase tracking-wider text-slate-400"
+            >
+              Laporan Transaksi
+            </div>
             <!-- Laporan Transaksi -->
             <template
               v-for="item in transactionReportNavLinks"
@@ -364,8 +390,8 @@
             >
               <router-link
                 v-if="authStore.hasPermission(item.permission)"
-                :to="item.to"
-                :class="navLinkClass(item.to)"
+                :to="resolveNavTarget(authStore, item)"
+                :class="navLinkClass(item)"
                 :title="isCollapsed ? item.label : ''"
                 @click="$emit('closeMobile')"
               >
@@ -425,8 +451,8 @@
             >
               <router-link
                 v-if="authStore.hasPermission(item.permission)"
-                :to="item.to"
-                :class="navLinkClass(item.to)"
+                :to="resolveNavTarget(authStore, item)"
+                :class="navLinkClass(item)"
                 :title="isCollapsed ? item.label : ''"
                 @click="$emit('closeMobile')"
               >
@@ -544,7 +570,111 @@
           </div>
         </div>
 
-        <!-- 5. User Account Section -->
+        <!-- 5. Administrasi & Sistem Section (Accordion) -->
+        <div v-if="hasAdminPermission">
+          <div
+            v-if="!isCollapsed"
+            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 cursor-pointer select-none group"
+            @click="isAdminOpen = !isAdminOpen"
+          >
+            <span>Administrasi &amp; Sistem</span>
+            <svg
+              class="w-3.5 h-3.5 transition-transform duration-150 text-gray-400 group-hover:text-gray-600"
+              :class="{ 'rotate-180': isAdminOpen }"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </div>
+
+          <div
+            v-show="!isCollapsed && isAdminOpen || isCollapsed"
+            class="space-y-1 mt-0.5"
+          >
+            <template
+              v-for="item in adminNavLinks"
+              :key="item.to"
+            >
+              <router-link
+                v-if="authStore.hasPermission(item.permission)"
+                :to="resolveNavTarget(authStore, item)"
+                :class="navLinkClass(item)"
+                :title="isCollapsed ? item.label : ''"
+                @click="$emit('closeMobile')"
+              >
+                <svg
+                  v-if="item.to === '/inventory/month-end'"
+                  class="w-4 h-4 shrink-0 text-rose-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+                <svg
+                  v-else-if="item.to === '/inventory/reconciliation'"
+                  class="w-4 h-4 shrink-0 text-teal-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  />
+                </svg>
+                <svg
+                  v-else-if="item.to === '/users'"
+                  class="w-4 h-4 shrink-0 text-rose-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                  />
+                </svg>
+                <svg
+                  v-else
+                  class="w-4 h-4 shrink-0 text-slate-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                <span
+                  v-show="!isCollapsed"
+                  class="truncate"
+                >{{ item.label }}</span>
+              </router-link>
+            </template>
+          </div>
+        </div>
+
+        <!-- 6. User Account Section -->
         <div>
           <div
             v-if="!isCollapsed"
@@ -663,9 +793,14 @@ import {
   inventoryNavLinks,
   inventoryReportNavLinks,
   transactionReportNavLinks,
+  adminNavLinks,
+  adminPaths,
+  masterPaths,
   masterPermissions,
   inventoryPermissions,
   reportPermissions,
+  adminPermissions,
+  resolveNavTarget,
   hasAnyPermission,
 } from './navigationPermissions';
 
@@ -682,28 +817,37 @@ const route = useRoute();
 const isMasterOpen = ref(false);
 const isInventoryOpen = ref(true);
 const isReportsOpen = ref(false);
+const isAdminOpen = ref(false);
 
 const hasMasterPermission = computed(() => hasAnyPermission(authStore, masterPermissions));
 const hasInventoryPermission = computed(() => hasAnyPermission(authStore, inventoryPermissions));
 const hasReportPermission = computed(() => hasAnyPermission(authStore, reportPermissions));
+const hasAdminPermission = computed(() => hasAnyPermission(authStore, adminPermissions));
 
 // Auto-expand section when current route changes
 watch(
   () => route.path,
   (path) => {
-    if (path.startsWith('/inventory')) {
+    if (adminPaths.some((p) => path.startsWith(p))) {
+      isAdminOpen.value = true;
+    } else if (path.startsWith('/inventory')) {
       isInventoryOpen.value = true;
     } else if (path.startsWith('/reports')) {
       isReportsOpen.value = true;
-    } else if (['/products', '/categories', '/units', '/suppliers', '/locations', '/stores', '/departments', '/users'].some(p => path.startsWith(p))) {
+    } else if (masterPaths.some((p) => path.startsWith(p))) {
       isMasterOpen.value = true;
     }
   },
   { immediate: true }
 );
 
-const navLinkClass = (targetPath) => {
-  const isActive = route.path === targetPath || (targetPath !== '/dashboard' && route.path.startsWith(targetPath));
+const navLinkClass = (targetOrItem) => {
+  const paths = typeof targetOrItem === 'string'
+    ? [targetOrItem]
+    : (targetOrItem.matchPaths || [targetOrItem.to]);
+  const isActive = paths.some((targetPath) => (
+    route.path === targetPath || (targetPath !== '/dashboard' && route.path.startsWith(`${targetPath}/`))
+  ));
   return [
     'flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors group cursor-pointer',
     isActive

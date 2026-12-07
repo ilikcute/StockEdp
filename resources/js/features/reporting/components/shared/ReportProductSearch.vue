@@ -1,5 +1,8 @@
 <template>
-  <div class="relative">
+  <div
+    ref="containerRef"
+    class="relative"
+  >
     <label class="block text-xs font-medium text-gray-700">Produk</label>
     <div class="relative">
       <input
@@ -9,6 +12,7 @@
         class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 pr-8"
         @input="onInput"
         @focus="showDropdown = true"
+        @keydown.esc="showDropdown = false"
       >
       <button
         v-if="modelValue || selectedProductId"
@@ -46,7 +50,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 
 defineProps({
     modelValue: { type: String, default: '' },
@@ -58,6 +62,16 @@ defineProps({
 const emit = defineEmits(['update:modelValue', 'search', 'select-product', 'clear-product']);
 
 const showDropdown = ref(false);
+const containerRef = ref(null);
+
+const handleClickOutside = (event) => {
+    if (containerRef.value && !containerRef.value.contains(event.target)) {
+        showDropdown.value = false;
+    }
+};
+
+onMounted(() => document.addEventListener('click', handleClickOutside));
+onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside));
 
 const onInput = (event) => {
     const text = event.target.value;

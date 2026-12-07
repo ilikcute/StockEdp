@@ -54,14 +54,14 @@
         </div>
       </div>
 
-      <!-- Alert List (Scrollable if many) -->
+      <!-- Alert List -->
       <div
         v-else
-        class="space-y-2 max-h-[170px] overflow-y-auto pr-1 custom-scrollbar"
+        class="space-y-2"
       >
         <div
           v-for="(alert, idx) in alerts"
-          :key="idx"
+          :key="alert.type || idx"
           :class="[
             'p-2 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors',
             severityClasses(alert.severity)
@@ -72,7 +72,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-gray-900 truncate">{{ alert.title }}</span>
-                <span :class="['px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider shrink-0', severityBadge(alert.severity)]">
+                <span :class="['px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shrink-0 tabular-nums', severityBadge(alert.severity)]">
                   {{ alert.count }}
                 </span>
               </div>
@@ -85,8 +85,8 @@
           <button
             v-if="alert.route_name && canNavigate(alert.permission)"
             type="button"
-            class="self-end sm:self-center px-2 py-1 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 text-[11px] font-semibold rounded shadow-xs transition-colors flex-shrink-0 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-            @click="navigateToRoute(alert.route_name)"
+            class="self-end sm:self-center px-2 py-1 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 text-[11px] font-semibold rounded shadow-xs transition-colors flex-shrink-0 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+            @click="navigateToAlert(alert)"
           >
             Tindak Lanjuti &rarr;
           </button>
@@ -100,10 +100,14 @@
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../auth/stores/use_auth_store';
 
-defineProps({
+const props = defineProps({
   alerts: {
     type: Array,
     default: () => [],
+  },
+  locationId: {
+    type: [String, Number],
+    default: '',
   },
 });
 
@@ -114,10 +118,16 @@ const canNavigate = (permission) => {
   return authStore && authStore.hasPermission ? authStore.hasPermission(permission) : false;
 };
 
-const navigateToRoute = (routeName) => {
-  if (router && routeName) {
-    router.push({ name: routeName });
+const navigateToAlert = (alert) => {
+  if (!router || !alert?.route_name) return;
+  const query = {};
+  if (alert.route_name === 'reports.inventory-balances') {
+    query.zero_stock = 1;
+    if (props.locationId) query.location_id = props.locationId;
+  } else if (alert.route_name === 'reports.low-stock' && props.locationId) {
+    query.location_id = props.locationId;
   }
+  router.push({ name: alert.route_name, query });
 };
 
 const severityClasses = (severity) => {

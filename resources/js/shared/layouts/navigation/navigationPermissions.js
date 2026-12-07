@@ -1,55 +1,117 @@
 export const masterNavLinks = [
-    { to: '/products', label: 'Produk', permission: 'products.view' },
-    { to: '/categories', label: 'Kategori', permission: 'categories.view' },
-    { to: '/units', label: 'Satuan', permission: 'units.view' },
+    {
+        to: '/products',
+        label: 'Produk, Kategori & Satuan',
+        permission: 'products.view|categories.view|units.view',
+        matchPaths: ['/products', '/categories', '/units'],
+        resolveTo: (authStore) => {
+            if (authStore.hasPermission('products.view')) return '/products';
+            if (authStore.hasPermission('categories.view')) return '/categories';
+            return '/units';
+        },
+    },
     { to: '/suppliers', label: 'Supplier', permission: 'suppliers.view' },
     { to: '/locations', label: 'Lokasi', permission: 'locations.view' },
     { to: '/stores', label: 'Toko', permission: 'stores.view' },
     { to: '/departments', label: 'Departemen', permission: 'departments.view' },
-    { to: '/users', label: 'Pengguna', permission: 'users.manage' },
-    { to: '/audit-logs', label: 'Audit Log', permission: 'audit_logs.view' },
 ];
 
 export const inventoryNavLinks = [
-    { to: '/inventory/movements', label: 'Riwayat Pergerakan', permission: 'inventory.movements.view' },
-    { to: '/inventory/store-allocations', label: 'Alokasi Toko', permission: 'store_allocations.view' },
-    { to: '/inventory/product-serials', label: 'Pelacakan Serial Number', permission: 'product_serials.view' },
     { to: '/inventory/receipts', label: 'Penerimaan Stok', permission: 'stock_receipts.view' },
     { to: '/inventory/issues', label: 'Pengeluaran Stok', permission: 'stock_issues.view' },
-    { to: '/inventory/transfers', label: 'Transfer Stok', permission: 'stock_transfers.view' },
-    { to: '/inventory/replenishment', label: 'Rekomendasi Reorder', permission: 'replenishment.view' },
+    { to: '/inventory/transfers', label: 'Transfer Antar Gudang', permission: 'stock_transfers.view' },
+    { to: '/inventory/store-allocations', label: 'Alokasi & Tarik Unit Toko', permission: 'store_allocations.view' },
     { to: '/inventory/adjustments', label: 'Penyesuaian Stok', permission: 'stock_adjustments.view' },
     { to: '/inventory/opnames', label: 'Stock Opname', permission: 'stock_opnames.view' },
-    { to: '/inventory/reconciliation', label: 'Rekonsiliasi Saldo Stok', permission: 'inventory.reconcile' },
-    { to: '/inventory/month-end', label: 'Tutup Buku Bulanan', permission: 'month_end.view' },
+    { to: '/inventory/vendor-rmas', label: 'Klaim Vendor RMA', permission: 'vendor_rmas.view' },
+    { to: '/inventory/replenishment', label: 'Rekomendasi Reorder', permission: 'replenishment.view' },
+    { to: '/inventory/movements', label: 'Riwayat Mutasi Stok', permission: 'inventory.movements.view' },
+    { to: '/inventory/product-serials', label: 'Pelacakan Serial Number', permission: 'product_serials.view' },
 ];
 
 export const inventoryReportNavLinks = [
-    { to: '/reports/inventory-balances', label: 'Saldo Stok', permission: 'reports.inventory_balance.view' },
-    { to: '/reports/field-balances', label: 'Saldo Teknisi Lapangan', permission: 'reports.field_balances.view' },
-    { to: '/reports/low-stock', label: 'Stok Minimum', permission: 'reports.low_stock.view' },
-    { to: '/reports/inventory-movement', label: 'Pergerakan Stok (Slow/Fast)', permission: 'reports.inventory_movement.view' },
-    { to: '/reports/stock-card', label: 'Kartu Stok', permission: 'reports.stock_card.view' },
+    {
+        to: '/reports/inventory-balances',
+        label: 'Saldo Stok & Teknisi',
+        permission: 'reports.inventory_balance.view|reports.field_balances.view',
+        matchPaths: ['/reports/inventory-balances', '/reports/field-balances'],
+        resolveTo: (authStore) => {
+            if (authStore.hasPermission('reports.inventory_balance.view')) return '/reports/inventory-balances';
+            return '/reports/field-balances';
+        },
+    },
+    { to: '/reports/low-stock', label: 'Lap. Stok Minimum', permission: 'reports.low_stock.view' },
+    { to: '/reports/inventory-movement', label: 'Analisis Slow & Fast Moving', permission: 'reports.inventory_movement.view' },
+    { to: '/reports/stock-card', label: 'Kartu Stok (Stock Card)', permission: 'reports.stock_card.view' },
 ];
 
 export const transactionReportNavLinks = [
-    { to: '/reports/store-allocations', label: 'Histori Kerusakan & Alokasi Toko', permission: 'reports.store_allocations.view' },
-    { to: '/reports/stock-receipts', label: 'Penerimaan Stok', permission: 'reports.stock_receipts.view' },
-    { to: '/reports/stock-issues', label: 'Pengeluaran Stok', permission: 'reports.stock_issues.view' },
-    { to: '/reports/stock-transfers', label: 'Transfer Stok', permission: 'reports.stock_transfers.view' },
-    { to: '/reports/stock-adjustments', label: 'Stock Adjustment', permission: 'reports.stock_adjustments.view' },
-    { to: '/reports/stock-opnames', label: 'Hasil Stock Opname', permission: 'reports.stock_opnames.view' },
+    { to: '/reports/stock-receipts', label: 'Lap. Penerimaan Stok', permission: 'reports.stock_receipts.view' },
+    { to: '/reports/stock-issues', label: 'Lap. Pengeluaran Stok', permission: 'reports.stock_issues.view' },
+    { to: '/reports/stock-transfers', label: 'Lap. Transfer Stok', permission: 'reports.stock_transfers.view' },
+    { to: '/reports/stock-adjustments', label: 'Lap. Adjustment Stok', permission: 'reports.stock_adjustments.view' },
+    { to: '/reports/stock-opnames', label: 'Lap. Hasil Stock Opname', permission: 'reports.stock_opnames.view' },
+    { to: '/reports/store-allocations', label: 'Lap. Alokasi & Kerusakan Toko', permission: 'reports.store_allocations.view' },
 ];
+
+export const adminNavLinks = [
+    { to: '/inventory/reconciliation', label: 'Rekonsiliasi Saldo Stok', permission: 'inventory.reconcile' },
+    { to: '/inventory/month-end', label: 'Tutup Buku Bulanan', permission: 'month_end.view' },
+    { to: '/users', label: 'Pengguna & Peran', permission: 'users.manage' },
+    { to: '/audit-logs', label: 'Audit Log Sistem', permission: 'audit_logs.view' },
+];
+
+export const adminPaths = adminNavLinks.map((item) => item.to);
+export const masterPaths = ['/products', '/categories', '/units', '/suppliers', '/locations', '/stores', '/departments'];
 
 export const masterPermissions = masterNavLinks.map((item) => item.permission);
 export const inventoryPermissions = inventoryNavLinks.map((item) => item.permission);
 export const inventoryReportPermissions = inventoryReportNavLinks.map((item) => item.permission);
 export const transactionReportPermissions = transactionReportNavLinks.map((item) => item.permission);
+export const adminPermissions = adminNavLinks.map((item) => item.permission);
 
 export const reportPermissions = [
     ...inventoryReportPermissions,
     ...transactionReportPermissions,
 ];
+
+export function resolveNavTarget(authStore, item) {
+    return typeof item.resolveTo === 'function' ? item.resolveTo(authStore) : item.to;
+}
+
+export const masterHubTabs = [
+    { label: 'Produk', to: '/products', permission: 'products.view' },
+    { label: 'Kategori', to: '/categories', permission: 'categories.view' },
+    { label: 'Satuan', to: '/units', permission: 'units.view' },
+];
+
+export const balanceHubTabs = [
+    { label: 'Saldo Global & Semua Lokasi', to: '/reports/inventory-balances', permission: 'reports.inventory_balance.view' },
+    { label: 'Saldo Teknisi Lapangan', to: '/reports/field-balances', permission: 'reports.field_balances.view' },
+];
+
+export const movementHubTabs = [
+    { label: 'Riwayat Semua Mutasi', to: '/inventory/movements', permission: 'inventory.movements.view' },
+    { label: 'Kartu Stok (Per Produk & Lokasi)', to: '/reports/stock-card', permission: 'reports.stock_card.view' },
+];
+
+export function getReplenishmentHubTabs(locationId) {
+    const query = locationId ? { location_id: String(locationId) } : undefined;
+    return [
+        {
+            label: 'Rekomendasi Reorder',
+            to: { path: '/inventory/replenishment', query },
+            matchPath: '/inventory/replenishment',
+            permission: 'replenishment.view',
+        },
+        {
+            label: 'Lap. Stok Minimum & Ekspor',
+            to: { path: '/reports/low-stock', query },
+            matchPath: '/reports/low-stock',
+            permission: 'reports.low_stock.view',
+        },
+    ];
+}
 
 export function hasAnyPermission(authStore, permissions) {
     return permissions.some((permission) => authStore.hasPermission(permission));

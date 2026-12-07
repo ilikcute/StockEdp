@@ -102,7 +102,11 @@
           <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
             <span
               class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider inline-flex items-center"
-              :class="item.status === 'RECEIVED' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20' : 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20'"
+              :class="{
+                'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20': item.status === 'RECEIVED',
+                'bg-rose-50 text-rose-700 ring-1 ring-rose-600/20': item.status === 'DISCREPANCY',
+                'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20': item.status !== 'RECEIVED' && item.status !== 'DISCREPANCY'
+              }"
             >
               {{ getTransferStatusLabel(item.status) }}
             </span>

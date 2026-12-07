@@ -25,38 +25,38 @@
     </div>
 
     <!-- Table with No. Sequence Column -->
-    <div class="overflow-x-auto max-h-[300px] overflow-y-auto custom-scrollbar">
+    <div class="overflow-x-auto custom-scrollbar">
       <table class="w-full text-left text-xs border-collapse">
-        <thead class="sticky top-0 bg-gray-50 z-10">
+        <thead class="bg-gray-50">
           <tr class="text-gray-600 font-semibold border-b border-gray-200">
-            <th class="py-1 px-1.5 w-8 text-center">
+            <th class="py-1.5 px-1.5 w-8 text-center">
               No.
             </th>
-            <th class="py-1 px-2">
+            <th class="py-1.5 px-2">
               Waktu
             </th>
-            <th class="py-1 px-2">
+            <th class="py-1.5 px-2">
               Tipe
             </th>
-            <th class="py-1 px-2">
+            <th class="py-1.5 px-2">
               No. Dokumen
             </th>
-            <th class="py-1 px-2">
-              SKU & Produk
+            <th class="py-1.5 px-2">
+              SKU &amp; Produk
             </th>
-            <th class="py-1 px-2">
+            <th class="py-1.5 px-2">
               Lokasi
             </th>
-            <th class="py-1 px-2 text-right">
+            <th class="py-1.5 px-2 text-right">
               Harga
             </th>
-            <th class="py-1 px-2 text-right">
+            <th class="py-1.5 px-2 text-right">
               Jumlah
             </th>
-            <th class="py-1 px-2 text-right">
+            <th class="py-1.5 px-2 text-right">
               Total Gross
             </th>
-            <th class="py-1 px-2">
+            <th class="py-1.5 px-2">
               Petugas
             </th>
           </tr>
@@ -74,14 +74,14 @@
             :key="item.id || index"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px]">
+            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono tabular-nums text-[11px]">
               {{ index + 1 }}
             </td>
-            <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]">
+            <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px] tabular-nums">
               {{ formatTimestamp(item.occurred_at) }}
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">
-              <span :class="['px-1.5 py-0.5 rounded text-[9px] font-bold uppercase', typeBadgeClass(item.type)]">
+              <span :class="['px-1.5 py-0.5 rounded text-[10px] font-bold uppercase', typeBadgeClass(item.type)]">
                 {{ formatTypeLabel(item.type) }}
               </span>
             </td>
@@ -99,13 +99,13 @@
             <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]">
               <span class="font-semibold">{{ item.location_code }}</span> — {{ item.location_name }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono text-gray-600 whitespace-nowrap text-[11px]">
+            <td class="py-1.5 px-2 text-right font-mono tabular-nums text-gray-600 whitespace-nowrap text-[11px]">
               {{ formatRupiah(item.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-gray-900 whitespace-nowrap text-[11px]">
+            <td class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]">
               {{ formatQuantity(item.quantity, true) }} {{ item.unit_symbol }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-gray-900 whitespace-nowrap text-[11px]">
+            <td class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]">
               {{ formatRupiah(calculateGross(item)) }}
             </td>
             <td class="py-1.5 px-2 text-gray-500 whitespace-nowrap text-[11px]">

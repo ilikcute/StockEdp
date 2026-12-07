@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="masterHubTabs" />
+
     <!-- TOP Header & Filter Toolbar Compact -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Controls Row -->
@@ -414,6 +416,8 @@ import ProductStatusModal from '../components/ProductStatusModal.vue';
 import MasterDataImportModal from '../../master_data_import/components/MasterDataImportModal.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { masterHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import apiClient from '@/shared/api/api_client';
 import { formatQuantity, formatRupiah, rowNumber } from '@/shared/utils/formatters';
 

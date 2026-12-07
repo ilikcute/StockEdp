@@ -5,7 +5,7 @@
         <div>
           <h3 class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
             <svg
-              class="w-4 h-4 text-blue-600"
+              class="w-4 h-4 text-indigo-600"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -38,7 +38,7 @@
             <div class="flex items-baseline gap-1 mt-1">
               <span
                 id="period-posted-receipt-count"
-                class="text-base font-bold text-gray-900"
+                class="text-base font-bold text-gray-900 tabular-nums"
               >{{ data.posted_receipt_count || 0 }}</span>
               <span class="text-[11px] font-medium text-gray-500">Dokumen</span>
             </div>
@@ -47,12 +47,12 @@
           <div class="mt-2 pt-1.5 border-t border-emerald-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
               <span class="text-gray-500 block text-[10px]">Total Qty:</span>
-              <span class="font-semibold text-gray-900">{{ formatQuantity(data.receipt_total_quantity) }}</span>
+              <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.receipt_total_quantity) }}</span>
             </div>
             <div class="text-right">
               <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
               <span
-                class="font-semibold text-emerald-700 truncate block"
+                class="font-semibold text-emerald-700 truncate block tabular-nums"
                 :title="formatRupiah(data.receipt_total_amount)"
               >{{ formatRupiah(data.receipt_total_amount) }}</span>
             </div>
@@ -71,7 +71,7 @@
             <div class="flex items-baseline gap-1 mt-1">
               <span
                 id="period-posted-issue-count"
-                class="text-base font-bold text-gray-900"
+                class="text-base font-bold text-gray-900 tabular-nums"
               >{{ data.posted_issue_count || 0 }}</span>
               <span class="text-[11px] font-medium text-gray-500">Dokumen</span>
             </div>
@@ -80,12 +80,12 @@
           <div class="mt-2 pt-1.5 border-t border-amber-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
               <span class="text-gray-500 block text-[10px]">Total Qty:</span>
-              <span class="font-semibold text-gray-900">{{ formatQuantity(data.issue_total_quantity) }}</span>
+              <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.issue_total_quantity) }}</span>
             </div>
             <div class="text-right">
               <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
               <span
-                class="font-semibold text-amber-700 truncate block"
+                class="font-semibold text-amber-700 truncate block tabular-nums"
                 :title="formatRupiah(data.issue_total_amount)"
               >{{ formatRupiah(data.issue_total_amount) }}</span>
             </div>
@@ -104,7 +104,7 @@
             <div class="flex items-baseline gap-1 mt-1">
               <span
                 id="period-received-transfer-count"
-                class="text-base font-bold text-gray-900"
+                class="text-base font-bold text-gray-900 tabular-nums"
               >{{ data.received_transfer_count || 0 }}</span>
               <span class="text-[11px] font-medium text-gray-500">Dokumen</span>
             </div>
@@ -113,12 +113,12 @@
           <div class="mt-2 pt-1.5 border-t border-blue-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
               <span class="text-gray-500 block text-[10px]">Total Qty:</span>
-              <span class="font-semibold text-gray-900">{{ formatQuantity(data.transfer_total_quantity) }}</span>
+              <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.transfer_total_quantity) }}</span>
             </div>
             <div class="text-right">
               <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
               <span
-                class="font-semibold text-blue-700 truncate block"
+                class="font-semibold text-blue-700 truncate block tabular-nums"
                 :title="formatRupiah(data.transfer_total_amount)"
               >{{ formatRupiah(data.transfer_total_amount) }}</span>
             </div>
@@ -137,7 +137,7 @@
             <div class="flex items-baseline gap-1 mt-1">
               <span
                 id="period-movement-count"
-                class="text-base font-bold text-gray-900"
+                class="text-base font-bold text-gray-900 tabular-nums"
               >{{ data.movement_count || 0 }}</span>
               <span class="text-[11px] font-medium text-gray-500">Mutasi</span>
             </div>
@@ -146,12 +146,12 @@
           <div class="mt-2 pt-1.5 border-t border-purple-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
               <span class="text-gray-500 block text-[10px]">Total Qty:</span>
-              <span class="font-semibold text-gray-900">{{ formatQuantity(data.movement_total_quantity) }}</span>
+              <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.movement_total_quantity) }}</span>
             </div>
             <div class="text-right">
               <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
               <span
-                class="font-semibold text-purple-700 truncate block"
+                class="font-semibold text-purple-700 truncate block tabular-nums"
                 :title="formatRupiah(data.movement_total_amount)"
               >{{ formatRupiah(data.movement_total_amount) }}</span>
             </div>

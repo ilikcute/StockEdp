@@ -397,13 +397,28 @@ const renderedOptions = computed(() => {
   return filteredOptions.value.slice(0, props.maxRenderLimit);
 });
 
+// Escape HTML entities before rendering highlighted matches via v-html
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+}[char]));
+
 // Highlight matching search text
 const highlightMatch = (text) => {
+  const raw = String(text ?? '');
   const query = debouncedQuery.value.trim();
-  if (!query || !text) return text || '';
+  if (!query || !raw) return escapeHtml(raw);
   const escaped = query.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
   const regex = new RegExp(`(${escaped})`, 'gi');
-  return String(text).replace(regex, '<span class="bg-amber-100 text-amber-900 font-bold px-0.5 rounded">$1</span>');
+  return raw
+    .split(regex)
+    .map((part, index) => (index % 2 === 1 && part !== ''
+      ? `<span class="bg-amber-100 text-amber-900 font-bold px-0.5 rounded">${escapeHtml(part)}</span>`
+      : escapeHtml(part)))
+    .join('');
 };
 
 const openDropdown = () => {

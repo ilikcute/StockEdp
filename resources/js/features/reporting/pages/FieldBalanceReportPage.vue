@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="balanceHubTabs" />
+
     <!-- Top Header & Filter Toolbar (Compact) -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Header Row: Title & Primary Controls -->
@@ -368,6 +370,8 @@ import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import { locationApi } from '@/features/location/api/location_api';
 import { reportingApi } from '../api/reportingApi';
 import ReportExportControl from '../components/ReportExportControl.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { balanceHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';

@@ -1,81 +1,119 @@
 <template>
   <div class="space-y-3">
     <!-- Top Header & Filter Toolbar (Compact) -->
-    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
-          <svg
-            class="w-4 h-4 text-indigo-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-            />
-          </svg>
-          Daftar Penerimaan Stok (Goods Receipts)
-        </h1>
-        <p class="text-[11px] text-gray-500 mt-0.5">
-          Pengelolaan arsip dokumen pencatatan barang masuk dari pengadaan atau retur servis.
-        </p>
-      </div>
-
-      <!-- Actions, Filter & Search (Unified in Top Header) -->
-      <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-        <!-- Search Input -->
-        <div class="w-full sm:w-56">
-          <input
-            id="search-receipts"
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cari No. Ref / SPB..."
-            class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 px-2.5 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            @input="handleSearch"
-          >
+    <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
+            <svg
+              class="w-4 h-4 text-indigo-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+              />
+            </svg>
+            Daftar Penerimaan Stok (Goods Receipts)
+          </h1>
+          <p class="text-[11px] text-gray-500 mt-0.5">
+            Pengelolaan arsip dokumen pencatatan barang masuk dari pengadaan atau retur servis.
+          </p>
         </div>
 
-        <select
-          v-model="statusFilter"
-          class="block rounded-lg border border-gray-300 bg-white py-1.5 pl-2.5 pr-8 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-        >
-          <option value="">
-            Semua Status
-          </option>
-          <option value="DRAFT">
-            Draft
-          </option>
-          <option value="POSTED">
-            Posted
-          </option>
-          <option value="CANCELED">
-            Canceled
-          </option>
-        </select>
+        <!-- Actions, Filter & Search -->
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <!-- Search Input -->
+          <div class="w-full sm:w-52">
+            <input
+              id="search-receipts"
+              v-model="searchQuery"
+              type="text"
+              placeholder="Cari No. Ref / SPB..."
+              class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 px-2.5 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              @input="handleSearch"
+            >
+          </div>
 
-        <router-link
-          v-if="hasPermission('stock_receipts.create')"
-          to="/inventory/receipts/create"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
-        >
-          <svg
-            class="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+          <select
+            v-model="statusFilter"
+            class="block rounded-lg border border-gray-300 bg-white py-1.5 pl-2.5 pr-8 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          <span>Buat Draft Baru</span>
-        </router-link>
+            <option value="">
+              Semua Status
+            </option>
+            <option value="DRAFT">
+              Draft
+            </option>
+            <option value="POSTED">
+              Posted
+            </option>
+            <option value="CANCELED">
+              Canceled
+            </option>
+          </select>
+
+          <button
+            v-if="hasActiveFilters"
+            type="button"
+            class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-50 shadow-2xs cursor-pointer whitespace-nowrap"
+            title="Reset Filter"
+            @click="resetFilters"
+          >
+            Reset
+          </button>
+
+          <router-link
+            v-if="hasPermission('reports.stock_receipts.view')"
+            to="/reports/stock-receipts"
+            class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 shadow-2xs transition-colors whitespace-nowrap"
+          >
+            <span>Lap. &amp; Ekspor ↗</span>
+          </router-link>
+
+          <router-link
+            v-if="hasPermission('stock_receipts.create')"
+            to="/inventory/receipts/create"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Buat Draft Baru</span>
+          </router-link>
+        </div>
+      </div>
+
+      <!-- Compact Date Range Row -->
+      <div class="border-t border-gray-100 pt-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-[11px] font-medium text-gray-500">Tanggal Dokumen:</span>
+        <input
+          v-model="startDate"
+          type="date"
+          aria-label="Tanggal Mulai"
+          class="rounded-lg border border-gray-300 bg-white py-1 px-2 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+        >
+        <span class="text-gray-400 text-[11px]">s/d</span>
+        <input
+          v-model="endDate"
+          type="date"
+          aria-label="Tanggal Sampai"
+          class="rounded-lg border border-gray-300 bg-white py-1 px-2 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700"
+        >
       </div>
     </div>
 
@@ -281,15 +319,27 @@ const handleConfirmDelete = async () => {
     }
 };
 
-const { searchQuery, statusFilter, onSearch, changePage, hasPermission } = useDocumentList({
+const { searchQuery, statusFilter, startDate, endDate, onSearch, changePage, hasPermission } = useDocumentList({
     store,
     fetch: (params) => store.fetchList(params),
     collection: 'receipts',
 });
 
 const hasActiveFilters = computed(() => {
-    return Boolean(searchQuery.value || statusFilter.value);
+    return Boolean(searchQuery.value || statusFilter.value || startDate.value || endDate.value);
 });
+
+const resetFilters = () => {
+    clearTimeout(searchTimer);
+    const hadWatchedChange = Boolean(statusFilter.value || startDate.value || endDate.value);
+    searchQuery.value = '';
+    statusFilter.value = '';
+    startDate.value = '';
+    endDate.value = '';
+    if (!hadWatchedChange) {
+        onSearch();
+    }
+};
 
 let searchTimer = null;
 const handleSearch = () => {

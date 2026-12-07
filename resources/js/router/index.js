@@ -12,6 +12,7 @@ import { productRoutes } from '../features/product/router/product_routes.js';
 import { productSerialRoutes } from '../features/product_serial/router/product_serial_routes.js';
 import { inventoryRoutes } from '../features/inventory/routes/index.js';
 import { replenishmentRoutes } from '../features/replenishment/router/replenishment_routes.js';
+import { rmaRoutes } from '../features/rma/router/rma_routes.js';
 import { reportingRoutes } from '../features/reporting/routes/index.js';
 import { monthEndRoutes } from '../features/month_end/router/month_end_routes.js';
 import { userRoutes } from '../features/user_management/router/user_routes.js';
@@ -33,6 +34,7 @@ const router = createRouter({
         ...productSerialRoutes,
         ...userRoutes,
         ...inventoryRoutes,
+        ...rmaRoutes,
         ...replenishmentRoutes,
         ...reportingRoutes,
         ...monthEndRoutes,

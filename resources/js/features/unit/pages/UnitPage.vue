@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="masterHubTabs" />
+
     <!-- TOP Header & Filter Toolbar Compact -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Controls Row -->
@@ -309,6 +311,8 @@ import BaseButton from '@/shared/components/BaseButton.vue';
 import BaseSearchInput from '@/shared/components/BaseSearchInput.vue';
 import BaseAlert from '@/shared/components/BaseAlert.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { masterHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import { rowNumber } from '@/shared/utils/formatters.js';
 import UnitFormModal from '../components/UnitFormModal.vue';
 import UnitStatusModal from '../components/UnitStatusModal.vue';

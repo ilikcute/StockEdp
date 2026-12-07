@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="hubTabs" />
+
     <!-- 1. Header & Title (Compact) -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
@@ -140,15 +142,18 @@
 
 <script setup>
 import { computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useReplenishment } from '../composables/use_replenishment.js';
 import { formatTimestamp } from '@/shared/utils/formatters.js';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { getReplenishmentHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import ReplenishmentSummaryCards from '../components/ReplenishmentSummaryCards.vue';
 import ReplenishmentFilterBar from '../components/ReplenishmentFilterBar.vue';
 import ReplenishmentRecommendationTable from '../components/ReplenishmentRecommendationTable.vue';
 import ReplenishmentActionReviewModal from '../components/ReplenishmentActionReviewModal.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
 
+const route = useRoute();
 const router = useRouter();
 
 const {
@@ -175,6 +180,8 @@ const {
   resetFilters,
 } = useReplenishment();
 
+const hubTabs = computed(() => getReplenishmentHubTabs(filters.location_id));
+
 const isTargetLocationFrozen = computed(() => {
   if (recommendations.value.length > 0) {
     return recommendations.value[0].target_is_frozen ?? false;
@@ -184,6 +191,9 @@ const isTargetLocationFrozen = computed(() => {
 
 const handleFilterUpdate = ({ key, value }) => {
   filters[key] = value;
+  if (key === 'location_id' && value && String(route.query.location_id) !== String(value)) {
+    router.replace({ query: { ...route.query, location_id: String(value) } });
+  }
   if (key !== 'search') {
     handleFilterChange();
   }
@@ -226,8 +236,18 @@ const handleValidateAndProceedTransfer = async (payload) => {
 
 onMounted(async () => {
   await fetchFilterOptions();
+  if (route.query.location_id) {
+    const matched = filterOptions.locations?.find(
+      (l) => String(l.id) === String(route.query.location_id)
+    );
+    if (matched) {
+      filters.location_id = matched.id;
+    }
+  }
   if (filterOptions.locations?.length > 0 && !filters.location_id) {
     filters.location_id = filterOptions.locations[0].id;
+  }
+  if (filters.location_id) {
     await fetchRecommendations();
   }
 });

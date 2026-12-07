@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-3">
+    <BaseHubTabs :tabs="movementHubTabs" />
+
     <!-- Top Header & Filter Toolbar (Compact) -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Header Row -->
@@ -129,33 +131,6 @@
             </select>
           </div>
 
-          <!-- Toggle Date / Period -->
-          <button
-            type="button"
-            :class="[
-              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-colors cursor-pointer whitespace-nowrap',
-              showDateRow
-                ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
-                : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-            ]"
-            @click="showDateRow = !showDateRow"
-          >
-            <svg
-              class="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-            <span>Periode</span>
-          </button>
-
           <!-- Tampilkan Button -->
           <button
             type="button"
@@ -183,11 +158,8 @@
         </div>
       </div>
 
-      <!-- Collapsible Date & Settings Row -->
-      <div
-        v-if="showDateRow"
-        class="border-t border-gray-100 pt-2.5 flex flex-wrap items-center justify-between gap-3 text-xs"
-      >
+      <!-- Period & Settings Row (Directly Visible) -->
+      <div class="border-t border-gray-100 pt-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-3 flex-wrap">
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-semibold text-gray-600">Mulai *:</span>
@@ -511,6 +483,8 @@ import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsSto
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import { toLocalDateInputValue, cleanReportExportFilters } from '../utils/reportHelpers';
 import ReportExportControl from '../components/ReportExportControl.vue';
+import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
+import { movementHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 import { formatRupiah, formatQuantity, rowNumber } from '@/shared/utils/formatters.js';
@@ -526,7 +500,6 @@ const showProductDropdown = ref(false);
 const selectedProduct = ref(null);
 const localValidationError = ref('');
 const hasFetchedData = ref(false);
-const showDateRow = ref(false);
 const productSearchBox = ref(null);
 
 const filters = reactive({

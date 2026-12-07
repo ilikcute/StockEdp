@@ -8,6 +8,7 @@ export const dashboardRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'dashboard.view',
+            title: 'Dashboard Operasional',
         },
     },
 ];

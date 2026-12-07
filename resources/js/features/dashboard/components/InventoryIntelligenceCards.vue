@@ -38,6 +38,21 @@
         </div>
       </div>
 
+      <!-- Error notice -->
+      <div
+        v-if="localError"
+        class="mb-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-700 flex items-center justify-between gap-2"
+      >
+        <span>{{ localError }}</span>
+        <button
+          type="button"
+          class="font-semibold underline hover:text-rose-900 cursor-pointer shrink-0"
+          @click="fetchSummary"
+        >
+          Coba Lagi
+        </button>
+      </div>
+
       <!-- Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <!-- Card 1: Slow Moving -->
@@ -54,7 +69,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-500" />
                 Slow Moving
               </span>
-              <span class="text-[10px] font-medium text-slate-500 bg-white px-1.5 py-0.2 rounded border border-slate-200">
+              <span class="text-[10px] font-medium text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200">
                 {{ selectedPeriod }} Hari
               </span>
             </div>
@@ -62,9 +77,13 @@
             <div class="mt-1.5 flex items-baseline gap-1.5">
               <span
                 id="stat-slow-moving-count"
-                class="text-xl font-extrabold text-slate-900"
+                class="text-xl font-extrabold text-slate-900 tabular-nums"
               >
-                {{ localLoading ? '...' : (counts.slow_moving_count ?? 0) }}
+                <span
+                  v-if="localLoading"
+                  class="inline-block w-8 h-5 bg-slate-200 rounded animate-pulse align-middle"
+                />
+                <template v-else>{{ counts.slow_moving_count ?? 0 }}</template>
               </span>
               <span class="text-[11px] font-semibold text-slate-600">Produk</span>
             </div>
@@ -97,7 +116,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Fast Moving
               </span>
-              <span class="text-[10px] font-medium text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">
+              <span class="text-[10px] font-medium text-emerald-700 bg-white px-1.5 py-0.5 rounded border border-emerald-200">
                 {{ selectedPeriod }} Hari
               </span>
             </div>
@@ -105,9 +124,13 @@
             <div class="mt-1.5 flex items-baseline gap-1.5">
               <span
                 id="stat-fast-moving-count"
-                class="text-xl font-extrabold text-emerald-950"
+                class="text-xl font-extrabold text-emerald-950 tabular-nums"
               >
-                {{ localLoading ? '...' : (counts.fast_moving_count ?? 0) }}
+                <span
+                  v-if="localLoading"
+                  class="inline-block w-8 h-5 bg-emerald-200/70 rounded animate-pulse align-middle"
+                />
+                <template v-else>{{ counts.fast_moving_count ?? 0 }}</template>
               </span>
               <span class="text-[11px] font-semibold text-emerald-700">Produk</span>
             </div>
@@ -166,7 +189,9 @@ const periodOptions = [
 ];
 
 const selectedPeriod = ref(90);
+const hasUserChangedPeriod = ref(false);
 const localLoading = ref(false);
+const localError = ref('');
 const counts = reactive({
     slow_moving_count: 0,
     fast_moving_count: 0,
@@ -175,12 +200,15 @@ const counts = reactive({
 watch(
     () => props.movementData,
     (newData) => {
-        if (newData) {
-            counts.slow_moving_count = newData.slow_moving_count ?? 0;
-            counts.fast_moving_count = newData.fast_moving_count ?? 0;
-            if (newData.period_days) {
-                selectedPeriod.value = Number(newData.period_days);
-            }
+        if (!newData) return;
+        // Keep user's custom period counts intact when parent refreshes global filters
+        if (hasUserChangedPeriod.value && selectedPeriod.value !== Number(newData.period_days || 90)) {
+            return;
+        }
+        counts.slow_moving_count = newData.slow_moving_count ?? 0;
+        counts.fast_moving_count = newData.fast_moving_count ?? 0;
+        if (newData.period_days) {
+            selectedPeriod.value = Number(newData.period_days);
         }
     },
     { immediate: true }
@@ -189,16 +217,21 @@ watch(
 watch(
     () => props.locationId,
     () => {
-        fetchSummary();
+        // Parent /dashboard payload already refreshes the default 90d summary
+        if (hasUserChangedPeriod.value && selectedPeriod.value !== 90) {
+            fetchSummary();
+        }
     }
 );
 
 async function onPeriodChange() {
+    hasUserChangedPeriod.value = true;
     await fetchSummary();
 }
 
 async function fetchSummary() {
     localLoading.value = true;
+    localError.value = '';
     try {
         const params = {
             period: selectedPeriod.value,
@@ -214,6 +247,7 @@ async function fetchSummary() {
         }
     } catch (err) {
         console.error('Failed to load inventory movement summary:', err);
+        localError.value = 'Gagal memuat ringkasan pergerakan.';
     } finally {
         localLoading.value = false;
     }

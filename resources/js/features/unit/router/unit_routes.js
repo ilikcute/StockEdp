@@ -7,7 +7,8 @@ export const unitRoutes = [
         component: UnitPage,
         meta: {
             requiresAuth: true,
-            permission: 'units.manage',
+            permission: 'units.view',
+            title: 'Master Satuan',
         },
     },
 ];

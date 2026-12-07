@@ -8,6 +8,7 @@ export const replenishmentRoutes = [
         meta: {
             requiresAuth: true,
             permission: 'replenishment.view',
+            title: 'Rekomendasi Reorder & Replenishment',
         },
     },
 ];
