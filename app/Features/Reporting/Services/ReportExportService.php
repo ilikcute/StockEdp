@@ -181,7 +181,7 @@ class ReportExportService
         $headers = [
             'Nomor Penerimaan', 'Tanggal Dokumen', 'Waktu Posting', 'Supplier',
             'Kode Lokasi', 'Nama Lokasi', 'SKU', 'Nama Produk', 'Satuan',
-            'Quantity', 'Dibuat Oleh', 'Diposting Oleh', 'Catatan',
+            'Quantity', 'Harga Satuan', 'Total Nilai (Rp)', 'Dibuat Oleh', 'Diposting Oleh', 'Catatan',
         ];
 
         $generator = function () use ($cursor) {
@@ -192,6 +192,7 @@ class ReportExportService
                 $docDate = $item->receipt_date
                     ? CarbonImmutable::parse($item->receipt_date, 'Asia/Jakarta')->format('Y-m-d')
                     : '-';
+                [$unitPrice, $totalAmount] = $this->computeValuation($item->quantity, $item->unit_price ?? null);
 
                 yield [
                     $item->receipt_number ?? '',
@@ -204,6 +205,8 @@ class ReportExportService
                     $item->product_name ?? '',
                     $item->unit_name ?? '',
                     DecimalQuantity::formatForExport($item->quantity),
+                    $unitPrice,
+                    $totalAmount,
                     $item->creator_name ?? ($item->creator_username ?? '-'),
                     $item->poster_name ?? ($item->poster_username ?? '-'),
                     $item->notes ?? '',
@@ -224,7 +227,7 @@ class ReportExportService
         $headers = [
             'Nomor Pengeluaran', 'Tanggal Dokumen', 'Waktu Posting',
             'Kode Lokasi', 'Nama Lokasi', 'Tujuan', 'SKU', 'Nama Produk', 'Satuan',
-            'Quantity', 'Dibuat Oleh', 'Diposting Oleh', 'Catatan',
+            'Quantity', 'Harga Satuan', 'Total Nilai (Rp)', 'Dibuat Oleh', 'Diposting Oleh', 'Catatan',
         ];
 
         $generator = function () use ($cursor) {
@@ -235,6 +238,7 @@ class ReportExportService
                 $docDate = $item->issue_date
                     ? CarbonImmutable::parse($item->issue_date, 'Asia/Jakarta')->format('Y-m-d')
                     : '-';
+                [$unitPrice, $totalAmount] = $this->computeValuation($item->quantity, $item->unit_price ?? null);
 
                 yield [
                     $item->issue_number ?? '',
@@ -247,6 +251,8 @@ class ReportExportService
                     $item->product_name ?? '',
                     $item->unit_name ?? '',
                     DecimalQuantity::formatForExport($item->quantity),
+                    $unitPrice,
+                    $totalAmount,
                     $item->creator_name ?? ($item->creator_username ?? '-'),
                     $item->poster_name ?? ($item->poster_username ?? '-'),
                     $item->notes ?? '',
@@ -337,9 +343,7 @@ class ReportExportService
                 } catch (\Throwable) {
                 }
 
-                $unitPrice = $item->unit_price !== null ? (float) $item->unit_price : 0.0;
-                $quantity = (float) ($item->quantity ?? 0);
-                $totalAmount = (float) bcmul((string) $quantity, (string) $unitPrice, 2);
+                [$unitPrice, $totalAmount] = $this->computeValuation($item->quantity, $item->unit_price ?? null);
 
                 yield [
                     $item->adjustment_number ?? '',
@@ -610,6 +614,23 @@ class ReportExportService
         };
 
         return $this->downloadStream('laporan-saldo-teknisi-lapangan', $headers, $generator(), $format);
+    }
+
+    /**
+     * Compute numeric unit price and 2-decimal total rupiah valuation for export rows.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function computeValuation(mixed $quantity, mixed $unitPrice): array
+    {
+        $numericUnitPrice = $unitPrice !== null ? (float) $unitPrice : 0.0;
+        $qtyString = DecimalQuantity::normalize($quantity !== null ? (string) $quantity : '0');
+        $priceString = $unitPrice !== null && is_numeric($unitPrice) && ! str_contains(strtolower((string) $unitPrice), 'e')
+            ? (string) $unitPrice
+            : sprintf('%.4F', $numericUnitPrice);
+        $totalAmount = (float) bcmul($qtyString, $priceString, 2);
+
+        return [$numericUnitPrice, $totalAmount];
     }
 
     private function downloadStream(string $slug, array $headers, iterable $rows, string $format = 'csv'): StreamedResponse

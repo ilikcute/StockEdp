@@ -996,4 +996,116 @@ class ReportCsvExportTest extends TestCase
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
+
+    public function test_stock_receipts_and_stock_issues_exports_include_unit_price_and_total_amount_in_csv_and_xlsx(): void
+    {
+        $pricedProduct = Product::factory()->create([
+            'sku' => 'SKU-VAL-001',
+            'name' => 'Barcode Scanner Valued',
+            'category_id' => $this->category->id,
+            'unit_id' => $this->unit->id,
+            'unit_price' => 12500.50,
+        ]);
+
+        $receipt = StockReceipt::create([
+            'receipt_number' => 'RC-VAL-001',
+            'date' => '2026-08-05',
+            'supplier_id' => $this->supplier->id,
+            'status' => 'POSTED',
+            'posted_at' => now(),
+            'created_by' => $this->admin->id,
+        ]);
+        StockReceiptItem::create([
+            'stock_receipt_id' => $receipt->id,
+            'product_id' => $pricedProduct->id,
+            'location_id' => $this->loc1->id,
+            'quantity' => 3.5000,
+        ]);
+
+        $issue = StockIssue::create([
+            'issue_number' => 'IS-VAL-001',
+            'date' => '2026-08-05',
+            'purpose' => 'Store Replacement',
+            'status' => 'POSTED',
+            'posted_at' => now(),
+            'created_by' => $this->admin->id,
+        ]);
+        StockIssueItem::create([
+            'stock_issue_id' => $issue->id,
+            'product_id' => $pricedProduct->id,
+            'location_id' => $this->loc1->id,
+            'quantity' => 2.0000,
+        ]);
+
+        $cases = [
+            [
+                'endpoint' => '/api/v1/reports/stock-receipts/export?product_id='.$pricedProduct->id,
+                'expectedTotal' => 43751.75,
+            ],
+            [
+                'endpoint' => '/api/v1/reports/stock-issues/export?product_id='.$pricedProduct->id,
+                'expectedTotal' => 25001.0,
+            ],
+        ];
+
+        foreach ($cases as $case) {
+            // 1. Verify CSV headers & row valuation
+            $csvResponse = $this->actingAs($this->staffLoc1, 'sanctum')
+                ->get($case['endpoint'].'&format=csv')
+                ->assertStatus(200);
+
+            $csvRaw = preg_replace('/^\xEF\xBB\xBF/', '', trim($csvResponse->streamedContent()));
+            $csvLines = array_values(array_filter(explode("\n", $csvRaw)));
+            $this->assertCount(2, $csvLines);
+
+            $csvHeader = str_getcsv($csvLines[0]);
+            $csvRow = str_getcsv($csvLines[1]);
+
+            $priceIdx = array_search('Harga Satuan', $csvHeader, true);
+            $totalIdx = array_search('Total Nilai (Rp)', $csvHeader, true);
+            $this->assertNotFalse($priceIdx, 'Missing Harga Satuan column in CSV header');
+            $this->assertNotFalse($totalIdx, 'Missing Total Nilai (Rp) column in CSV header');
+            $this->assertEquals(12500.5, (float) $csvRow[$priceIdx]);
+            $this->assertEquals($case['expectedTotal'], (float) $csvRow[$totalIdx]);
+
+            // 2. Verify XLSX headers & numeric valuation cells
+            $xlsxResponse = $this->actingAs($this->staffLoc1, 'sanctum')
+                ->get($case['endpoint'].'&format=xlsx')
+                ->assertStatus(200);
+
+            $tempFile = tempnam(sys_get_temp_dir(), 'test_valuation_').'.xlsx';
+            file_put_contents($tempFile, $xlsxResponse->streamedContent());
+
+            try {
+                $reader = new \OpenSpout\Reader\XLSX\Reader();
+                $reader->open($tempFile);
+
+                $rows = [];
+                foreach ($reader->getSheetIterator() as $sheet) {
+                    foreach ($sheet->getRowIterator() as $row) {
+                        $rows[] = $row->toArray();
+                    }
+                }
+                $reader->close();
+
+                $this->assertCount(2, $rows);
+                $xlsxHeader = $rows[0];
+                $xlsxRow = $rows[1];
+
+                $xlsxPriceIdx = array_search('Harga Satuan', $xlsxHeader, true);
+                $xlsxTotalIdx = array_search('Total Nilai (Rp)', $xlsxHeader, true);
+                $this->assertNotFalse($xlsxPriceIdx, 'Missing Harga Satuan column in XLSX header');
+                $this->assertNotFalse($xlsxTotalIdx, 'Missing Total Nilai (Rp) column in XLSX header');
+
+                $this->assertTrue(is_float($xlsxRow[$xlsxPriceIdx]) || is_int($xlsxRow[$xlsxPriceIdx]));
+                $this->assertTrue(is_float($xlsxRow[$xlsxTotalIdx]) || is_int($xlsxRow[$xlsxTotalIdx]));
+                $this->assertEquals(12500.5, $xlsxRow[$xlsxPriceIdx]);
+                $this->assertEquals($case['expectedTotal'], $xlsxRow[$xlsxTotalIdx]);
+            } finally {
+                if (file_exists($tempFile)) {
+                    @unlink($tempFile);
+                }
+            }
+        }
+    }
 }
