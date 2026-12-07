@@ -21,8 +21,9 @@ class CheckPermission
      */
     public function handle(Request $request, Closure $next, string ...$permissions)
     {
-        // Pastikan user sudah terotentikasi
-        if (! $request->user()) {
+        // Pastikan user sudah terotentikasi dan aktif
+        $user = $request->user();
+        if (! $user || ! $user->is_active) {
             throw new AuthenticationException;
         }
 

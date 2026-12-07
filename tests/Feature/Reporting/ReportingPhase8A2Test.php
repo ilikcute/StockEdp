@@ -466,6 +466,55 @@ class ReportingPhase8A2Test extends TestCase
         $this->assertSame('PASS_TYPE_ERROR', $process->getOutput());
     }
 
+    public function test_stock_transfer_report_includes_and_filters_discrepancy_status()
+    {
+        $discrepancyTransfer = StockTransfer::create([
+            'transfer_number' => 'TR-8A2-DISC',
+            'origin_location_id' => $this->loc1->id,
+            'destination_location_id' => $this->loc2->id,
+            'transfer_date' => '2026-08-05',
+            'status' => 'DISCREPANCY',
+            'sent_at' => '2026-08-05 09:00:00',
+            'received_at' => '2026-08-05 14:00:00',
+            'created_by' => $this->admin->id,
+        ]);
+
+        StockTransferItem::create([
+            'stock_transfer_id' => $discrepancyTransfer->id,
+            'product_id' => $this->prod1->id,
+            'quantity' => 8.0000,
+        ]);
+
+        StockTransfer::create([
+            'transfer_number' => 'TR-8A2-RCV',
+            'origin_location_id' => $this->loc1->id,
+            'destination_location_id' => $this->loc2->id,
+            'transfer_date' => '2026-08-05',
+            'status' => 'RECEIVED',
+            'sent_at' => '2026-08-05 10:00:00',
+            'received_at' => '2026-08-05 15:00:00',
+            'created_by' => $this->admin->id,
+        ])->items()->create([
+            'product_id' => $this->prod1->id,
+            'quantity' => 5.0000,
+        ]);
+
+        $sentBasisRes = $this->actingAs($this->staffLoc1, 'sanctum')
+            ->getJson('/api/v1/reports/stock-transfers?status=DISCREPANCY&date_basis=SENT_AT')
+            ->assertStatus(200);
+
+        $this->assertCount(1, $sentBasisRes->json('data'));
+        $this->assertSame('TR-8A2-DISC', $sentBasisRes->json('data.0.transfer_number'));
+        $this->assertSame('DISCREPANCY', $sentBasisRes->json('data.0.status'));
+
+        $receivedBasisRes = $this->actingAs($this->staffLoc1, 'sanctum')
+            ->getJson('/api/v1/reports/stock-transfers?status=DISCREPANCY&date_basis=RECEIVED_AT')
+            ->assertStatus(200);
+
+        $this->assertCount(1, $receivedBasisRes->json('data'));
+        $this->assertSame('TR-8A2-DISC', $receivedBasisRes->json('data.0.transfer_number'));
+    }
+
     public function test_decimal_quantity_helper_rejects_int_from_non_strict_caller_subprocess()
     {
         $process = new Process([

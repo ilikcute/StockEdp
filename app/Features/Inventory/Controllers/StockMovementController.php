@@ -21,13 +21,13 @@ class StockMovementController extends Controller
         $filters = $request->only(['product_id', 'location_id', 'movement_type', 'start_date', 'end_date', 'search']);
         $sortField = $request->input('sort_by', 'created_at');
         $sortDirection = $request->input('sort_order', 'desc');
-        $perPage = $request->input('per_page', 15);
+        $perPage = max(1, min(100, (int) $request->input('per_page', 15)));
 
         $movements = $this->repository->getPaginatedMovements(
             $filters,
             $sortField,
             $sortDirection,
-            (int) $perPage
+            $perPage
         );
 
         return response()->api(

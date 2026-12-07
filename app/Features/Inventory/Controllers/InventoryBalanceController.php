@@ -19,13 +19,13 @@ class InventoryBalanceController extends Controller
         $filters = $request->only(['product_id', 'location_id', 'condition', 'search']);
         $sortField = $request->input('sort_by', 'id');
         $sortDirection = $request->input('sort_order', 'desc');
-        $perPage = $request->input('per_page', 15);
+        $perPage = max(1, min(500, (int) $request->input('per_page', 15)));
 
         $balances = $this->repository->getPaginatedBalances(
             $filters,
             $sortField,
             $sortDirection,
-            (int) $perPage
+            $perPage
         );
 
         return response()->api(

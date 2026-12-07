@@ -17,7 +17,7 @@ class StockTransferReportRequest extends FormRequest
     {
         return [
             'date_basis' => 'nullable|in:SENT_AT,RECEIVED_AT',
-            'status' => 'nullable|in:IN_TRANSIT,RECEIVED',
+            'status' => 'nullable|in:IN_TRANSIT,RECEIVED,DISCREPANCY',
             'origin_location_id' => 'nullable|integer|exists:locations,id',
             'destination_location_id' => 'nullable|integer|exists:locations,id',
             'product_id' => 'nullable|integer|exists:products,id',

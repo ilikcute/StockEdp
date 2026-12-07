@@ -164,10 +164,12 @@ class CloseInventoryPeriodAction
         // Ambil harga satuan seluruh produk yang aktif/ada
         $productPrices = Product::pluck('unit_price', 'id')->toArray();
 
-        // Ambil snapshot periode sebelumnya untuk opening_balance bila ada
-        $prevMonthDate = Carbon::parse($startDate)->subMonth();
-        $prevPeriodKey = sprintf('%04d-%02d', $prevMonthDate->year, $prevMonthDate->month);
-        $prevPeriod = InventoryPeriod::where('period_key', $prevPeriodKey)->first();
+        // Ambil snapshot periode sebelumnya yang masih berstatus CLOSED untuk opening_balance bila ada
+        $prevPeriod = InventoryPeriod::query()
+            ->where('status', PeriodStatus::CLOSED)
+            ->where('period_key', '<', $period->period_key)
+            ->orderByDesc('period_key')
+            ->first();
 
         $prevBalances = [];
         if ($prevPeriod) {
@@ -177,7 +179,7 @@ class CloseInventoryPeriodAction
                     $cond = $row->condition instanceof StockCondition ? $row->condition->value : (string) $row->condition;
                     return "{$row->product_id}_{$row->location_id}_{$cond}";
                 })
-                ->map(fn ($row) => (float) $row->closing_balance)
+                ->map(fn ($row) => number_format((float) $row->closing_balance, 4, '.', ''))
                 ->toArray();
         }
 
@@ -204,16 +206,16 @@ class CloseInventoryPeriodAction
                     'product_id' => $m->product_id,
                     'location_id' => $m->location_id,
                     'condition' => $cond,
-                    'in' => 0.0,
-                    'out' => 0.0,
-                    'adj' => 0.0,
+                    'in' => '0.0000',
+                    'out' => '0.0000',
+                    'adj' => '0.0000',
                 ];
             }
 
-            $qty = (float) $m->total_qty;
+            $qty = number_format((float) $m->total_qty, 4, '.', '');
             $type = $m->movement_type;
 
-            // Klasifikasi masuk vs keluar vs penyesuaian
+            // Klasifikasi masuk vs keluar vs penyesuaian dengan BCMath
             if (in_array($type, [
                 MovementType::RECEIPT->value,
                 MovementType::RECEIPT_GA->value,
@@ -221,25 +223,25 @@ class CloseInventoryPeriodAction
                 MovementType::RETURN_TO_WAREHOUSE->value,
                 MovementType::REPLACEMENT_PULL->value,
             ], true)) {
-                $movementSummary[$key]['in'] += $qty;
+                $movementSummary[$key]['in'] = bcadd($movementSummary[$key]['in'], $qty, 4);
             } elseif (in_array($type, [
                 MovementType::ISSUE->value,
                 MovementType::TRANSFER_OUT->value,
                 MovementType::STORE_ALLOCATION->value,
             ], true)) {
-                $movementSummary[$key]['out'] += $qty;
+                $movementSummary[$key]['out'] = bcadd($movementSummary[$key]['out'], $qty, 4);
             } elseif (in_array($type, [
                 MovementType::ADJUSTMENT_IN->value,
                 MovementType::OPNAME_IN->value,
             ], true)) {
-                $movementSummary[$key]['adj'] += $qty;
-                $movementSummary[$key]['in'] += $qty;
+                $movementSummary[$key]['adj'] = bcadd($movementSummary[$key]['adj'], $qty, 4);
+                $movementSummary[$key]['in'] = bcadd($movementSummary[$key]['in'], $qty, 4);
             } elseif (in_array($type, [
                 MovementType::ADJUSTMENT_OUT->value,
                 MovementType::OPNAME_OUT->value,
             ], true)) {
-                $movementSummary[$key]['adj'] -= $qty;
-                $movementSummary[$key]['out'] += $qty;
+                $movementSummary[$key]['adj'] = bcsub($movementSummary[$key]['adj'], $qty, 4);
+                $movementSummary[$key]['out'] = bcadd($movementSummary[$key]['out'], $qty, 4);
             }
         }
 
@@ -254,7 +256,7 @@ class CloseInventoryPeriodAction
                 'product_id' => $b->product_id,
                 'location_id' => $b->location_id,
                 'condition' => $cond,
-                'current_balance' => (float) $b->quantity,
+                'current_balance' => number_format((float) $b->quantity, 4, '.', ''),
             ];
         }
 
@@ -265,7 +267,7 @@ class CloseInventoryPeriodAction
                     'product_id' => $mData['product_id'],
                     'location_id' => $mData['location_id'],
                     'condition' => $mData['condition'],
-                    'current_balance' => 0.0,
+                    'current_balance' => '0.0000',
                 ];
             }
         }
@@ -279,27 +281,33 @@ class CloseInventoryPeriodAction
             $cond = $info['condition'];
             $currentBal = $info['current_balance'];
 
-            $mIn = $movementSummary[$key]['in'] ?? 0.0;
-            $mOut = $movementSummary[$key]['out'] ?? 0.0;
-            $mAdj = $movementSummary[$key]['adj'] ?? 0.0;
+            $mIn = $movementSummary[$key]['in'] ?? '0.0000';
+            $mOut = $movementSummary[$key]['out'] ?? '0.0000';
+            $mAdj = $movementSummary[$key]['adj'] ?? '0.0000';
 
-            // Jika ada saldo awal dari periode sebelumnya
+            // Jika ada saldo awal dari periode CLOSED sebelumnya
             if (isset($prevBalances[$key])) {
-                $openingBal = (float) $prevBalances[$key];
-                $closingBal = $openingBal + $mIn - $mOut;
+                $openingBal = $prevBalances[$key];
+                $closingBal = bcsub(bcadd($openingBal, $mIn, 4), $mOut, 4);
             } else {
                 // Estimasi saldo awal berdasarkan mutasi periode ini
                 $closingBal = $currentBal;
-                $openingBal = max(0.0, $closingBal - $mIn + $mOut);
+                $computedOpening = bcadd(bcsub($closingBal, $mIn, 4), $mOut, 4);
+                $openingBal = bccomp($computedOpening, '0.0000', 4) < 0 ? '0.0000' : $computedOpening;
             }
 
             // Jika semua 0, lewati agar snapshot ringkas
-            if ($openingBal == 0 && $closingBal == 0 && $mIn == 0 && $mOut == 0) {
+            if (
+                bccomp($openingBal, '0.0000', 4) === 0
+                && bccomp($closingBal, '0.0000', 4) === 0
+                && bccomp($mIn, '0.0000', 4) === 0
+                && bccomp($mOut, '0.0000', 4) === 0
+            ) {
                 continue;
             }
 
-            $unitPrice = (float) ($productPrices[$prodId] ?? 0);
-            $totalValue = round($closingBal * $unitPrice, 2);
+            $unitPrice = number_format((float) ($productPrices[$prodId] ?? 0), 2, '.', '');
+            $totalValue = bcmul($closingBal, $unitPrice, 2);
 
             $snapshotRows[] = [
                 'inventory_period_id' => $period->id,

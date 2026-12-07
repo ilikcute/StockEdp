@@ -2,6 +2,7 @@
 
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Http\Middleware\CheckPermission;
+use App\Shared\Http\Middleware\EnsureUserIsActive;
 use App\Shared\Http\Responses\ApiResponse;
 use App\Shared\Providers\FeatureRouteServiceProvider;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -29,6 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->appendToGroup('api', EnsureUserIsActive::class);
+        $middleware->appendToPriorityList(
+            [\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \Illuminate\Auth\Middleware\Authenticate::class],
+            EnsureUserIsActive::class
+        );
         $middleware->alias([
             'permission' => CheckPermission::class,
         ]);

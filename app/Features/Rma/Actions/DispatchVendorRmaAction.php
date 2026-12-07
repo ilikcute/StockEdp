@@ -27,6 +27,9 @@ class DispatchVendorRmaAction
     public function execute(VendorRma $rma, int $userId): VendorRma
     {
         return DB::transaction(function () use ($rma, $userId) {
+            // Lock origin location before VendorRma header to prevent lock inversion
+            $this->freezeService->lockAndValidateLocations([$rma->origin_location_id]);
+
             $lockedRma = VendorRma::where('id', $rma->id)->lockForUpdate()->firstOrFail();
 
             if (! $lockedRma->isDraft()) {
@@ -41,15 +44,12 @@ class DispatchVendorRmaAction
                 throw new DomainException('Dokumen RMA tidak memiliki item untuk dikirim.', 422);
             }
 
-            // Global Lock Order: Lock origin location
-            $this->freezeService->lockAndValidateLocations([$lockedRma->origin_location_id]);
-
             $dtos = [];
-            // Group quantities per product for DEFECTIVE condition balance deduction
+            // Group quantities per product for DEFECTIVE condition balance deduction using BCMath
             $productQuantities = [];
             foreach ($lockedRma->items as $item) {
                 $pid = $item->product_id;
-                $productQuantities[$pid] = ($productQuantities[$pid] ?? 0) + $item->quantity;
+                $productQuantities[$pid] = bcadd($productQuantities[$pid] ?? '0.0000', (string) $item->quantity, 4);
             }
 
             foreach ($productQuantities as $productId => $qty) {

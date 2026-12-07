@@ -35,6 +35,11 @@ interface OperationalDashboardRepositoryInterface
     public function getTopReceivedProducts(array $allowedLocationIds, ?int $locationId, string $dateFrom, string $dateTo): array;
 
     /**
+     * Get daily inbound (receipt) and outbound (issue) quantities across the selected period.
+     */
+    public function getDailyMovementTrend(array $allowedLocationIds, ?int $locationId, string $dateFrom, string $dateTo): array;
+
+    /**
      * Get assignment-scoped location filter options for dashboard.
      */
     public function getFilterOptions(array $allowedLocationIds): array;

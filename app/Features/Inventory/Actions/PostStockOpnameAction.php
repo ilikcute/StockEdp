@@ -6,6 +6,7 @@ use App\Features\Auth\Models\User;
 use App\Features\Inventory\DTOs\StockChangeDTO;
 use App\Features\Inventory\Enums\MovementType;
 use App\Features\Inventory\Enums\OpnameStatus;
+use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Models\InventoryBalance;
 use App\Features\Inventory\Models\StockOpname;
 use App\Features\Inventory\Policies\StockOpnamePolicy;
@@ -63,6 +64,7 @@ class PostStockOpnameAction
                 // Verify snapshot drift vs current balance
                 $balance = InventoryBalance::where('location_id', $lockedOpname->location_id)
                     ->where('product_id', $item->product_id)
+                    ->where('condition', StockCondition::GOOD->value)
                     ->lockForUpdate()
                     ->first();
 

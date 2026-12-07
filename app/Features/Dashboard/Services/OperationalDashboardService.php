@@ -26,6 +26,7 @@ class OperationalDashboardService
         $recentActivity = $this->repository->getRecentActivity($allowedLocationIds, $locationId);
         $topIssued = $this->repository->getTopIssuedProducts($allowedLocationIds, $locationId, $dateFrom, $dateTo);
         $topReceived = $this->repository->getTopReceivedProducts($allowedLocationIds, $locationId, $dateFrom, $dateTo);
+        $movementTrend = $this->repository->getDailyMovementTrend($allowedLocationIds, $locationId, $dateFrom, $dateTo);
         $filterOptions = $this->repository->getFilterOptions($allowedLocationIds);
 
         $alerts = $this->computeAlerts($inventoryHealth, $operationalQueue);
@@ -43,6 +44,7 @@ class OperationalDashboardService
             'inventory_movement' => $movementSummary,
             'operational_queue' => $operationalQueue,
             'period_activity' => $periodActivity,
+            'movement_trend' => $movementTrend,
             'alerts' => $alerts,
             'recent_activity' => $recentActivity,
             'top_issued_products' => $topIssued,

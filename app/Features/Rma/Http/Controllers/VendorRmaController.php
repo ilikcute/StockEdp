@@ -25,10 +25,21 @@ class VendorRmaController extends Controller
     {
         $this->authorize(PermissionCode::VENDOR_RMAS_VIEW->value);
 
+        $user = $request->user();
         $query = VendorRma::query()->with(['supplier', 'originLocation', 'creator']);
 
+        if ($user && ! $user->hasGlobalLocationAccess()) {
+            $allowedLocationIds = $user->getAllowedLocationIds();
+            if ($request->filled('origin_location_id') && ! in_array((int) $request->input('origin_location_id'), $allowedLocationIds, true)) {
+                abort(403, 'Anda tidak memiliki akses ke lokasi asal RMA tersebut.');
+            }
+            $query->whereIn('origin_location_id', $allowedLocationIds);
+        } elseif ($request->filled('origin_location_id')) {
+            $query->where('origin_location_id', $request->input('origin_location_id'));
+        }
+
         if ($request->filled('search')) {
-            $search = trim((string) $request->input('search'));
+            $search = addcslashes(trim((string) $request->input('search')), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('rma_number', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%")
@@ -66,6 +77,7 @@ class VendorRmaController extends Controller
     public function store(StoreVendorRmaRequest $request, CreateVendorRmaAction $action): JsonResponse
     {
         $this->authorize(PermissionCode::VENDOR_RMAS_MANAGE->value);
+        $this->authorizeLocationAccess($request, (int) $request->input('origin_location_id'), 'Anda tidak memiliki akses ke lokasi asal RMA tersebut.');
 
         $rma = $action->execute($request->validated(), Auth::id());
 
@@ -76,7 +88,7 @@ class VendorRmaController extends Controller
         );
     }
 
-    public function show(int $id): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
         $this->authorize(PermissionCode::VENDOR_RMAS_VIEW->value);
 
@@ -95,17 +107,20 @@ class VendorRmaController extends Controller
             );
         }
 
+        $this->authorizeLocationAccess($request, (int) $rma->origin_location_id, 'Anda tidak memiliki akses ke dokumen RMA ini.');
+
         return ApiResponse::success(
             data: new VendorRmaResource($rma),
             message: 'Detail dokumen RMA berhasil dimuat.'
         );
     }
 
-    public function dispatch(int $id, DispatchVendorRmaAction $action): JsonResponse
+    public function dispatch(Request $request, int $id, DispatchVendorRmaAction $action): JsonResponse
     {
         $this->authorize(PermissionCode::VENDOR_RMAS_MANAGE->value);
 
         $rma = VendorRma::findOrFail($id);
+        $this->authorizeLocationAccess($request, (int) $rma->origin_location_id, 'Anda tidak memiliki akses untuk mengirim RMA dari lokasi tersebut.');
         $dispatched = $action->execute($rma, Auth::id());
 
         return ApiResponse::success(
@@ -124,6 +139,11 @@ class VendorRmaController extends Controller
         ]);
 
         $rma = VendorRma::findOrFail($id);
+        $this->authorizeLocationAccess($request, (int) $rma->origin_location_id, 'Anda tidak memiliki akses ke dokumen RMA ini.');
+        if (! empty($data['destination_location_id'])) {
+            $this->authorizeLocationAccess($request, (int) $data['destination_location_id'], 'Anda tidak memiliki akses ke lokasi tujuan RMA tersebut.');
+        }
+
         $completed = $action->execute($rma, $data, Auth::id());
 
         return ApiResponse::success(
@@ -137,11 +157,20 @@ class VendorRmaController extends Controller
         $this->authorize(PermissionCode::VENDOR_RMAS_MANAGE->value);
 
         $rma = VendorRma::findOrFail($id);
+        $this->authorizeLocationAccess($request, (int) $rma->origin_location_id, 'Anda tidak memiliki akses untuk membatalkan RMA ini.');
         $cancelled = $action->execute($rma, $request->input('reason'));
 
         return ApiResponse::success(
             data: new VendorRmaResource($cancelled),
             message: 'Dokumen RMA berhasil dibatalkan.'
         );
+    }
+
+    private function authorizeLocationAccess(Request $request, int $locationId, string $message): void
+    {
+        $user = $request->user();
+        if ($user && ! $user->hasGlobalLocationAccess() && ! in_array($locationId, $user->getAllowedLocationIds(), true)) {
+            abort(403, $message);
+        }
     }
 }

@@ -13,7 +13,7 @@ class AuditLogService
         $query = ActivityLog::query()->with('user:id,name,username,email');
 
         if (! empty($filters['search'])) {
-            $search = trim((string) $filters['search']);
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function (Builder $q) use ($search) {
                 $q->where('description', 'like', "%{$search}%")
                     ->orWhere('module', 'like', "%{$search}%")

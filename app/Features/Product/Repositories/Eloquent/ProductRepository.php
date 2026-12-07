@@ -13,7 +13,7 @@ class ProductRepository implements ProductRepositoryInterface
         $query = Product::query()->with(['category', 'unit', 'createdBy', 'updatedBy']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('sku', 'like', "%{$search}%")
                     ->orWhere('barcode', 'like', "%{$search}%")

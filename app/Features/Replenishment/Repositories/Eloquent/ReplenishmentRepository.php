@@ -3,6 +3,7 @@
 namespace App\Features\Replenishment\Repositories\Eloquent;
 
 use App\Features\Category\Models\Category;
+use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Enums\TransferStatus;
 use App\Features\Location\Models\Location;
 use App\Features\Product\Models\Product;
@@ -61,6 +62,7 @@ class ReplenishmentRepository implements ReplenishmentRepositoryInterface
             ->join('stock_transfers', 'stock_transfers.id', '=', 'stock_transfer_items.stock_transfer_id')
             ->where('stock_transfers.status', TransferStatus::IN_TRANSIT->value)
             ->where('stock_transfers.destination_location_id', $targetLocationId)
+            ->where('stock_transfer_items.condition', StockCondition::GOOD->value)
             ->whereIn('stock_transfer_items.product_id', $productIds)
             ->groupBy('stock_transfer_items.product_id')
             ->select([
@@ -118,7 +120,8 @@ class ReplenishmentRepository implements ReplenishmentRepositoryInterface
         $rows = DB::table('products')
             ->join('inventory_balances', function ($join) use ($safeLocationIds) {
                 $join->on('inventory_balances.product_id', '=', 'products.id')
-                    ->whereIn('inventory_balances.location_id', $safeLocationIds);
+                    ->whereIn('inventory_balances.location_id', $safeLocationIds)
+                    ->where('inventory_balances.condition', '=', StockCondition::GOOD->value);
             })
             ->join('locations', 'locations.id', '=', 'inventory_balances.location_id')
             ->whereIn('products.id', $productIds)

@@ -188,4 +188,27 @@ class GroupedInventoryBalanceReportTest extends TestCase
         $dataNoMatch = $resNoMatch->json('data.data') ?? $resNoMatch->json('data');
         $this->assertCount(0, $dataNoMatch);
     }
+
+    public function test_grouped_mode_filters_by_location_and_zero_stock(): void
+    {
+        InventoryBalance::create([
+            'product_id' => $this->product->id,
+            'location_id' => $this->mainWarehouse->id,
+            'condition' => StockCondition::GOOD->value,
+            'quantity' => '0.0000',
+        ]);
+        InventoryBalance::create([
+            'product_id' => $this->product->id,
+            'location_id' => $this->technicianLocation->id,
+            'condition' => StockCondition::GOOD->value,
+            'quantity' => '5.0000',
+        ]);
+
+        $resZero = $this->actingAs($this->admin)
+            ->getJson('/api/v1/reports/inventory-balances?view_mode=grouped&location_id='.$this->mainWarehouse->id.'&zero_stock=1');
+        $resZero->assertOk();
+        $rows = $resZero->json('data.data') ?? $resZero->json('data');
+        $this->assertCount(1, $rows);
+        $this->assertEquals('0.0000', $rows[0]['total_quantity']);
+    }
 }

@@ -37,7 +37,7 @@ class StockReceiptRepository implements StockReceiptRepositoryInterface
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('receipt_number', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%");
@@ -45,7 +45,10 @@ class StockReceiptRepository implements StockReceiptRepositoryInterface
         }
 
         $allowedSorts = ['id', 'receipt_number', 'date', 'created_at'];
-        if (in_array($sortField, $allowedSorts)) {
+        $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+        $perPage = max(1, min(100, $perPage));
+
+        if (in_array($sortField, $allowedSorts, true)) {
             $query->orderBy($sortField, $sortDirection);
         } else {
             $query->orderBy('created_at', 'desc');

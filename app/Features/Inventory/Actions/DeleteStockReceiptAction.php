@@ -7,6 +7,7 @@ use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Models\StockMovement;
 use App\Features\Inventory\Models\StockReceipt;
 use App\Features\Inventory\Repositories\Contracts\InventoryBalanceRepositoryInterface;
+use App\Features\Inventory\Services\InventoryFreezeService;
 use App\Features\MonthEnd\Services\PeriodLockService;
 use App\Shared\Exceptions\DomainException;
 use Illuminate\Support\Facades\DB;
@@ -15,12 +16,18 @@ class DeleteStockReceiptAction
 {
     public function __construct(
         private readonly InventoryBalanceRepositoryInterface $balanceRepository,
-        private readonly PeriodLockService $periodLockService
+        private readonly PeriodLockService $periodLockService,
+        private readonly InventoryFreezeService $freezeService
     ) {}
 
     public function execute(StockReceipt $receipt, ?int $userId = null): void
     {
         DB::transaction(function () use ($receipt, $userId) {
+            $locationIds = $receipt->items()->pluck('location_id')->unique()->all();
+            if (! empty($locationIds) && $receipt->isPosted()) {
+                $this->freezeService->lockAndValidateLocations($locationIds);
+            }
+
             /** @var StockReceipt|null $lockedReceipt */
             $lockedReceipt = StockReceipt::query()->where('id', $receipt->id)->lockForUpdate()->first();
             if (! $lockedReceipt) {
@@ -30,13 +37,21 @@ class DeleteStockReceiptAction
             $lockedReceipt->loadMissing('items.product', 'items.location');
 
             if ($lockedReceipt->isPosted()) {
+                $this->freezeService->lockAndValidateLocations(
+                    $lockedReceipt->items->pluck('location_id')->unique()->all()
+                );
+
                 $this->periodLockService->ensureDateIsOpen(
                     $lockedReceipt->date,
                     'menghapus Penerimaan Barang (Stock Receipt)'
                 );
 
-                // Rollback inventory balances
-                foreach ($lockedReceipt->items as $item) {
+                // Rollback inventory balances in deterministic (product_id, location_id) order
+                $sortedItems = $lockedReceipt->items->sortBy(
+                    fn ($item) => sprintf('%010d_%010d', $item->product_id, $item->location_id)
+                );
+
+                foreach ($sortedItems as $item) {
                     $balance = $this->balanceRepository->lockBalanceForUpdate(
                         $item->product_id,
                         $item->location_id,

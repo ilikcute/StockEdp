@@ -5,6 +5,7 @@ namespace App\Features\Inventory\Repositories\Eloquent;
 use App\Features\Inventory\Enums\MovementType;
 use App\Features\Inventory\Models\StockMovement;
 use App\Features\Inventory\Repositories\Contracts\StockMovementRepositoryInterface;
+use Carbon\CarbonImmutable;
 
 class StockMovementRepository implements StockMovementRepositoryInterface
 {
@@ -39,12 +40,18 @@ class StockMovementRepository implements StockMovementRepositoryInterface
             }
         }
 
-        if (! empty($filters['start_date']) && ! empty($filters['end_date'])) {
-            $query->whereBetween('occurred_at', [$filters['start_date'], $filters['end_date']]);
+        if (! empty($filters['start_date'])) {
+            $start = CarbonImmutable::parse($filters['start_date'])->startOfDay()->format('Y-m-d H:i:s');
+            $query->where('occurred_at', '>=', $start);
+        }
+
+        if (! empty($filters['end_date'])) {
+            $end = CarbonImmutable::parse($filters['end_date'])->endOfDay()->format('Y-m-d H:i:s');
+            $query->where('occurred_at', '<=', $end);
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('reference_number', 'like', "%{$search}%")
                     ->orWhereHas('product', function ($pq) use ($search) {
@@ -54,6 +61,11 @@ class StockMovementRepository implements StockMovementRepositoryInterface
                     });
             });
         }
+
+        $allowedSorts = ['id', 'occurred_at', 'created_at', 'quantity'];
+        $sortField = in_array($sortField, $allowedSorts, true) ? $sortField : 'created_at';
+        $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+        $perPage = max(1, min(100, $perPage));
 
         return $query->orderBy($sortField, $sortDirection)->paginate($perPage);
     }

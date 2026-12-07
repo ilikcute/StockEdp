@@ -47,21 +47,27 @@ class StockAdjustmentRepository implements StockAdjustmentRepositoryInterface
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('adjustment_number', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%");
             });
         }
 
-        if (! empty($filters['start_date']) && ! empty($filters['end_date'])) {
-            $query->whereBetween('adjustment_date', [$filters['start_date'], $filters['end_date']]);
+        if (! empty($filters['start_date'])) {
+            $query->whereDate('adjustment_date', '>=', $filters['start_date']);
+        }
+
+        if (! empty($filters['end_date'])) {
+            $query->whereDate('adjustment_date', '<=', $filters['end_date']);
         }
 
         $allowedSorts = ['id', 'adjustment_number', 'adjustment_date', 'created_at'];
         if (! in_array($sortField, $allowedSorts, true)) {
             $sortField = 'id';
         }
+        $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+        $perPage = max(1, min(100, $perPage));
 
         return $query->orderBy($sortField, $sortDirection)->paginate($perPage);
     }

@@ -187,6 +187,12 @@ class DashboardPeriodActivityTest extends TestCase
         $this->assertSame(2, $activity['movement_item_count']);
         $this->assertSame('18.0000', $activity['movement_total_quantity']);
 
+        $trend = $response->json('data.movement_trend');
+        $this->assertCount(1, $trend);
+        $this->assertSame('2026-08-11', $trend[0]['date']);
+        $this->assertEquals(15.0, $trend[0]['receipt_qty']);
+        $this->assertEquals(3.0, $trend[0]['issue_qty']);
+
         CarbonImmutable::setTestNow(null);
     }
 }

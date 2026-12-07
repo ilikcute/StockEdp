@@ -77,9 +77,14 @@ class MonthEndController extends Controller
     {
         $this->authorize(PermissionCode::MONTH_END_VIEW->value);
 
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', 'min:2020', 'max:2099'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+        ]);
+
         $now = Carbon::now();
-        $targetYear = (int) $request->input('year', $now->year);
-        $targetMonth = (int) $request->input('month', $now->month);
+        $targetYear = (int) ($validated['year'] ?? $now->year);
+        $targetMonth = (int) ($validated['month'] ?? $now->month);
 
         $startDate = Carbon::createFromDate($targetYear, $targetMonth, 1)->startOfMonth()->toDateString();
         $endDate = Carbon::createFromDate($targetYear, $targetMonth, 1)->endOfMonth()->toDateString();
@@ -134,6 +139,15 @@ class MonthEndController extends Controller
 
         $period = InventoryPeriod::with(['closedByUser:id,name', 'reopenedByUser:id,name'])->findOrFail($id);
 
+        $user = $request->user();
+        $allowedLocationIds = ($user && ! $user->hasGlobalLocationAccess())
+            ? $user->getAllowedLocationIds()
+            : null;
+
+        if ($allowedLocationIds !== null && $request->filled('location_id') && ! in_array((int) $request->input('location_id'), $allowedLocationIds, true)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi tersebut.');
+        }
+
         $query = InventoryPeriodSnapshot::query()
             ->where('inventory_period_id', $period->id)
             ->with([
@@ -142,6 +156,10 @@ class MonthEndController extends Controller
                 'product.category:id,name',
                 'location:id,code,name,type',
             ]);
+
+        if ($allowedLocationIds !== null) {
+            $query->whereIn('location_id', $allowedLocationIds);
+        }
 
         // Filter lokasi
         if ($request->filled('location_id')) {
@@ -169,7 +187,7 @@ class MonthEndController extends Controller
 
         // Search SKU / Nama Produk
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = addcslashes(trim((string) $request->input('search')), '%_\\');
             $query->whereHas('product', function ($q) use ($search) {
                 $q->where('sku', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%")
@@ -183,6 +201,9 @@ class MonthEndController extends Controller
             ->join('products', 'inventory_period_snapshots.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id');
 
+        if ($allowedLocationIds !== null) {
+            $catQuery->whereIn('inventory_period_snapshots.location_id', $allowedLocationIds);
+        }
         if ($request->filled('location_id')) {
             $catQuery->where('inventory_period_snapshots.location_id', $request->input('location_id'));
         }
@@ -223,7 +244,7 @@ class MonthEndController extends Controller
             COALESCE(SUM(total_out), 0) as total_out_qty
         ')->first();
 
-        $perPage = max(1, min(500, (int) $request->input('per_page', 50)));
+        $perPage = max(1, min(100, (int) $request->input('per_page', 50)));
         $snapshots = $query->paginate($perPage);
 
         return ApiResponse::success([

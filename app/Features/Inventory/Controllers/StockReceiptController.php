@@ -35,13 +35,13 @@ class StockReceiptController extends Controller
         $filters = $request->only(['status', 'supplier_id', 'start_date', 'end_date', 'search']);
         $sortField = $request->input('sort_by', 'created_at');
         $sortDirection = $request->input('sort_order', 'desc');
-        $perPage = $request->input('per_page', 15);
+        $perPage = max(1, min(100, (int) $request->input('per_page', 15)));
 
         $receipts = $this->repository->getPaginatedReceipts(
             $filters,
             $sortField,
             $sortDirection,
-            (int) $perPage
+            $perPage
         );
 
         return ApiResponse::success(

@@ -3,6 +3,7 @@
 namespace App\Features\Reporting\Queries;
 
 use App\Features\Inventory\Enums\MovementType;
+use App\Features\Inventory\Enums\StockCondition;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -106,7 +107,8 @@ class InventoryMovementIntelligenceQuery
             ->leftJoin('units', 'units.id', '=', 'products.unit_id')
             ->leftJoin('inventory_balances', function ($join) {
                 $join->on('inventory_balances.product_id', '=', 'products.id')
-                    ->on('inventory_balances.location_id', '=', 'locations.id');
+                    ->on('inventory_balances.location_id', '=', 'locations.id')
+                    ->where('inventory_balances.condition', '=', StockCondition::GOOD->value);
             })
             ->leftJoinSub($periodMovements, 'pm', function ($join) {
                 $join->on('pm.product_id', '=', 'products.id')
@@ -158,7 +160,8 @@ class InventoryMovementIntelligenceQuery
             ->leftJoin('units', 'units.id', '=', 'products.unit_id')
             ->leftJoin('inventory_balances', function ($join) {
                 $join->on('inventory_balances.product_id', '=', 'products.id')
-                    ->on('inventory_balances.location_id', '=', 'locations.id');
+                    ->on('inventory_balances.location_id', '=', 'locations.id')
+                    ->where('inventory_balances.condition', '=', StockCondition::GOOD->value);
             })
             ->whereIn('locations.id', $targetLocationIds)
             ->where('products.is_active', true);
@@ -182,7 +185,7 @@ class InventoryMovementIntelligenceQuery
         }
 
         if (! empty($filters['search'])) {
-            $search = addcslashes($filters['search'], '%_');
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('products.name', 'like', "%{$search}%")
                     ->orWhere('products.sku', 'like', "%{$search}%")

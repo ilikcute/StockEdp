@@ -53,7 +53,7 @@ class StockOpnameController extends Controller
             $filters,
             $request->input('sort_field', 'id'),
             $request->input('sort_direction', 'desc'),
-            (int) $request->input('per_page', 15)
+            max(1, min(100, (int) $request->input('per_page', 15)))
         );
 
         return response()->api(

@@ -109,6 +109,36 @@ class DashboardLocationScopeTest extends TestCase
             'occurred_at' => now(),
         ]);
 
+        // Receipt in allowed and forbidden locations
+        StockMovement::create([
+            'movement_id' => 'MOV-ALLOW-REC-01',
+            'reference_type' => \App\Features\Inventory\Models\StockReceipt::class,
+            'reference_id' => 2,
+            'product_id' => $product->id,
+            'location_id' => $this->allowedLocation->id,
+            'movement_type' => MovementType::RECEIPT->value,
+            'quantity' => '15.0000',
+            'quantity_before' => '0.0000',
+            'quantity_after' => '15.0000',
+            'reference_number' => 'REF-ALLOW-REC-01',
+            'created_by' => $this->user->id,
+            'occurred_at' => now(),
+        ]);
+        StockMovement::create([
+            'movement_id' => 'MOV-FORBID-REC-01',
+            'reference_type' => \App\Features\Inventory\Models\StockReceipt::class,
+            'reference_id' => 2,
+            'product_id' => $product->id,
+            'location_id' => $this->forbiddenLocation->id,
+            'movement_type' => MovementType::RECEIPT->value,
+            'quantity' => '99.0000',
+            'quantity_before' => '0.0000',
+            'quantity_after' => '99.0000',
+            'reference_number' => 'REF-FORBID-REC-01',
+            'created_by' => $this->user->id,
+            'occurred_at' => now(),
+        ]);
+
         $response = $this->actingAs($this->user)->getJson('/api/v1/dashboard');
         $response->assertOk();
 
@@ -117,13 +147,15 @@ class DashboardLocationScopeTest extends TestCase
         // Only 1 out of stock count in allowed location
         $this->assertSame(1, $data['inventory_health']['out_of_stock_count']);
 
-        // Only recent activity for allowed location
-        $this->assertCount(1, $data['recent_activity']);
+        // Only recent activity for allowed location (2 movements in allowedLocation)
+        $this->assertCount(2, $data['recent_activity']);
         $this->assertSame($this->allowedLocation->code, $data['recent_activity'][0]['location_code']);
 
-        // Top issued product total quantity must reflect only allowed location (10.0000)
+        // Top issued and received product totals must reflect only allowed location
         $this->assertCount(1, $data['top_issued_products']);
         $this->assertSame('10.0000', $data['top_issued_products'][0]['total_quantity']);
+        $this->assertCount(1, $data['top_received_products']);
+        $this->assertSame('15.0000', $data['top_received_products'][0]['total_quantity']);
     }
 
     public function test_querying_forbidden_location_id_returns_forbidden(): void

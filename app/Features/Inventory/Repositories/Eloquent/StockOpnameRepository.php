@@ -36,7 +36,7 @@ class StockOpnameRepository implements StockOpnameRepositoryInterface
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('opname_number', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%");
@@ -48,6 +48,7 @@ class StockOpnameRepository implements StockOpnameRepositoryInterface
             $sortField = 'id';
         }
         $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+        $perPage = max(1, min(100, $perPage));
 
         return $query->orderBy($sortField, $sortDirection)->paginate($perPage);
     }

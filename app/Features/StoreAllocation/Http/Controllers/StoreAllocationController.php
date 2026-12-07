@@ -2,6 +2,7 @@
 
 namespace App\Features\StoreAllocation\Http\Controllers;
 
+use App\Features\Auth\Enums\PermissionCode;
 use App\Features\StoreAllocation\Actions\CreateStoreAllocationAction;
 use App\Features\StoreAllocation\Http\Requests\StoreAllocationRequest;
 use App\Features\StoreAllocation\Http\Resources\StoreAllocationResource;
@@ -35,7 +36,13 @@ class StoreAllocationController extends Controller
             'sort_order',
         ]);
 
-        $perPage = max(1, min(1000, (int) $request->get('per_page', 15)));
+        $user = $request->user();
+        if ($user && ! $user->hasGlobalLocationAccess() && ! $user->can(PermissionCode::STORE_ALLOCATIONS_CREATE_FOR_OTHERS->value)) {
+            $filters['scoped_user_id'] = $user->id;
+            $filters['allowed_location_ids'] = $user->getAllowedLocationIds();
+        }
+
+        $perPage = max(1, min(100, (int) $request->get('per_page', 15)));
 
         $allocations = $this->repository->getPaginated($filters, $perPage);
 
@@ -67,6 +74,14 @@ class StoreAllocationController extends Controller
     public function show(Request $request, StoreAllocation $storeAllocation): JsonResponse
     {
         $this->authorize('store_allocations.view');
+
+        $user = $request->user();
+        if ($user && ! $user->hasGlobalLocationAccess() && ! $user->can(PermissionCode::STORE_ALLOCATIONS_CREATE_FOR_OTHERS->value)) {
+            $allowedLocations = $user->getAllowedLocationIds();
+            if ((int) $storeAllocation->technician_user_id !== (int) $user->id && ! in_array((int) $storeAllocation->technician_location_id, $allowedLocations, true)) {
+                abort(403, 'Anda tidak memiliki akses ke dokumen alokasi toko ini.');
+            }
+        }
 
         $storeAllocation->load([
             'technician',

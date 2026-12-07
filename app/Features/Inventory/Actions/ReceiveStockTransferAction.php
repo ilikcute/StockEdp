@@ -7,15 +7,19 @@ use App\Features\Inventory\DTOs\StockChangeDTO;
 use App\Features\Inventory\Enums\MovementType;
 use App\Features\Inventory\Enums\TransferStatus;
 use App\Features\Inventory\Models\StockTransfer;
+use App\Features\Inventory\Services\InventoryFreezeService;
 use App\Features\Inventory\Services\StockMovementService;
 use App\Features\Location\Models\Location;
+use App\Features\MonthEnd\Services\PeriodLockService;
 use App\Shared\Exceptions\DomainException;
 use Illuminate\Support\Facades\DB;
 
 class ReceiveStockTransferAction
 {
     public function __construct(
-        private readonly StockMovementService $stockMovementService
+        private readonly StockMovementService $stockMovementService,
+        private readonly InventoryFreezeService $freezeService,
+        private readonly PeriodLockService $periodLockService
     ) {}
 
     /**
@@ -24,14 +28,22 @@ class ReceiveStockTransferAction
     public function execute(StockTransfer $transfer, ?int $userId = null, array $receivedQuantities = []): StockTransfer
     {
         return DB::transaction(function () use ($transfer, $userId, $receivedQuantities) {
+            // Lock location before StockTransfer header to keep consistent lock hierarchy
+            $this->freezeService->lockAndValidateLocations([$transfer->destination_location_id]);
+
             $lockedTransfer = StockTransfer::where('id', $transfer->id)->lockForUpdate()->first();
 
-            if (! $lockedTransfer->isInTransit()) {
+            if (! $lockedTransfer || ! $lockedTransfer->isInTransit()) {
                 throw new DomainException('Only IN_TRANSIT transfers can be received.', 409);
             }
 
-            app(\App\Features\MonthEnd\Services\PeriodLockService::class)->ensureDateIsOpen(
-                $lockedTransfer->transfer_date,
+            if ((int) $lockedTransfer->destination_location_id !== (int) $transfer->destination_location_id) {
+                $this->freezeService->lockAndValidateLocations([$lockedTransfer->destination_location_id]);
+            }
+
+            // Validate period against actual receipt timestamp (occurred_at = now())
+            $this->periodLockService->ensureDateIsOpen(
+                now()->toDateString(),
                 'menerima Transfer Antar Gudang'
             );
 
@@ -58,9 +70,14 @@ class ReceiveStockTransferAction
                 ? MovementType::RETURN_TO_WAREHOUSE
                 : MovementType::TRANSFER_IN;
 
+            $validItemIds = $lockedTransfer->items->pluck('id')->map(fn ($id) => (int) $id)->all();
             $receivedMap = [];
             foreach ($receivedQuantities as $itemId => $quantity) {
-                $receivedMap[(int) $itemId] = (string) $quantity;
+                $intItemId = (int) $itemId;
+                if (! in_array($intItemId, $validItemIds, true)) {
+                    throw new DomainException("Item transfer #{$intItemId} tidak ditemukan pada dokumen transfer ini.", 422);
+                }
+                $receivedMap[$intItemId] = (string) $quantity;
             }
 
             $dtos = [];

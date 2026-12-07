@@ -60,7 +60,7 @@ class ReportingRepository implements ReportingRepositoryInterface
 
     public function searchProductOptions(?string $search, int $perPage = 20): Collection
     {
-        $search = trim((string) $search);
+        $search = addcslashes(trim((string) $search), '%_\\');
 
         return Product::query()
             ->when($search !== '', function ($q) use ($search) {
@@ -70,13 +70,13 @@ class ReportingRepository implements ReportingRepositoryInterface
                 });
             })
             ->orderBy('name')
-            ->limit($perPage)
+            ->limit(max(1, min(100, $perPage)))
             ->get(['id', 'name', 'sku', 'barcode']);
     }
 
     public function searchSupplierOptions(?string $search, int $perPage = 20): Collection
     {
-        $search = trim((string) $search);
+        $search = addcslashes(trim((string) $search), '%_\\');
 
         return Supplier::query()
             ->where('is_active', true)
@@ -87,7 +87,7 @@ class ReportingRepository implements ReportingRepositoryInterface
                 });
             })
             ->orderBy('name')
-            ->limit($perPage)
+            ->limit(max(1, min(100, $perPage)))
             ->get(['id', 'name', 'code']);
     }
 
@@ -157,7 +157,7 @@ class ReportingRepository implements ReportingRepositoryInterface
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->whereHas('product', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
@@ -180,7 +180,13 @@ class ReportingRepository implements ReportingRepositoryInterface
         array $filters,
         int $perPage = 15
     ): array {
-        if (empty($allowedLocationIds)) {
+        $targetLocationIds = $allowedLocationIds;
+        if (! empty($filters['location_id'])) {
+            $requestedLocationId = (int) $filters['location_id'];
+            $targetLocationIds = in_array($requestedLocationId, $allowedLocationIds, true) ? [$requestedLocationId] : [];
+        }
+
+        if (empty($targetLocationIds)) {
             return [
                 'data' => [],
                 'meta' => [
@@ -207,7 +213,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             ->join('products as p', 'p.id', '=', 'b.product_id')
             ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
             ->leftJoin('units as u', 'u.id', '=', 'p.unit_id')
-            ->whereIn('b.location_id', $allowedLocationIds)
+            ->whereIn('b.location_id', $targetLocationIds)
             ->select([
                 'b.product_id',
                 'b.condition',
@@ -238,7 +244,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             ]);
 
         if (! empty($filters['search'])) {
-            $search = trim($filters['search']);
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('p.name', 'like', "%{$search}%")
                     ->orWhere('p.sku', 'like', "%{$search}%")
@@ -274,7 +280,7 @@ class ReportingRepository implements ReportingRepositoryInterface
         $locationBalances = collect();
         if (! empty($productIds)) {
             $locationBalances = InventoryBalance::with(['location.user', 'location.operationLock'])
-                ->whereIn('location_id', $allowedLocationIds)
+                ->whereIn('location_id', $targetLocationIds)
                 ->whereIn('product_id', $productIds)
                 ->where('quantity', '>', 0)
                 ->orderBy('quantity', 'desc')
@@ -344,10 +350,10 @@ class ReportingRepository implements ReportingRepositoryInterface
         $summaryQuery = DB::table('inventory_balances as b')
             ->join('products as p', 'p.id', '=', 'b.product_id')
             ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
-            ->whereIn('b.location_id', $allowedLocationIds);
+            ->whereIn('b.location_id', $targetLocationIds);
 
         if (! empty($filters['search'])) {
-            $search = trim($filters['search']);
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $summaryQuery->where(function ($q) use ($search) {
                 $q->where('p.name', 'like', "%{$search}%")
                     ->orWhere('p.sku', 'like', "%{$search}%")
@@ -807,9 +813,9 @@ class ReportingRepository implements ReportingRepositoryInterface
             });
 
         if ($dateBasis === 'RECEIVED_AT') {
-            $query->where('stock_transfers.status', 'RECEIVED');
+            $query->whereIn('stock_transfers.status', ['RECEIVED', 'DISCREPANCY']);
         } else {
-            $query->whereIn('stock_transfers.status', ['IN_TRANSIT', 'RECEIVED']);
+            $query->whereIn('stock_transfers.status', ['IN_TRANSIT', 'RECEIVED', 'DISCREPANCY']);
         }
 
         $this->applyTransferFilters($query, $filters, $dateColumn);
@@ -836,7 +842,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             return [
                 'total_rows' => 0,
                 'total_documents' => 0,
-                'status_counts' => ['IN_TRANSIT' => 0, 'RECEIVED' => 0],
+                'status_counts' => ['IN_TRANSIT' => 0, 'RECEIVED' => 0, 'DISCREPANCY' => 0],
                 'in_transit_document_count' => 0,
                 'in_transit_item_count' => 0,
                 'quantity_by_unit' => [],
@@ -855,9 +861,9 @@ class ReportingRepository implements ReportingRepositoryInterface
             });
 
         if ($dateBasis === 'RECEIVED_AT') {
-            $baseQuery->where('stock_transfers.status', 'RECEIVED');
+            $baseQuery->whereIn('stock_transfers.status', ['RECEIVED', 'DISCREPANCY']);
         } else {
-            $baseQuery->whereIn('stock_transfers.status', ['IN_TRANSIT', 'RECEIVED']);
+            $baseQuery->whereIn('stock_transfers.status', ['IN_TRANSIT', 'RECEIVED', 'DISCREPANCY']);
         }
 
         $this->applyTransferFilters($baseQuery, $filters, $dateColumn);
@@ -867,6 +873,7 @@ class ReportingRepository implements ReportingRepositoryInterface
 
         $sentCount = (clone $baseQuery)->where('stock_transfers.status', 'IN_TRANSIT')->count();
         $receivedCount = (clone $baseQuery)->where('stock_transfers.status', 'RECEIVED')->count();
+        $discrepancyCount = (clone $baseQuery)->where('stock_transfers.status', 'DISCREPANCY')->count();
 
         $inTransitItemCount = (clone $baseQuery)->where('stock_transfers.status', 'IN_TRANSIT')->count();
         $inTransitDocCount = (clone $baseQuery)->where('stock_transfers.status', 'IN_TRANSIT')->distinct()->count('stock_transfers.id');
@@ -894,6 +901,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             'status_counts' => [
                 'IN_TRANSIT' => $sentCount,
                 'RECEIVED' => $receivedCount,
+                'DISCREPANCY' => $discrepancyCount,
             ],
             'in_transit_document_count' => $inTransitDocCount,
             'in_transit_item_count' => $inTransitItemCount,
@@ -1271,7 +1279,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             $query->where('inventory_location_locks.is_frozen', true);
         }
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('products.name', 'like', "%{$search}%")
                     ->orWhere('products.sku', 'like', "%{$search}%")
@@ -1539,9 +1547,9 @@ class ReportingRepository implements ReportingRepositoryInterface
             });
 
         if ($dateBasis === 'RECEIVED_AT') {
-            $query->where('stock_transfers.status', 'RECEIVED');
+            $query->whereIn('stock_transfers.status', ['RECEIVED', 'DISCREPANCY']);
         } else {
-            $query->whereIn('stock_transfers.status', ['IN_TRANSIT', 'RECEIVED']);
+            $query->whereIn('stock_transfers.status', ['IN_TRANSIT', 'RECEIVED', 'DISCREPANCY']);
         }
 
         $this->applyTransferFilters($query, $filters, $dateColumn);
@@ -1708,7 +1716,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             });
         }
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('store_allocations.allocation_number', 'like', "%{$search}%")
                     ->orWhere('stores.name', 'like', "%{$search}%")
@@ -1963,7 +1971,7 @@ class ReportingRepository implements ReportingRepositoryInterface
             $query->where('products.id', $filters['product_id']);
         }
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('products.name', 'like', "%{$search}%")
                     ->orWhere('products.sku', 'like', "%{$search}%")

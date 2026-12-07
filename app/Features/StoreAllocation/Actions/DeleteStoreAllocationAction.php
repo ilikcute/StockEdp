@@ -6,6 +6,7 @@ use App\Features\Audit\Services\ActivityLogger;
 use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Models\StockMovement;
 use App\Features\Inventory\Repositories\Contracts\InventoryBalanceRepositoryInterface;
+use App\Features\Inventory\Services\InventoryFreezeService;
 use App\Features\MonthEnd\Services\PeriodLockService;
 use App\Features\ProductSerial\Enums\SerialStatus;
 use App\Features\ProductSerial\Models\ProductSerial;
@@ -18,21 +19,35 @@ class DeleteStoreAllocationAction
 {
     public function __construct(
         private readonly InventoryBalanceRepositoryInterface $balanceRepository,
-        private readonly PeriodLockService $periodLockService
+        private readonly PeriodLockService $periodLockService,
+        private readonly InventoryFreezeService $freezeService
     ) {}
 
     public function execute(StoreAllocation $allocation, ?int $userId = null): void
     {
-        $this->periodLockService->ensureDateIsOpen(
-            $allocation->allocated_at,
-            'menghapus Alokasi Toko (Store Allocation)'
-        );
-
         DB::transaction(function () use ($allocation, $userId) {
-            $allocation->loadMissing(['items', 'store', 'location', 'technician']);
+            $this->freezeService->lockAndValidateLocations([$allocation->technician_location_id]);
 
-            // 1. Rollback Stock Balances & Product Serials for each item
-            foreach ($allocation->items as $item) {
+            /** @var StoreAllocation|null $lockedAllocation */
+            $lockedAllocation = StoreAllocation::query()->where('id', $allocation->id)->lockForUpdate()->first();
+            if (! $lockedAllocation) {
+                return;
+            }
+
+            if ((int) $lockedAllocation->technician_location_id !== (int) $allocation->technician_location_id) {
+                $this->freezeService->lockAndValidateLocations([$lockedAllocation->technician_location_id]);
+            }
+
+            $this->periodLockService->ensureDateIsOpen(
+                $lockedAllocation->allocated_at,
+                'menghapus Alokasi Toko (Store Allocation)'
+            );
+
+            $lockedAllocation->loadMissing(['items', 'store', 'location', 'technician']);
+            $allocation = $lockedAllocation;
+
+            // 1. Rollback Stock Balances & Product Serials for each item in deterministic product order
+            foreach ($allocation->items->sortBy('product_id') as $item) {
                 // A. Revert installed GOOD units: add quantity back to technician location
                 if (bccomp((string) $item->quantity, '0', 4) > 0) {
                     $goodBalance = $this->balanceRepository->lockBalanceForUpdate(
@@ -108,6 +123,7 @@ class DeleteStoreAllocationAction
                             $pulledSerial->update([
                                 'current_location_id' => null,
                                 'current_store_id' => $allocation->store_id,
+                                'current_condition' => StockCondition::GOOD,
                                 'status' => SerialStatus::INSTALLED,
                             ]);
                         }

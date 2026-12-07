@@ -5,6 +5,7 @@ namespace App\Features\StoreAllocation\Repositories\Eloquent;
 use App\Features\StoreAllocation\Models\StoreAllocation;
 use App\Features\StoreAllocation\Repositories\Contracts\StoreAllocationRepositoryInterface;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,19 @@ class StoreAllocationRepository implements StoreAllocationRepositoryInterface
             'items.pulledProduct.unit',
         ]);
 
+        if (! empty($filters['scoped_user_id'])) {
+            $scopedUserId = (int) $filters['scoped_user_id'];
+            $allowedLocations = $filters['allowed_location_ids'] ?? [];
+            $query->where(function ($q) use ($scopedUserId, $allowedLocations) {
+                $q->where('technician_user_id', $scopedUserId);
+                if (! empty($allowedLocations)) {
+                    $q->orWhereIn('technician_location_id', $allowedLocations);
+                }
+            });
+        }
+
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('allocation_number', 'like', "%{$search}%")
                     ->orWhereHas('store', fn ($sq) => $sq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"))
@@ -43,11 +55,13 @@ class StoreAllocationRepository implements StoreAllocationRepositoryInterface
         }
 
         if (! empty($filters['date_from'])) {
-            $query->where('allocated_at', '>=', $filters['date_from']);
+            $from = CarbonImmutable::parse($filters['date_from'])->startOfDay()->format('Y-m-d H:i:s');
+            $query->where('allocated_at', '>=', $from);
         }
 
         if (! empty($filters['date_to'])) {
-            $query->where('allocated_at', '<=', $filters['date_to']);
+            $to = CarbonImmutable::parse($filters['date_to'])->endOfDay()->format('Y-m-d H:i:s');
+            $query->where('allocated_at', '<=', $to);
         }
 
         $sortBy = $filters['sort_by'] ?? 'created_at';

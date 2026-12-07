@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Log;
 class InventoryReconciliationService
 {
     public function __construct(
-        private readonly InventoryBalanceRepositoryInterface $balanceRepository
+        private readonly InventoryBalanceRepositoryInterface $balanceRepository,
+        private readonly InventoryFreezeService $freezeService
     ) {}
 
     /**
@@ -199,25 +200,39 @@ class InventoryReconciliationService
             ];
         }
 
-        // Sort items by location_id and product_id to prevent database deadlocks
+        // Sort items by location_id, product_id, and condition to match lock hierarchy
         usort($discrepancies, function ($a, $b) {
-            return ($a['location_id'] <=> $b['location_id']) ?: ($a['product_id'] <=> $b['product_id']);
+            return ($a['location_id'] <=> $b['location_id'])
+                ?: ($a['product_id'] <=> $b['product_id'])
+                ?: strcmp($a['condition'], $b['condition']);
         });
+
+        $locationIds = array_values(array_unique(array_map(
+            fn ($d) => (int) $d['location_id'],
+            $discrepancies
+        )));
 
         $reconciledDetails = [];
 
-        DB::transaction(function () use ($discrepancies, &$reconciledDetails, $userId) {
+        DB::transaction(function () use ($discrepancies, $locationIds, &$reconciledDetails, $userId) {
+            $this->freezeService->lockAndValidateLocations($locationIds);
             $now = now();
 
             foreach ($discrepancies as $item) {
                 $locationId = (int) $item['location_id'];
                 $productId = (int) $item['product_id'];
                 $condition = StockCondition::tryFrom($item['condition']) ?? StockCondition::GOOD;
-                $expectedQty = (string) $item['expected_quantity'];
 
-                // Concurrency-safe row locking
+                // Concurrency-safe row locking BEFORE recalculating ledger expected quantity
                 $balance = $this->balanceRepository->lockBalanceForUpdate($productId, $locationId, $condition);
                 $oldQty = (string) $balance->quantity;
+
+                $expectedQty = $this->calculateExpectedQuantityForPair($productId, $locationId, $condition);
+                $delta = bcsub($oldQty, $expectedQty, 4);
+
+                if (bccomp($delta, '0.0000', 4) === 0) {
+                    continue;
+                }
 
                 $balance->quantity = $expectedQty;
                 $balance->updated_at = $now;
@@ -230,8 +245,8 @@ class InventoryReconciliationService
                     'location_name' => $item['location_name'],
                     'condition' => $item['condition'],
                     'old_quantity' => $oldQty,
-                    'new_quantity' => $expectedQty,
-                    'difference' => $item['difference'],
+                    'new_quantity' => DecimalQuantity::normalize($expectedQty),
+                    'difference' => DecimalQuantity::normalize($delta),
                 ];
             }
 
@@ -247,5 +262,28 @@ class InventoryReconciliationService
             'message' => 'Berhasil menyinkronkan '.count($reconciledDetails).' item saldo persediaan.',
             'details' => $reconciledDetails,
         ];
+    }
+
+    private function calculateExpectedQuantityForPair(int $productId, int $locationId, StockCondition $condition): string
+    {
+        $expected = DB::table('stock_movements')
+            ->where('product_id', $productId)
+            ->where('location_id', $locationId)
+            ->where('condition', $condition->value)
+            ->selectRaw("COALESCE(SUM(CASE
+                WHEN movement_type IN (
+                    '".MovementType::RECEIPT->value."',
+                    '".MovementType::RECEIPT_GA->value."',
+                    '".MovementType::TRANSFER_IN->value."',
+                    '".MovementType::REPLACEMENT_PULL->value."',
+                    '".MovementType::RETURN_TO_WAREHOUSE->value."',
+                    '".MovementType::ADJUSTMENT_IN->value."',
+                    '".MovementType::OPNAME_IN->value."'
+                ) THEN quantity
+                ELSE -quantity
+            END), 0.0000) as expected_quantity")
+            ->value('expected_quantity');
+
+        return DecimalQuantity::normalize((string) ($expected ?? '0.0000'));
     }
 }

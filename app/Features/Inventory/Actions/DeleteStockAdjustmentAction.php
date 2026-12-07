@@ -8,6 +8,7 @@ use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Models\StockAdjustment;
 use App\Features\Inventory\Models\StockMovement;
 use App\Features\Inventory\Repositories\Contracts\InventoryBalanceRepositoryInterface;
+use App\Features\Inventory\Services\InventoryFreezeService;
 use App\Features\MonthEnd\Services\PeriodLockService;
 use App\Shared\Exceptions\DomainException;
 use Illuminate\Support\Facades\DB;
@@ -16,12 +17,17 @@ class DeleteStockAdjustmentAction
 {
     public function __construct(
         private readonly InventoryBalanceRepositoryInterface $balanceRepository,
-        private readonly PeriodLockService $periodLockService
+        private readonly PeriodLockService $periodLockService,
+        private readonly InventoryFreezeService $freezeService
     ) {}
 
     public function execute(StockAdjustment $adjustment, ?int $userId = null): void
     {
         DB::transaction(function () use ($adjustment, $userId) {
+            if ($adjustment->isPosted()) {
+                $this->freezeService->lockAndValidateLocations([$adjustment->location_id]);
+            }
+
             /** @var StockAdjustment|null $lockedAdjustment */
             $lockedAdjustment = StockAdjustment::query()->where('id', $adjustment->id)->lockForUpdate()->first();
             if (! $lockedAdjustment) {
@@ -31,6 +37,8 @@ class DeleteStockAdjustmentAction
             $lockedAdjustment->loadMissing('items.product', 'location');
 
             if ($lockedAdjustment->isPosted()) {
+                $this->freezeService->lockAndValidateLocations([$lockedAdjustment->location_id]);
+
                 $this->periodLockService->ensureDateIsOpen(
                     $lockedAdjustment->adjustment_date,
                     'menghapus Penyesuaian Stok (Stock Adjustment)'
@@ -38,7 +46,7 @@ class DeleteStockAdjustmentAction
 
                 $condition = StockCondition::GOOD;
 
-                foreach ($lockedAdjustment->items as $item) {
+                foreach ($lockedAdjustment->items->sortBy('product_id') as $item) {
                     $balance = $this->balanceRepository->lockBalanceForUpdate(
                         $item->product_id,
                         $lockedAdjustment->location_id,

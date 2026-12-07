@@ -8,6 +8,7 @@ use App\Features\Inventory\Enums\IssueStatus;
 use App\Features\Inventory\Enums\MovementType;
 use App\Features\Inventory\Enums\OpnameStatus;
 use App\Features\Inventory\Enums\ReceiptStatus;
+use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Enums\TransferStatus;
 use App\Features\Inventory\Models\InventoryBalance;
 use App\Features\Inventory\Models\StockAdjustment;
@@ -42,7 +43,8 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
             $lowStockCount = DB::table('products')
                 ->leftJoin('inventory_balances', function ($join) use ($locationId) {
                     $join->on('inventory_balances.product_id', '=', 'products.id')
-                        ->where('inventory_balances.location_id', '=', $locationId);
+                        ->where('inventory_balances.location_id', '=', $locationId)
+                        ->where('inventory_balances.condition', '=', StockCondition::GOOD->value);
                 })
                 ->where('products.minimum_stock', '>', 0)
                 ->whereRaw('COALESCE(inventory_balances.quantity, 0.0000) < products.minimum_stock')
@@ -56,7 +58,8 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
                 })
                 ->leftJoin('inventory_balances', function ($join) {
                     $join->on('inventory_balances.product_id', '=', 'products.id')
-                        ->on('inventory_balances.location_id', '=', 'locations.id');
+                        ->on('inventory_balances.location_id', '=', 'locations.id')
+                        ->where('inventory_balances.condition', '=', StockCondition::GOOD->value);
                 })
                 ->where('products.minimum_stock', '>', 0)
                 ->whereRaw('COALESCE(inventory_balances.quantity, 0.0000) < products.minimum_stock')
@@ -64,9 +67,10 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
                 ->count();
         }
 
-        // 2. Out of Stock Count (balances = 0.0000)
+        // 2. Out of Stock Count (GOOD usable balances = 0.0000)
         $outOfStockCount = InventoryBalance::query()
             ->whereIn('location_id', $targetLocationIds)
+            ->where('condition', StockCondition::GOOD->value)
             ->where('quantity', '=', '0.0000')
             ->count();
 
@@ -336,6 +340,36 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
 
     public function getTopIssuedProducts(array $allowedLocationIds, ?int $locationId, string $dateFrom, string $dateTo): array
     {
+        return $this->getTopMovementsByTypes(
+            $allowedLocationIds,
+            $locationId,
+            $dateFrom,
+            $dateTo,
+            [MovementType::ISSUE->value]
+        );
+    }
+
+    public function getTopReceivedProducts(array $allowedLocationIds, ?int $locationId, string $dateFrom, string $dateTo): array
+    {
+        return $this->getTopMovementsByTypes(
+            $allowedLocationIds,
+            $locationId,
+            $dateFrom,
+            $dateTo,
+            [MovementType::RECEIPT->value, MovementType::RECEIPT_GA->value]
+        );
+    }
+
+    /**
+     * Shared query for top products ranked by total movement quantity for given movement types.
+     */
+    private function getTopMovementsByTypes(
+        array $allowedLocationIds,
+        ?int $locationId,
+        string $dateFrom,
+        string $dateTo,
+        array $movementTypes
+    ): array {
         if (empty($allowedLocationIds)) {
             return [];
         }
@@ -348,7 +382,7 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
             ->join('products', 'products.id', '=', 'stock_movements.product_id')
             ->leftJoin('units', 'units.id', '=', 'products.unit_id')
             ->whereIn('stock_movements.location_id', $targetLocationIds)
-            ->where('stock_movements.movement_type', '=', MovementType::ISSUE->value)
+            ->whereIn('stock_movements.movement_type', $movementTypes)
             ->where('stock_movements.created_at', '>=', $startDateTime)
             ->where('stock_movements.created_at', '<', $endNextDateTime)
             ->select([
@@ -384,7 +418,7 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
         })->all();
     }
 
-    public function getTopReceivedProducts(array $allowedLocationIds, ?int $locationId, string $dateFrom, string $dateTo): array
+    public function getDailyMovementTrend(array $allowedLocationIds, ?int $locationId, string $dateFrom, string $dateTo): array
     {
         if (empty($allowedLocationIds)) {
             return [];
@@ -394,46 +428,43 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
         $startDateTime = CarbonImmutable::parse($dateFrom, 'Asia/Jakarta')->startOfDay();
         $endNextDateTime = CarbonImmutable::parse($dateTo, 'Asia/Jakarta')->addDay()->startOfDay();
 
-        $results = DB::table('stock_movements')
-            ->join('products', 'products.id', '=', 'stock_movements.product_id')
-            ->leftJoin('units', 'units.id', '=', 'products.unit_id')
-            ->whereIn('stock_movements.movement_type', [
+        $rows = DB::table('stock_movements')
+            ->whereIn('location_id', $targetLocationIds)
+            ->whereIn('movement_type', [
                 MovementType::RECEIPT->value,
                 MovementType::RECEIPT_GA->value,
+                MovementType::ISSUE->value,
             ])
-            ->where('stock_movements.created_at', '>=', $startDateTime)
-            ->where('stock_movements.created_at', '<', $endNextDateTime)
-            ->select([
-                'products.id as product_id',
-                'products.sku',
-                'products.name as product_name',
-                'products.unit_price',
-                'units.symbol as unit_symbol',
-                'units.name as unit_name',
-                DB::raw('SUM(stock_movements.quantity) as total_quantity'),
-                DB::raw('COUNT(stock_movements.id) as movement_count'),
+            ->where('created_at', '>=', $startDateTime)
+            ->where('created_at', '<', $endNextDateTime)
+            ->selectRaw('
+                DATE(created_at) as movement_date,
+                COALESCE(SUM(CASE WHEN movement_type IN (?, ?) THEN quantity ELSE 0 END), 0) as receipt_qty,
+                COALESCE(SUM(CASE WHEN movement_type = ? THEN quantity ELSE 0 END), 0) as issue_qty
+            ', [
+                MovementType::RECEIPT->value,
+                MovementType::RECEIPT_GA->value,
+                MovementType::ISSUE->value,
             ])
-            ->groupBy('products.id', 'products.sku', 'products.name', 'products.unit_price', 'units.symbol', 'units.name')
-            ->orderByDesc(DB::raw('SUM(stock_movements.quantity)'))
-            ->limit(10)
-            ->get();
+            ->groupByRaw('DATE(created_at)')
+            ->orderBy('movement_date')
+            ->get()
+            ->keyBy('movement_date');
 
-        return $results->map(function ($row) {
-            $unitPrice = (string) ($row->unit_price ?? '0.00');
-            $totalQuantity = DecimalQuantity::normalize((string) $row->total_quantity);
-            $totalGross = bcmul($totalQuantity, $unitPrice, 2);
-
-            return [
-                'product_id' => $row->product_id,
-                'sku' => $row->sku,
-                'name' => $row->product_name,
-                'unit_symbol' => $row->unit_symbol ?: ($row->unit_name ?: ''),
-                'unit_price' => $unitPrice,
-                'total_gross' => $totalGross,
-                'total_quantity' => $totalQuantity,
-                'movement_count' => (int) $row->movement_count,
+        $series = [];
+        $cursor = $startDateTime;
+        while ($cursor->lt($endNextDateTime)) {
+            $dateKey = $cursor->toDateString();
+            $row = $rows->get($dateKey);
+            $series[] = [
+                'date' => $dateKey,
+                'receipt_qty' => (float) ($row?->receipt_qty ?? 0),
+                'issue_qty' => (float) ($row?->issue_qty ?? 0),
             ];
-        })->all();
+            $cursor = $cursor->addDay();
+        }
+
+        return $series;
     }
 
     public function getFilterOptions(array $allowedLocationIds): array

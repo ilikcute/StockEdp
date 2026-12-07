@@ -2,6 +2,7 @@
 
 namespace App\Features\Reporting\Queries;
 
+use App\Features\Inventory\Enums\StockCondition;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +25,8 @@ class LowStockQuery
         $query = DB::table('products')
             ->leftJoin('inventory_balances', function ($join) use ($locationId) {
                 $join->on('inventory_balances.product_id', '=', 'products.id')
-                    ->where('inventory_balances.location_id', '=', $locationId);
+                    ->where('inventory_balances.location_id', '=', $locationId)
+                    ->where('inventory_balances.condition', '=', StockCondition::GOOD->value);
             })
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->leftJoin('units', 'units.id', '=', 'products.unit_id');
@@ -45,7 +47,9 @@ class LowStockQuery
         ];
 
         if (! empty($filters['include_location_info'])) {
-            $query->leftJoin('locations', 'locations.id', '=', DB::raw($locationId));
+            $query->leftJoin('locations', function ($join) use ($locationId) {
+                $join->where('locations.id', '=', $locationId);
+            });
             $selects[] = 'locations.code as location_code';
             $selects[] = 'locations.name as location_name';
         }
@@ -70,7 +74,7 @@ class LowStockQuery
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('products.name', 'like', "%{$search}%")
                     ->orWhere('products.sku', 'like', "%{$search}%")

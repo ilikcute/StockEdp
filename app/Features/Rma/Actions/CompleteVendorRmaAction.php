@@ -28,6 +28,12 @@ class CompleteVendorRmaAction
     public function execute(VendorRma $rma, array $data, int $userId): VendorRma
     {
         return DB::transaction(function () use ($rma, $data, $userId) {
+            // Destination location for serviced/repaired unit (defaults to origin location or provided location_id)
+            $destinationLocationId = (int) ($data['destination_location_id'] ?? $rma->origin_location_id);
+
+            // Global Lock Order: lock location before VendorRma header
+            $this->freezeService->lockAndValidateLocations([$destinationLocationId]);
+
             $lockedRma = VendorRma::where('id', $rma->id)->lockForUpdate()->firstOrFail();
 
             if (! $lockedRma->isDispatched()) {
@@ -37,12 +43,6 @@ class CompleteVendorRmaAction
             $date = Carbon::now()->toDateString();
             $this->periodLockService->ensureDateIsOpen($date, 'menerima pengembalian RMA dari vendor');
 
-            // Destination location for serviced/repaired unit (defaults to origin location or provided location_id)
-            $destinationLocationId = (int) ($data['destination_location_id'] ?? $lockedRma->origin_location_id);
-
-            // Global Lock Order
-            $this->freezeService->lockAndValidateLocations([$destinationLocationId]);
-
             $lockedRma->load(['items.product', 'supplier', 'originLocation']);
 
             $dtos = [];
@@ -50,7 +50,7 @@ class CompleteVendorRmaAction
 
             foreach ($lockedRma->items as $item) {
                 $pid = $item->product_id;
-                $productQuantities[$pid] = ($productQuantities[$pid] ?? 0) + $item->quantity;
+                $productQuantities[$pid] = bcadd($productQuantities[$pid] ?? '0.0000', (string) $item->quantity, 4);
             }
 
             foreach ($productQuantities as $productId => $qty) {

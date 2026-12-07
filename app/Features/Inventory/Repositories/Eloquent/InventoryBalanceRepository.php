@@ -61,13 +61,18 @@ class InventoryBalanceRepository implements InventoryBalanceRepositoryInterface
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->whereHas('product', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
                     ->orWhere('barcode', 'like', "%{$search}%");
             });
         }
+
+        $allowedSorts = ['id', 'quantity', 'product_id', 'location_id', 'created_at'];
+        $sortField = in_array($sortField, $allowedSorts, true) ? $sortField : 'id';
+        $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+        $perPage = max(1, min(500, $perPage));
 
         return $query->orderBy($sortField, $sortDirection)->paginate($perPage);
     }

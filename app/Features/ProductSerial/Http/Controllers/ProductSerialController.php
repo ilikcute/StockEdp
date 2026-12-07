@@ -29,6 +29,15 @@ class ProductSerialController extends Controller
             'condition',
         ]);
 
+        $user = $request->user();
+        if ($user && ! $user->hasGlobalLocationAccess()) {
+            $allowedLocations = $user->getAllowedLocationIds();
+            if (! empty($filters['location_id']) && ! in_array((int) $filters['location_id'], $allowedLocations, true)) {
+                abort(403, 'Anda tidak memiliki akses ke lokasi tersebut.');
+            }
+            $filters['allowed_location_ids'] = $allowedLocations;
+        }
+
         $perPage = (int) $request->input('per_page', 15);
         $perPage = min(max($perPage, 5), 100);
 
@@ -51,7 +60,7 @@ class ProductSerialController extends Controller
     /**
      * Tampilkan detail serial number spesifik beserta riwayat timeline movement.
      */
-    public function show(string $idOrNumber): JsonResponse
+    public function show(Request $request, string $idOrNumber): JsonResponse
     {
         $serial = $this->serialService->getSerialWithHistory($idOrNumber);
 
@@ -61,6 +70,8 @@ class ProductSerialController extends Controller
                 status: 404
             );
         }
+
+        $this->authorizeSerialAccess($request, $serial);
 
         return ApiResponse::success(
             data: new ProductSerialResource($serial),
@@ -91,9 +102,24 @@ class ProductSerialController extends Controller
             );
         }
 
+        $this->authorizeSerialAccess($request, $serial);
+
         return ApiResponse::success(
             data: new ProductSerialResource($serial),
             message: 'Data serial number berhasil ditemukan.'
         );
+    }
+
+    private function authorizeSerialAccess(Request $request, \App\Features\ProductSerial\Models\ProductSerial $serial): void
+    {
+        $user = $request->user();
+        if (
+            $user
+            && ! $user->hasGlobalLocationAccess()
+            && $serial->current_location_id !== null
+            && ! in_array((int) $serial->current_location_id, $user->getAllowedLocationIds(), true)
+        ) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi penyimpanan serial number ini.');
+        }
     }
 }

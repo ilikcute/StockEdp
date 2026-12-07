@@ -33,7 +33,7 @@ class StockIssueController extends Controller
         $filters = $request->only(['status', 'start_date', 'end_date', 'search', 'department_id']);
         $sortField = $request->input('sort_field', 'created_at');
         $sortDirection = $request->input('sort_direction', 'desc');
-        $perPage = (int) $request->input('per_page', 15);
+        $perPage = max(1, min(100, (int) $request->input('per_page', 15)));
 
         $issues = $this->repository->getPaginatedIssues($filters, $sortField, $sortDirection, $perPage);
 

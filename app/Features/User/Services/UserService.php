@@ -19,7 +19,7 @@ class UserService
         $query = User::query()->with(['roles', 'locations']);
 
         if (! empty($filters['search'])) {
-            $search = trim((string) $filters['search']);
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function (Builder $q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('username', 'like', "%{$search}%")
@@ -79,6 +79,10 @@ class UserService
 
             if (isset($data['location_ids'])) {
                 $user->locations()->sync($data['location_ids']);
+            }
+
+            if (! (bool) $user->is_active || ! empty($data['password'])) {
+                $this->revokeUserSessions($user);
             }
 
             app(\App\Features\Audit\Services\ActivityLogger::class)->record(
@@ -141,6 +145,10 @@ class UserService
                 $user->locations()->sync($data['location_ids']);
             }
 
+            if (! (bool) $user->is_active || ! empty($data['password'])) {
+                $this->revokeUserSessions($user);
+            }
+
             app(\App\Features\Audit\Services\ActivityLogger::class)->record(
                 module: 'users',
                 action: 'update',
@@ -170,6 +178,10 @@ class UserService
 
         $user->update(['is_active' => $isActive]);
 
+        if (! $isActive) {
+            $this->revokeUserSessions($user);
+        }
+
         app(\App\Features\Audit\Services\ActivityLogger::class)->record(
             module: 'users',
             action: 'change_status',
@@ -183,6 +195,17 @@ class UserService
         );
 
         return $user->load(['roles', 'locations']);
+    }
+
+    private function revokeUserSessions(User $user): void
+    {
+        if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        if (method_exists($user, 'tokens')) {
+            $user->tokens()->delete();
+        }
     }
 
     public function getFormOptions(): array

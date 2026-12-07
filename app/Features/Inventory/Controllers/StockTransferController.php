@@ -32,11 +32,12 @@ class StockTransferController extends Controller
         $this->authorize('viewAny', StockTransfer::class);
 
         $filters = $request->only(['status', 'search', 'start_date', 'end_date']);
+        $perPage = max(1, min(100, (int) $request->input('per_page', 15)));
         $transfers = $this->transferRepository->getPaginatedTransfers(
             $filters,
             $request->input('sort_field', 'id'),
             $request->input('sort_direction', 'desc'),
-            $request->input('per_page', 15)
+            $perPage
         );
 
         return ApiResponse::success(

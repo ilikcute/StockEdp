@@ -536,13 +536,25 @@ class ProductSerialService
         ]);
 
         if (! empty($filters['search'])) {
-            $search = trim($filters['search']);
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('serial_number', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%")
                     ->orWhereHas('product', fn ($pq) => $pq->where('name', 'like', "%{$search}%")->orWhere('sku', 'like', "%{$search}%"))
                     ->orWhereHas('currentStore', fn ($sq) => $sq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"))
                     ->orWhereHas('currentLocation', fn ($lq) => $lq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+            });
+        }
+
+        if (array_key_exists('allowed_location_ids', $filters)) {
+            $allowedLocationIds = $filters['allowed_location_ids'];
+            $query->where(function ($q) use ($allowedLocationIds) {
+                if (! empty($allowedLocationIds)) {
+                    $q->whereIn('current_location_id', $allowedLocationIds)
+                        ->orWhereNull('current_location_id');
+                } else {
+                    $q->whereNull('current_location_id');
+                }
             });
         }
 

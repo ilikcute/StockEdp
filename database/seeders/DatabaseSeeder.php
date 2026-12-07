@@ -21,12 +21,20 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleAndPermissionSeeder::class);
         $this->call(DepartmentSeeder::class);
 
+        $seedPassword = env('SEED_ADMIN_PASSWORD');
+        if (empty($seedPassword)) {
+            if (! app()->environment(['local', 'testing'])) {
+                throw new \RuntimeException('SEED_ADMIN_PASSWORD wajib diisi ketika menjalankan seeder di luar environment local/testing.');
+            }
+            $seedPassword = 'password';
+        }
+
         $admin = User::firstOrCreate(
             ['username' => 'admin'],
             [
                 'name' => 'Admin User',
                 'email' => 'admin@example.com',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($seedPassword),
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]

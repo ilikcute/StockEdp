@@ -8,6 +8,7 @@ use App\Features\Inventory\Enums\TransferStatus;
 use App\Features\Inventory\Models\StockMovement;
 use App\Features\Inventory\Models\StockTransfer;
 use App\Features\Inventory\Repositories\Contracts\InventoryBalanceRepositoryInterface;
+use App\Features\Inventory\Services\InventoryFreezeService;
 use App\Features\MonthEnd\Services\PeriodLockService;
 use App\Shared\Exceptions\DomainException;
 use Illuminate\Support\Facades\DB;
@@ -16,12 +17,24 @@ class DeleteStockTransferAction
 {
     public function __construct(
         private readonly InventoryBalanceRepositoryInterface $balanceRepository,
-        private readonly PeriodLockService $periodLockService
+        private readonly PeriodLockService $periodLockService,
+        private readonly InventoryFreezeService $freezeService
     ) {}
 
     public function execute(StockTransfer $transfer, ?int $userId = null): void
     {
         DB::transaction(function () use ($transfer, $userId) {
+            $preStatus = $transfer->status instanceof TransferStatus
+                ? $transfer->status
+                : TransferStatus::tryFrom((string) $transfer->status);
+
+            if (in_array($preStatus, [TransferStatus::IN_TRANSIT, TransferStatus::RECEIVED, TransferStatus::DISCREPANCY], true)) {
+                $this->freezeService->lockAndValidateLocations([
+                    $transfer->origin_location_id,
+                    $transfer->destination_location_id,
+                ]);
+            }
+
             /** @var StockTransfer|null $lockedTransfer */
             $lockedTransfer = StockTransfer::query()->where('id', $transfer->id)->lockForUpdate()->first();
             if (! $lockedTransfer) {
@@ -30,55 +43,83 @@ class DeleteStockTransferAction
 
             $lockedTransfer->loadMissing('items.product');
 
-            $status = $lockedTransfer->status instanceof TransferStatus 
-                ? $lockedTransfer->status 
+            $status = $lockedTransfer->status instanceof TransferStatus
+                ? $lockedTransfer->status
                 : TransferStatus::tryFrom($lockedTransfer->status);
 
-            // If IN_TRANSIT or RECEIVED / DISCREPANCY, check period lock and rollback
+            // If IN_TRANSIT or RECEIVED / DISCREPANCY, check freeze, period lock, and rollback
             if ($status === TransferStatus::IN_TRANSIT || $status === TransferStatus::RECEIVED || $status === TransferStatus::DISCREPANCY) {
+                $this->freezeService->lockAndValidateLocations([
+                    $lockedTransfer->origin_location_id,
+                    $lockedTransfer->destination_location_id,
+                ]);
+
                 $this->periodLockService->ensureDateIsOpen(
                     $lockedTransfer->transfer_date,
                     'menghapus Transfer Antar Gudang (Stock Transfer)'
                 );
 
+                // Flatten balance adjustments into a deterministic sorted lock order matching StockMovementService
+                $balanceOps = [];
                 foreach ($lockedTransfer->items as $item) {
-                    $condition = StockCondition::GOOD; // Transfers move GOOD condition items
+                    $condition = $item->condition instanceof StockCondition
+                        ? $item->condition
+                        : (StockCondition::tryFrom((string) $item->condition) ?? StockCondition::GOOD);
+                    $productName = $item->product?->name ?? "SKU {$item->product_id}";
 
-                    // 1. If received at destination, deduct from destination
                     if ($status === TransferStatus::RECEIVED || $status === TransferStatus::DISCREPANCY) {
                         $receivedQty = (string) ($item->received_quantity ?? $item->quantity);
                         if (bccomp($receivedQty, '0', 4) > 0) {
-                            $destBalance = $this->balanceRepository->lockBalanceForUpdate(
-                                $item->product_id,
-                                $lockedTransfer->destination_location_id,
-                                $condition
-                            );
-
-                            if (bccomp($destBalance->quantity, $receivedQty, 4) < 0) {
-                                $productName = $item->product?->name ?? "SKU {$item->product_id}";
-                                throw new DomainException(
-                                    "Saldo stok {$productName} di lokasi tujuan ({$destBalance->quantity}) tidak mencukupi untuk dibatalkan (memerlukan {$receivedQty}).",
-                                    422
-                                );
-                            }
-
-                            $destBalance->quantity = bcsub($destBalance->quantity, $receivedQty, 4);
-                            $destBalance->save();
+                            $balanceOps[] = [
+                                'product_id' => $item->product_id,
+                                'location_id' => $lockedTransfer->destination_location_id,
+                                'condition' => $condition,
+                                'qty' => $receivedQty,
+                                'delta_sign' => -1,
+                                'product_name' => $productName,
+                            ];
                         }
                     }
 
-                    // 2. Return sent quantity back to origin location
                     $sentQty = (string) $item->quantity;
                     if (bccomp($sentQty, '0', 4) > 0) {
-                        $origBalance = $this->balanceRepository->lockBalanceForUpdate(
-                            $item->product_id,
-                            $lockedTransfer->origin_location_id,
-                            $condition
-                        );
-
-                        $origBalance->quantity = bcadd($origBalance->quantity, $sentQty, 4);
-                        $origBalance->save();
+                        $balanceOps[] = [
+                            'product_id' => $item->product_id,
+                            'location_id' => $lockedTransfer->origin_location_id,
+                            'condition' => $condition,
+                            'qty' => $sentQty,
+                            'delta_sign' => 1,
+                            'product_name' => $productName,
+                        ];
                     }
+                }
+
+                usort($balanceOps, function (array $a, array $b) {
+                    return $a['product_id'] <=> $b['product_id']
+                        ?: $a['location_id'] <=> $b['location_id']
+                        ?: strcmp($a['condition']->value, $b['condition']->value);
+                });
+
+                foreach ($balanceOps as $op) {
+                    $balance = $this->balanceRepository->lockBalanceForUpdate(
+                        $op['product_id'],
+                        $op['location_id'],
+                        $op['condition']
+                    );
+
+                    if ($op['delta_sign'] < 0) {
+                        if (bccomp($balance->quantity, $op['qty'], 4) < 0) {
+                            throw new DomainException(
+                                "Saldo stok {$op['product_name']} di lokasi tujuan ({$balance->quantity}) tidak mencukupi untuk dibatalkan (memerlukan {$op['qty']}).",
+                                422
+                            );
+                        }
+                        $balance->quantity = bcsub($balance->quantity, $op['qty'], 4);
+                    } else {
+                        $balance->quantity = bcadd($balance->quantity, $op['qty'], 4);
+                    }
+
+                    $balance->save();
                 }
 
                 // Delete associated stock movements

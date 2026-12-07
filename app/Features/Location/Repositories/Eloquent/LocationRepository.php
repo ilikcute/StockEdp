@@ -14,7 +14,7 @@ class LocationRepository implements LocationRepositoryInterface
         $query = Location::with(['user', 'createdBy', 'updatedBy']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = addcslashes(trim((string) $filters['search']), '%_\\');
             $query->where(function ($q) use ($search) {
                 $q->where('code', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%");

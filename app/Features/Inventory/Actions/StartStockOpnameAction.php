@@ -3,6 +3,7 @@
 namespace App\Features\Inventory\Actions;
 
 use App\Features\Inventory\Enums\OpnameStatus;
+use App\Features\Inventory\Enums\StockCondition;
 use App\Features\Inventory\Models\InventoryBalance;
 use App\Features\Inventory\Models\StockOpname;
 use App\Features\Inventory\Services\InventoryFreezeService;
@@ -35,8 +36,9 @@ class StartStockOpnameAction
                 // Freeze location (will throw 409 if already frozen)
                 $this->freezeService->freezeLocation($lockedOpname->location_id, $lockedOpname->id);
 
-                // Take balance snapshot and bulk-insert opname items
+                // Take balance snapshot and bulk-insert opname items (GOOD condition only; stock_opname_items is unique per opname + product)
                 $balances = InventoryBalance::where('location_id', $lockedOpname->location_id)
+                    ->where('condition', StockCondition::GOOD->value)
                     ->get(['product_id', 'quantity']);
 
                 $now = now();
