@@ -46,4 +46,45 @@ export const monthEndApi = {
      * @param {{ reopen_reason: string }} data
      */
     reopenPeriod: (periodId, data) => apiClient.post(`/month-end/periods/${periodId}/reopen`, data),
+
+    /**
+     * Daftar riwayat rekonsiliasi PDF BR Cabang pada periode tutup buku
+     * @param {number|string} periodId
+     */
+    getReconciliations: (periodId) => apiClient.get(`/month-end/periods/${periodId}/reconciliations`),
+
+    /**
+     * Unggah PDF BR Cabang dan jalankan rekonsiliasi terhadap snapshot CLOSED (GOOD)
+     * @param {number|string} periodId
+     * @param {FormData} formData
+     */
+    reconcilePdf: (periodId, formData) => apiClient.post(`/month-end/periods/${periodId}/reconcile-pdf`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60000,
+    }),
+
+    /**
+     * Detail hasil & daftar item rekonsiliasi BR Cabang
+     * @param {number|string} reconciliationId
+     * @param {{ match_status?: string, search?: string, only_discrepancies?: boolean|number, per_page?: number, page?: number }} params
+     */
+    getReconciliationDetail: (reconciliationId, params = {}) =>
+        apiClient.get(`/month-end/reconciliations/${reconciliationId}`, { params }),
+
+    /**
+     * Ekspor workbook Excel 3 sheet dari riwayat rekonsiliasi BR Cabang
+     * @param {number|string} reconciliationId
+     */
+    exportReconciliation: (reconciliationId) => apiClient.get(`/month-end/reconciliations/${reconciliationId}/export`, {
+        responseType: 'blob',
+        timeout: 60000,
+    }),
+
+    /**
+     * Sinkronkan harga satuan (unit_price) produk dari harga rata-rata PDF BR Cabang
+     * @param {number|string} reconciliationId
+     * @param {number[]} itemIds
+     */
+    syncReconciliationPrices: (reconciliationId, itemIds) =>
+        apiClient.post(`/month-end/reconciliations/${reconciliationId}/sync-prices`, { item_ids: itemIds }),
 };

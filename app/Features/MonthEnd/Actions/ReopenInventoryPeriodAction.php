@@ -5,6 +5,7 @@ namespace App\Features\MonthEnd\Actions;
 use App\Features\Audit\Services\ActivityLogger;
 use App\Features\MonthEnd\Enums\PeriodStatus;
 use App\Features\MonthEnd\Models\InventoryPeriod;
+use App\Features\MonthEnd\Models\InventoryPeriodReconciliation;
 use App\Shared\Exceptions\DomainException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,15 @@ class ReopenInventoryPeriodAction
             $period->reopened_by = $userId;
             $period->reopen_reason = $trimmedReason;
             $period->save();
+
+            // Tandai riwayat rekonsiliasi sebelumnya sebagai kedaluwarsa karena periode dibuka kembali
+            InventoryPeriodReconciliation::query()
+                ->where('inventory_period_id', $period->id)
+                ->where('is_stale', false)
+                ->update([
+                    'is_stale' => true,
+                    'status' => 'STALE',
+                ]);
 
             app(ActivityLogger::class)->record(
                 module: 'month_end',

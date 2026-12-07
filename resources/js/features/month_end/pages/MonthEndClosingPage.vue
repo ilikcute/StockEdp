@@ -411,40 +411,49 @@
 
               <!-- Status Badge -->
               <td class="py-2.5 px-3 whitespace-nowrap text-center">
-                <span
-                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                  :class="item.status === 'CLOSED' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
-                >
-                  <svg
-                    v-if="item.status === 'CLOSED'"
-                    class="w-3 h-3"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                <div class="inline-flex flex-col items-center gap-1">
+                  <span
+                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                    :class="item.status === 'CLOSED' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
                   >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
-                  <svg
-                    v-else
-                    class="w-3 h-3"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    <svg
+                      v-if="item.status === 'CLOSED'"
+                      class="w-3 h-3"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                      />
+                    </svg>
+                    <svg
+                      v-else
+                      class="w-3 h-3"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span>{{ item.status === 'CLOSED' ? 'Ditutup (Closed)' : 'Terbuka (Open)' }}</span>
+                  </span>
+                  <span
+                    v-if="item.latest_reconciliation"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                    :class="item.latest_reconciliation.is_stale ? 'bg-gray-100 text-gray-600' : (item.latest_reconciliation.status === 'MATCHED' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800')"
                   >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"
-                    />
-                  </svg>
-                  <span>{{ item.status === 'CLOSED' ? 'Ditutup (Closed)' : 'Terbuka (Open)' }}</span>
-                </span>
+                    BR: {{ item.latest_reconciliation.is_stale ? 'Rekonsil Ulang' : (item.latest_reconciliation.status === 'MATCHED' ? 'Match' : 'Ada Selisih') }}
+                  </span>
+                </div>
               </td>
 
               <!-- Ditutup Pada & Oleh -->
@@ -523,6 +532,29 @@
                         stroke-linejoin="round"
                         stroke-width="2"
                         d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
+                    </svg>
+                  </button>
+
+                  <!-- Rekonsiliasi PDF BR Cabang -->
+                  <button
+                    v-if="item.status === 'CLOSED'"
+                    type="button"
+                    class="p-1 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+                    title="Rekonsiliasi LPP PDF BR Cabang"
+                    @click="openBrReconciliationModal(item)"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                       />
                     </svg>
                   </button>
@@ -1513,6 +1545,14 @@
         </div>
       </div>
     </div>
+
+    <BrReconciliationModal
+      :show="showBrReconcileModal"
+      :period="brReconcilePeriod"
+      :can-reconcile="canClosePeriod"
+      @close="showBrReconcileModal = false"
+      @reconciled="fetchPeriods"
+    />
   </div>
 </template>
 
@@ -1531,6 +1571,7 @@ import {
   validateCsvExportResponse,
 } from '@/features/reporting/utils/reportCsvDownload';
 import { buildBeritaAcaraHtml } from '../utils/print_berita_acara';
+import BrReconciliationModal from '../components/BrReconciliationModal.vue';
 
 const authStore = useAuthStore();
 
@@ -1556,6 +1597,8 @@ const modalPendingDocs = ref([]);
 const showCloseModal = ref(false);
 const showReopenModal = ref(false);
 const showSnapshotModal = ref(false);
+const showBrReconcileModal = ref(false);
+const brReconcilePeriod = ref(null);
 
 const selectedPeriod = ref(null);
 const snapshotPeriod = ref(null);
@@ -1808,6 +1851,11 @@ function openSnapshotModal(period) {
   clearExportFeedback();
   showSnapshotModal.value = true;
   fetchSnapshots(1);
+}
+
+function openBrReconciliationModal(period) {
+  brReconcilePeriod.value = period;
+  showBrReconcileModal.value = true;
 }
 
 let debounceTimer = null;

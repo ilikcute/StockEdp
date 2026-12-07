@@ -19,6 +19,7 @@ use App\Features\Inventory\Models\StockReceipt;
 use App\Features\Inventory\Models\StockTransfer;
 use App\Features\MonthEnd\Enums\PeriodStatus;
 use App\Features\MonthEnd\Models\InventoryPeriod;
+use App\Features\MonthEnd\Models\InventoryPeriodReconciliation;
 use App\Features\MonthEnd\Models\InventoryPeriodSnapshot;
 use App\Features\Product\Models\Product;
 use App\Features\Rma\Enums\RmaStatus;
@@ -97,6 +98,14 @@ class CloseInventoryPeriodAction
 
                 // 2. Kumpulkan snapshot per produk, lokasi, dan kondisi
                 $this->generateSnapshots($period, $startDate, $endDate);
+
+                InventoryPeriodReconciliation::query()
+                    ->where('inventory_period_id', $period->id)
+                    ->where('is_stale', false)
+                    ->update([
+                        'is_stale' => true,
+                        'status' => 'STALE',
+                    ]);
 
                 app(ActivityLogger::class)->record(
                     module: 'month_end',

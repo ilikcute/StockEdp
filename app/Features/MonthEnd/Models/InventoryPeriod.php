@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -65,6 +66,16 @@ class InventoryPeriod extends Model
     public function snapshots(): HasMany
     {
         return $this->hasMany(InventoryPeriodSnapshot::class, 'inventory_period_id');
+    }
+
+    public function reconciliations(): HasMany
+    {
+        return $this->hasMany(InventoryPeriodReconciliation::class, 'inventory_period_id');
+    }
+
+    public function latestReconciliation(): HasOne
+    {
+        return $this->hasOne(InventoryPeriodReconciliation::class, 'inventory_period_id')->latestOfMany('id');
     }
 
     public function closedByUser(): BelongsTo

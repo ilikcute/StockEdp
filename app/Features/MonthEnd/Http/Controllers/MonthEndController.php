@@ -43,7 +43,19 @@ class MonthEndController extends Controller
         };
 
         $periods = InventoryPeriod::query()
-            ->with(['closedByUser:id,name,username', 'reopenedByUser:id,name,username'])
+            ->with([
+                'closedByUser:id,name,username',
+                'reopenedByUser:id,name,username',
+                'latestReconciliation' => fn ($q) => $q->select([
+                    'inventory_period_reconciliations.id',
+                    'inventory_period_reconciliations.inventory_period_id',
+                    'inventory_period_reconciliations.status',
+                    'inventory_period_reconciliations.is_stale',
+                    'inventory_period_reconciliations.uploaded_at',
+                    'inventory_period_reconciliations.source_filename',
+                    'inventory_period_reconciliations.summary_json',
+                ]),
+            ])
             ->withCount(['snapshots' => $snapshotScope])
             ->withSum(['snapshots as total_valuation' => $snapshotScope], 'total_value')
             ->withSum(['snapshots as total_closing_qty' => $snapshotScope], 'closing_balance')
@@ -78,6 +90,14 @@ class MonthEndController extends Controller
                     'snapshots_count' => (int) $period->snapshots_count,
                     'total_valuation' => (float) ($period->total_valuation ?? 0),
                     'total_closing_qty' => (float) ($period->total_closing_qty ?? 0),
+                    'latest_reconciliation' => $period->latestReconciliation ? [
+                        'id' => $period->latestReconciliation->id,
+                        'status' => $period->latestReconciliation->status,
+                        'is_stale' => (bool) $period->latestReconciliation->is_stale,
+                        'uploaded_at' => $period->latestReconciliation->uploaded_at?->toIso8601String(),
+                        'source_filename' => $period->latestReconciliation->source_filename,
+                        'counts' => $period->latestReconciliation->summary_json['counts'] ?? null,
+                    ] : null,
                 ];
             });
 
