@@ -124,15 +124,18 @@
 
         <!-- 2. Persediaan Section (Accordion) -->
         <div v-if="hasInventoryPermission">
-          <div
+          <button
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
-            @click="isInventoryOpen = !isInventoryOpen"
+            type="button"
+            :aria-expanded="openSection === 'inventory'"
+            class="flex items-center justify-between w-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+            @click="toggleSection('inventory')"
           >
             <span class="group-hover:text-white transition-colors">Persediaan</span>
             <svg
               class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
-              :class="{ 'rotate-180': isInventoryOpen }"
+              :class="{ 'rotate-180': openSection === 'inventory' }"
+              aria-hidden="true"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -144,10 +147,10 @@
                 d="M19 9l-7 7-7-7"
               />
             </svg>
-          </div>
+          </button>
 
           <div
-            v-show="!isCollapsed && isInventoryOpen || isCollapsed"
+            v-show="!isCollapsed && openSection === 'inventory' || isCollapsed"
             class="space-y-1 mt-0.5"
           >
             <template
@@ -275,20 +278,6 @@
                   />
                 </svg>
                 <svg
-                  v-else-if="item.to.includes('month-end')"
-                  class="w-4 h-4 shrink-0 text-rose-300"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-                <svg
                   v-else
                   class="w-4 h-4 shrink-0 text-teal-300"
                   fill="none"
@@ -313,15 +302,18 @@
 
         <!-- 3. Laporan Section (Accordion) -->
         <div v-if="hasReportPermission">
-          <div
+          <button
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
-            @click="isReportsOpen = !isReportsOpen"
+            type="button"
+            :aria-expanded="openSection === 'reports'"
+            class="flex items-center justify-between w-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+            @click="toggleSection('reports')"
           >
             <span class="group-hover:text-white transition-colors">Laporan &amp; Analitik</span>
             <svg
               class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
-              :class="{ 'rotate-180': isReportsOpen }"
+              :class="{ 'rotate-180': openSection === 'reports' }"
+              aria-hidden="true"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -333,32 +325,29 @@
                 d="M19 9l-7 7-7-7"
               />
             </svg>
-          </div>
+          </button>
 
           <div
-            v-show="!isCollapsed && isReportsOpen || isCollapsed"
-            class="space-y-1 mt-0.5"
+            v-show="!isCollapsed && openSection === 'reports' || isCollapsed"
+            class="space-y-1.5 mt-0.5"
           >
+            <!-- Sub-grup 1: Saldo & Analisis -->
             <div
-              v-if="!isCollapsed && inventoryReportNavLinks.some((i) => authStore.hasPermission(i.permission))"
-              class="px-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60"
+              v-if="hasInventoryReportPermission"
+              class="space-y-1"
             >
-              Saldo &amp; Analisis
-            </div>
-            <!-- Laporan Persediaan -->
-            <template
-              v-for="item in inventoryReportNavLinks"
-              :key="item.to"
-            >
-              <router-link
-                v-if="authStore.hasPermission(item.permission)"
-                :to="resolveNavTarget(authStore, item)"
-                :class="navLinkClass(item)"
-                :title="isCollapsed ? item.label : ''"
-                @click="$emit('closeMobile')"
+              <button
+                v-if="!isCollapsed"
+                type="button"
+                :aria-expanded="openReportSubgroup === 'inventory'"
+                class="flex items-center justify-between w-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+                @click="toggleReportSubgroup('inventory')"
               >
+                <span class="group-hover:text-white transition-colors">Saldo &amp; Analisis</span>
                 <svg
-                  class="w-4 h-4 shrink-0 text-indigo-200"
+                  class="w-3 h-3 transition-transform duration-150 text-indigo-300/60 group-hover:text-white"
+                  :class="{ 'rotate-180': openReportSubgroup === 'inventory' }"
+                  aria-hidden="true"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -367,36 +356,66 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    d="M19 9l-7 7-7-7"
                   />
                 </svg>
-                <span
-                  v-show="!isCollapsed"
-                  class="truncate"
-                >{{ item.label }}</span>
-              </router-link>
-            </template>
+              </button>
 
-            <div
-              v-if="!isCollapsed && transactionReportNavLinks.some((i) => authStore.hasPermission(i.permission))"
-              class="px-2.5 pt-2 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60"
-            >
-              Laporan Transaksi
-            </div>
-            <!-- Laporan Transaksi -->
-            <template
-              v-for="item in transactionReportNavLinks"
-              :key="item.to"
-            >
-              <router-link
-                v-if="authStore.hasPermission(item.permission)"
-                :to="resolveNavTarget(authStore, item)"
-                :class="navLinkClass(item)"
-                :title="isCollapsed ? item.label : ''"
-                @click="$emit('closeMobile')"
+              <div
+                v-show="!isCollapsed && openReportSubgroup === 'inventory' || isCollapsed"
+                class="space-y-1"
               >
+                <!-- Laporan Persediaan -->
+                <template
+                  v-for="item in inventoryReportNavLinks"
+                  :key="item.to"
+                >
+                  <router-link
+                    v-if="authStore.hasPermission(item.permission)"
+                    :to="resolveNavTarget(authStore, item)"
+                    :class="navLinkClass(item)"
+                    :title="isCollapsed ? item.label : ''"
+                    @click="$emit('closeMobile')"
+                  >
+                    <svg
+                      class="w-4 h-4 shrink-0 text-indigo-200"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <span
+                      v-show="!isCollapsed"
+                      class="truncate"
+                    >{{ item.label }}</span>
+                  </router-link>
+                </template>
+              </div>
+            </div>
+
+            <!-- Sub-grup 2: Laporan Transaksi -->
+            <div
+              v-if="hasTransactionReportPermission"
+              class="space-y-1"
+            >
+              <button
+                v-if="!isCollapsed"
+                type="button"
+                :aria-expanded="openReportSubgroup === 'transaction'"
+                class="flex items-center justify-between w-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+                @click="toggleReportSubgroup('transaction')"
+              >
+                <span class="group-hover:text-white transition-colors">Laporan Transaksi</span>
                 <svg
-                  class="w-4 h-4 shrink-0 text-indigo-200"
+                  class="w-3 h-3 transition-transform duration-150 text-indigo-300/60 group-hover:text-white"
+                  :class="{ 'rotate-180': openReportSubgroup === 'transaction' }"
+                  aria-hidden="true"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -405,29 +424,65 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    d="M19 9l-7 7-7-7"
                   />
                 </svg>
-                <span
-                  v-show="!isCollapsed"
-                  class="truncate"
-                >{{ item.label }}</span>
-              </router-link>
-            </template>
+              </button>
+
+              <div
+                v-show="!isCollapsed && openReportSubgroup === 'transaction' || isCollapsed"
+                class="space-y-1"
+              >
+                <!-- Laporan Transaksi -->
+                <template
+                  v-for="item in transactionReportNavLinks"
+                  :key="item.to"
+                >
+                  <router-link
+                    v-if="authStore.hasPermission(item.permission)"
+                    :to="resolveNavTarget(authStore, item)"
+                    :class="navLinkClass(item)"
+                    :title="isCollapsed ? item.label : ''"
+                    @click="$emit('closeMobile')"
+                  >
+                    <svg
+                      class="w-4 h-4 shrink-0 text-indigo-200"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <span
+                      v-show="!isCollapsed"
+                      class="truncate"
+                    >{{ item.label }}</span>
+                  </router-link>
+                </template>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- 4. Master Data Section (Accordion) -->
         <div v-if="hasMasterPermission">
-          <div
+          <button
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
-            @click="isMasterOpen = !isMasterOpen"
+            type="button"
+            :aria-expanded="openSection === 'master'"
+            class="flex items-center justify-between w-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+            @click="toggleSection('master')"
           >
             <span class="group-hover:text-white transition-colors">Master Data</span>
             <svg
               class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
-              :class="{ 'rotate-180': isMasterOpen }"
+              :class="{ 'rotate-180': openSection === 'master' }"
+              aria-hidden="true"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -439,10 +494,10 @@
                 d="M19 9l-7 7-7-7"
               />
             </svg>
-          </div>
+          </button>
 
           <div
-            v-show="!isCollapsed && isMasterOpen || isCollapsed"
+            v-show="!isCollapsed && openSection === 'master' || isCollapsed"
             class="space-y-1 mt-0.5"
           >
             <template
@@ -534,20 +589,6 @@
                   />
                 </svg>
                 <svg
-                  v-else-if="item.to === '/users'"
-                  class="w-4 h-4 shrink-0 text-rose-300"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-                  />
-                </svg>
-                <svg
                   v-else
                   class="w-4 h-4 shrink-0 text-indigo-200"
                   fill="none"
@@ -572,15 +613,18 @@
 
         <!-- 5. Administrasi & Sistem Section (Accordion) -->
         <div v-if="hasAdminPermission">
-          <div
+          <button
             v-if="!isCollapsed"
-            class="flex items-center justify-between px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group"
-            @click="isAdminOpen = !isAdminOpen"
+            type="button"
+            :aria-expanded="openSection === 'admin'"
+            class="flex items-center justify-between w-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300/70 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+            @click="toggleSection('admin')"
           >
             <span class="group-hover:text-white transition-colors">Administrasi &amp; Sistem</span>
             <svg
               class="w-3.5 h-3.5 transition-transform duration-150 text-indigo-300/70 group-hover:text-white"
-              :class="{ 'rotate-180': isAdminOpen }"
+              :class="{ 'rotate-180': openSection === 'admin' }"
+              aria-hidden="true"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -592,10 +636,10 @@
                 d="M19 9l-7 7-7-7"
               />
             </svg>
-          </div>
+          </button>
 
           <div
-            v-show="!isCollapsed && isAdminOpen || isCollapsed"
+            v-show="!isCollapsed && openSection === 'admin' || isCollapsed"
             class="space-y-1 mt-0.5"
           >
             <template
@@ -843,14 +887,16 @@ import {
   inventoryReportNavLinks,
   transactionReportNavLinks,
   adminNavLinks,
-  adminPaths,
-  masterPaths,
   masterPermissions,
   inventoryPermissions,
+  inventoryReportPermissions,
+  transactionReportPermissions,
   reportPermissions,
   adminPermissions,
   resolveNavTarget,
   hasAnyPermission,
+  resolveSidebarSection,
+  resolveReportSubgroup,
 } from './navigationPermissions';
 
 const props = defineProps({
@@ -873,29 +919,30 @@ const healthDotClass = computed(() => {
 const authStore = useAuthStore();
 const route = useRoute();
 
-const isMasterOpen = ref(false);
-const isInventoryOpen = ref(true);
-const isReportsOpen = ref(false);
-const isAdminOpen = ref(false);
+const openSection = ref(null);
+const openReportSubgroup = ref(null);
+
+const toggleSection = (section) => {
+  openSection.value = openSection.value === section ? null : section;
+};
+
+const toggleReportSubgroup = (subgroup) => {
+  openReportSubgroup.value = openReportSubgroup.value === subgroup ? null : subgroup;
+};
 
 const hasMasterPermission = computed(() => hasAnyPermission(authStore, masterPermissions));
 const hasInventoryPermission = computed(() => hasAnyPermission(authStore, inventoryPermissions));
+const hasInventoryReportPermission = computed(() => hasAnyPermission(authStore, inventoryReportPermissions));
+const hasTransactionReportPermission = computed(() => hasAnyPermission(authStore, transactionReportPermissions));
 const hasReportPermission = computed(() => hasAnyPermission(authStore, reportPermissions));
 const hasAdminPermission = computed(() => hasAnyPermission(authStore, adminPermissions));
 
-// Auto-expand section when current route changes
+// Auto-expand only the active section & report subgroup when current route changes
 watch(
   () => route.path,
   (path) => {
-    if (adminPaths.some((p) => path.startsWith(p))) {
-      isAdminOpen.value = true;
-    } else if (path.startsWith('/inventory')) {
-      isInventoryOpen.value = true;
-    } else if (path.startsWith('/reports')) {
-      isReportsOpen.value = true;
-    } else if (masterPaths.some((p) => path.startsWith(p))) {
-      isMasterOpen.value = true;
-    }
+    openSection.value = resolveSidebarSection(path);
+    openReportSubgroup.value = resolveReportSubgroup(path);
   },
   { immediate: true }
 );

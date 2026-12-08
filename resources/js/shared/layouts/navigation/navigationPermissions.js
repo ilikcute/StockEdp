@@ -197,3 +197,22 @@ export function getStoreAllocationHubTabs(filters = {}) {
 export function hasAnyPermission(authStore, permissions) {
     return permissions.some((permission) => authStore.hasPermission(permission));
 }
+
+function pathMatchesPrefix(path, prefix) {
+    return path === prefix || path.startsWith(`${prefix}/`);
+}
+
+export function resolveSidebarSection(path = '') {
+    if (adminPaths.some((p) => pathMatchesPrefix(path, p))) return 'admin';
+    if (pathMatchesPrefix(path, '/inventory')) return 'inventory';
+    if (pathMatchesPrefix(path, '/reports')) return 'reports';
+    if (masterPaths.some((p) => pathMatchesPrefix(path, p))) return 'master';
+    return null;
+}
+
+export function resolveReportSubgroup(path = '') {
+    const matchesItem = (item) => (item.matchPaths || [item.to]).some((p) => pathMatchesPrefix(path, p));
+    if (inventoryReportNavLinks.some(matchesItem)) return 'inventory';
+    if (transactionReportNavLinks.some(matchesItem)) return 'transaction';
+    return null;
+}
