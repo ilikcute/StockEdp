@@ -23,12 +23,20 @@ interface ReplenishmentRepositoryInterface
     ): Collection;
 
     /**
+     * @param  array<int>  $allowedLocationIds
+     * @return array<int>
+     */
+    public function getActiveAllowedLocationIds(array $allowedLocationIds): array;
+
+    /**
      * @param  array<int>  $productIds
+     * @param  array<int>  $allowedLocationIds
      * @return array<int, string> Map of product_id => pending_inbound_quantity
      */
     public function getPendingInboundQuantities(
         int $targetLocationId,
-        array $productIds
+        array $productIds,
+        array $allowedLocationIds = []
     ): array;
 
     /**

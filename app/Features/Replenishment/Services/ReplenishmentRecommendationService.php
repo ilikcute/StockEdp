@@ -17,252 +17,341 @@ class ReplenishmentRecommendationService
 
     public function getRecommendations(array $allowedLocationIds, ReplenishmentFilterData $filters): array
     {
-        $targetLocation = $this->repository->getLocation($filters->locationId);
-        $isTargetFrozen = $this->repository->isLocationFrozen($filters->locationId);
-
-        $actionable = ! $isTargetFrozen;
-        $blockedReason = $isTargetFrozen ? 'TARGET_LOCATION_FROZEN' : null;
-
-        $targetContext = $targetLocation ? [
-            'id' => (int) $targetLocation->id,
-            'code' => (string) $targetLocation->code,
-            'name' => (string) $targetLocation->name,
-        ] : [
-            'id' => $filters->locationId,
-            'code' => '',
-            'name' => '',
-        ];
-
+        $isGlobal = $filters->isGlobal();
+        $targetState = $this->resolveTargetContext($allowedLocationIds, $filters, $isGlobal);
         $candidates = $this->repository->getLowStockCandidates($allowedLocationIds, $filters);
 
         if ($candidates->isEmpty()) {
-            return [
-                'data' => [],
-                'summary' => [
-                    'low_stock_product_count' => 0,
-                    'inbound_covered_count' => 0,
-                    'internal_transfer_count' => 0,
-                    'mixed_count' => 0,
-                    'external_reorder_count' => 0,
-                    'critical_product_count' => 0,
-                ],
-                'meta' => [
-                    'current_page' => $filters->page,
-                    'from' => null,
-                    'last_page' => 1,
-                    'per_page' => $filters->perPage,
-                    'to' => null,
-                    'total' => 0,
-                ],
-                'links' => [
-                    'first' => null,
-                    'last' => null,
-                    'prev' => null,
-                    'next' => null,
-                ],
-                'generated_at' => now()->toIso8601String(),
-            ];
+            return $this->emptyRecommendationResponse($filters);
         }
 
         $productIds = $candidates->pluck('product_id')->map(fn ($id) => (int) $id)->all();
-        $pendingInbounds = $this->repository->getPendingInboundQuantities($filters->locationId, $productIds);
-        $sourceBalances = $this->repository->getCandidateSourceBalances($filters->locationId, $allowedLocationIds, $productIds);
+        $pendingInbounds = $this->repository->getPendingInboundQuantities($filters->locationId, $productIds, $allowedLocationIds);
+        $sourceBalances = $isGlobal
+            ? []
+            : $this->repository->getCandidateSourceBalances($filters->locationId, $allowedLocationIds, $productIds);
 
         $allRecommendations = [];
-        $criticalCount = 0;
-        $inboundCoveredCount = 0;
-        $internalTransferCount = 0;
-        $mixedCount = 0;
-        $externalReorderCount = 0;
-
         foreach ($candidates as $item) {
             $productId = (int) $item->product_id;
-
-            $onHandQuantity = bcadd((string) $item->on_hand_quantity, '0', 4);
-            $minimumStock = bcadd((string) $item->minimum_stock, '0', 4);
-            $grossShortageQuantity = bcadd((string) $item->gross_shortage_quantity, '0', 4);
-
-            $pendingInboundQuantity = bcadd($pendingInbounds[$productId] ?? '0', '0', 4);
-
-            $priority = bccomp($onHandQuantity, '0.0000', 4) <= 0
-                ? ReplenishmentPriority::CRITICAL->value
-                : ReplenishmentPriority::WARNING->value;
-
-            if ($priority === ReplenishmentPriority::CRITICAL->value) {
-                $criticalCount++;
-            }
-
-            if (bccomp($pendingInboundQuantity, $grossShortageQuantity, 4) >= 0) {
-                $netReplenishmentNeed = '0.0000';
-                $recommendationType = ReplenishmentRecommendationType::INBOUND_COVERED->value;
-                $internalReplenishmentQuantity = '0.0000';
-                $externalReorderQuantity = '0.0000';
-                $sourceAllocations = [];
-                $inboundCoveredCount++;
-            } else {
-                $netReplenishmentNeed = bcsub($grossShortageQuantity, $pendingInboundQuantity, 4);
-
-                $sourceCandidates = [];
-                $productSources = $sourceBalances[$productId] ?? [];
-
-                foreach ($productSources as $src) {
-                    $srcOnHand = bcadd((string) $src->source_on_hand_quantity, '0', 4);
-                    $srcMin = bcadd((string) $src->source_minimum_stock, '0', 4);
-
-                    if (bccomp($srcOnHand, $srcMin, 4) > 0) {
-                        $surplus = bcsub($srcOnHand, $srcMin, 4);
-                        $sourceCandidates[] = [
-                            'source_location_id' => (int) $src->location_id,
-                            'source_location_code' => (string) $src->location_code,
-                            'source_location_name' => (string) $src->location_name,
-                            'source_on_hand_quantity' => $srcOnHand,
-                            'source_minimum_stock' => $srcMin,
-                            'available_surplus_quantity' => $surplus,
-                        ];
-                    }
-                }
-
-                usort($sourceCandidates, function ($a, $b) {
-                    $cmp = bccomp($b['available_surplus_quantity'], $a['available_surplus_quantity'], 4);
-                    if ($cmp !== 0) {
-                        return $cmp;
-                    }
-
-                    return $a['source_location_id'] <=> $b['source_location_id'];
-                });
-
-                $remainingNeed = $netReplenishmentNeed;
-                $sourceAllocations = [];
-
-                foreach ($sourceCandidates as $cand) {
-                    if (bccomp($remainingNeed, '0.0000', 4) <= 0) {
-                        break;
-                    }
-
-                    $alloc = bccomp($cand['available_surplus_quantity'], $remainingNeed, 4) >= 0
-                        ? $remainingNeed
-                        : $cand['available_surplus_quantity'];
-
-                    $cand['suggested_transfer_quantity'] = $alloc;
-                    $sourceAllocations[] = $cand;
-
-                    $remainingNeed = bcsub($remainingNeed, $alloc, 4);
-                }
-
-                $internalReplenishmentQuantity = bcsub($netReplenishmentNeed, $remainingNeed, 4);
-                $externalReorderQuantity = bccomp($remainingNeed, '0.0000', 4) > 0 ? $remainingNeed : '0.0000';
-
-                if (bccomp($externalReorderQuantity, '0.0000', 4) === 0) {
-                    $recommendationType = ReplenishmentRecommendationType::INTERNAL_TRANSFER->value;
-                    $internalTransferCount++;
-                } elseif (bccomp($internalReplenishmentQuantity, '0.0000', 4) > 0) {
-                    $recommendationType = ReplenishmentRecommendationType::MIXED->value;
-                    $mixedCount++;
-                } else {
-                    $recommendationType = ReplenishmentRecommendationType::EXTERNAL_REORDER->value;
-                    $externalReorderCount++;
-                }
-            }
-
-            $allRecommendations[] = [
-                'product_id' => $productId,
-                'sku' => (string) $item->sku,
-                'barcode' => $item->barcode !== null ? (string) $item->barcode : null,
-                'product_name' => (string) $item->product_name,
-                'category_name' => (string) ($item->category_name ?? '-'),
-                'unit_name' => (string) ($item->unit_name ?? '-'),
-                'target_location' => $targetContext,
-                'target_is_frozen' => $isTargetFrozen,
-                'on_hand_quantity' => $onHandQuantity,
-                'minimum_stock' => $minimumStock,
-                'gross_shortage_quantity' => $grossShortageQuantity,
-                'pending_inbound_quantity' => $pendingInboundQuantity,
-                'net_replenishment_need' => $netReplenishmentNeed,
-                'recommendation_type' => $recommendationType,
-                'priority' => $priority,
-                'internal_replenishment_quantity' => $internalReplenishmentQuantity,
-                'external_reorder_quantity' => $externalReorderQuantity,
-                'source_allocations' => $sourceAllocations,
-                'actionable' => $actionable,
-                'blocked_reason' => $blockedReason,
-            ];
+            $allRecommendations[] = $this->buildRecommendationItem(
+                item: $item,
+                pendingInboundRaw: $pendingInbounds[$productId] ?? '0',
+                productSources: $sourceBalances[$productId] ?? [],
+                targetState: $targetState,
+                isGlobal: $isGlobal
+            );
         }
 
-        $summary = [
-            'low_stock_product_count' => count($allRecommendations),
-            'inbound_covered_count' => $inboundCoveredCount,
-            'internal_transfer_count' => $internalTransferCount,
-            'mixed_count' => $mixedCount,
-            'external_reorder_count' => $externalReorderCount,
-            'critical_product_count' => $criticalCount,
-        ];
+        $summary = $this->summarizeRecommendations($allRecommendations);
 
-        // Filter by recommendation_type if specified
         $filtered = $allRecommendations;
         if (! empty($filters->recommendationType)) {
             $filtered = array_values(array_filter(
                 $allRecommendations,
-                fn ($rec) => $rec['recommendation_type'] === $filters->recommendationType
+                fn (array $rec): bool => $rec['recommendation_type'] === $filters->recommendationType
             ));
         }
 
-        // Sorting
+        return $this->sortAndPaginateRecommendations($filtered, $filters, $summary);
+    }
+
+    /**
+     * @param  array<int>  $allowedLocationIds
+     * @return array{target_context: array<string, mixed>, is_frozen: bool, actionable: bool, blocked_reason: ?string}
+     */
+    private function resolveTargetContext(array $allowedLocationIds, ReplenishmentFilterData $filters, bool $isGlobal): array
+    {
+        if ($isGlobal) {
+            $activeCount = count($this->repository->getActiveAllowedLocationIds($allowedLocationIds));
+
+            return [
+                'target_context' => [
+                    'id' => null,
+                    'code' => 'GLOBAL',
+                    'name' => 'Semua Lokasi Global (Barang Baik)',
+                    'is_global' => true,
+                    'location_count' => $activeCount,
+                ],
+                'is_frozen' => false,
+                'actionable' => false,
+                'blocked_reason' => null,
+            ];
+        }
+
+        $targetLocation = $this->repository->getLocation($filters->locationId);
+        $isTargetFrozen = $this->repository->isLocationFrozen($filters->locationId);
+
+        return [
+            'target_context' => $targetLocation ? [
+                'id' => (int) $targetLocation->id,
+                'code' => (string) $targetLocation->code,
+                'name' => (string) $targetLocation->name,
+                'is_global' => false,
+            ] : [
+                'id' => $filters->locationId,
+                'code' => '',
+                'name' => '',
+                'is_global' => false,
+            ],
+            'is_frozen' => $isTargetFrozen,
+            'actionable' => ! $isTargetFrozen,
+            'blocked_reason' => $isTargetFrozen ? 'TARGET_LOCATION_FROZEN' : null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function emptyRecommendationResponse(ReplenishmentFilterData $filters): array
+    {
+        return [
+            'data' => [],
+            'summary' => [
+                'low_stock_product_count' => 0,
+                'inbound_covered_count' => 0,
+                'internal_transfer_count' => 0,
+                'mixed_count' => 0,
+                'external_reorder_count' => 0,
+                'critical_product_count' => 0,
+            ],
+            'meta' => [
+                'current_page' => $filters->page,
+                'from' => null,
+                'last_page' => 1,
+                'per_page' => $filters->perPage,
+                'to' => null,
+                'total' => 0,
+            ],
+            'links' => [
+                'first' => null,
+                'last' => null,
+                'prev' => null,
+                'next' => null,
+            ],
+            'generated_at' => now()->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @param  array<int, object>  $productSources
+     * @param  array{target_context: array<string, mixed>, is_frozen: bool, actionable: bool, blocked_reason: ?string}  $targetState
+     * @return array<string, mixed>
+     */
+    private function buildRecommendationItem(
+        object $item,
+        string $pendingInboundRaw,
+        array $productSources,
+        array $targetState,
+        bool $isGlobal
+    ): array {
+        $productId = (int) $item->product_id;
+        $onHandQuantity = bcadd((string) $item->on_hand_quantity, '0', 4);
+        $minimumStock = bcadd((string) $item->minimum_stock, '0', 4);
+        $grossShortageQuantity = bcadd((string) $item->gross_shortage_quantity, '0', 4);
+        $pendingInboundQuantity = bcadd($pendingInboundRaw, '0', 4);
+
+        $priority = bccomp($onHandQuantity, '0.0000', 4) <= 0
+            ? ReplenishmentPriority::CRITICAL->value
+            : ReplenishmentPriority::WARNING->value;
+
+        if (bccomp($pendingInboundQuantity, $grossShortageQuantity, 4) >= 0) {
+            $netReplenishmentNeed = '0.0000';
+            $recommendationType = ReplenishmentRecommendationType::INBOUND_COVERED->value;
+            $internalReplenishmentQuantity = '0.0000';
+            $externalReorderQuantity = '0.0000';
+            $sourceAllocations = [];
+        } elseif ($isGlobal) {
+            // Dalam mode global, seluruh lokasi aktif sudah diagregasi menjadi 1 kebutuhan order terpusat
+            $netReplenishmentNeed = bcsub($grossShortageQuantity, $pendingInboundQuantity, 4);
+            $recommendationType = ReplenishmentRecommendationType::EXTERNAL_REORDER->value;
+            $internalReplenishmentQuantity = '0.0000';
+            $externalReorderQuantity = $netReplenishmentNeed;
+            $sourceAllocations = [];
+        } else {
+            $netReplenishmentNeed = bcsub($grossShortageQuantity, $pendingInboundQuantity, 4);
+            [$sourceAllocations, $internalReplenishmentQuantity, $externalReorderQuantity, $recommendationType] =
+                $this->allocateFromSources($netReplenishmentNeed, $productSources);
+        }
+
+        return [
+            'product_id' => $productId,
+            'sku' => (string) $item->sku,
+            'barcode' => $item->barcode !== null ? (string) $item->barcode : null,
+            'product_name' => (string) $item->product_name,
+            'category_name' => (string) ($item->category_name ?? '-'),
+            'unit_name' => (string) ($item->unit_name ?? '-'),
+            'target_location' => $targetState['target_context'],
+            'target_is_frozen' => $targetState['is_frozen'],
+            'on_hand_quantity' => $onHandQuantity,
+            'minimum_stock' => $minimumStock,
+            'gross_shortage_quantity' => $grossShortageQuantity,
+            'pending_inbound_quantity' => $pendingInboundQuantity,
+            'net_replenishment_need' => $netReplenishmentNeed,
+            'recommendation_type' => $recommendationType,
+            'priority' => $priority,
+            'internal_replenishment_quantity' => $internalReplenishmentQuantity,
+            'external_reorder_quantity' => $externalReorderQuantity,
+            'source_allocations' => $sourceAllocations,
+            'actionable' => $targetState['actionable'],
+            'blocked_reason' => $targetState['blocked_reason'],
+        ];
+    }
+
+    /**
+     * @param  array<int, object>  $productSources
+     * @return array{0: array<int, array<string, mixed>>, 1: string, 2: string, 3: string}
+     */
+    private function allocateFromSources(string $netReplenishmentNeed, array $productSources): array
+    {
+        $sourceCandidates = [];
+        foreach ($productSources as $src) {
+            $srcOnHand = bcadd((string) $src->source_on_hand_quantity, '0', 4);
+            $srcMin = bcadd((string) $src->source_minimum_stock, '0', 4);
+
+            if (bccomp($srcOnHand, $srcMin, 4) > 0) {
+                $sourceCandidates[] = [
+                    'source_location_id' => (int) $src->location_id,
+                    'source_location_code' => (string) $src->location_code,
+                    'source_location_name' => (string) $src->location_name,
+                    'source_on_hand_quantity' => $srcOnHand,
+                    'source_minimum_stock' => $srcMin,
+                    'available_surplus_quantity' => bcsub($srcOnHand, $srcMin, 4),
+                ];
+            }
+        }
+
+        usort($sourceCandidates, function (array $a, array $b): int {
+            $cmp = bccomp($b['available_surplus_quantity'], $a['available_surplus_quantity'], 4);
+
+            return $cmp !== 0 ? $cmp : ($a['source_location_id'] <=> $b['source_location_id']);
+        });
+
+        $remainingNeed = $netReplenishmentNeed;
+        $sourceAllocations = [];
+
+        foreach ($sourceCandidates as $cand) {
+            if (bccomp($remainingNeed, '0.0000', 4) <= 0) {
+                break;
+            }
+
+            $alloc = bccomp($cand['available_surplus_quantity'], $remainingNeed, 4) >= 0
+                ? $remainingNeed
+                : $cand['available_surplus_quantity'];
+
+            $cand['suggested_transfer_quantity'] = $alloc;
+            $sourceAllocations[] = $cand;
+            $remainingNeed = bcsub($remainingNeed, $alloc, 4);
+        }
+
+        $internalQty = bcsub($netReplenishmentNeed, $remainingNeed, 4);
+        $externalQty = bccomp($remainingNeed, '0.0000', 4) > 0 ? $remainingNeed : '0.0000';
+
+        if (bccomp($externalQty, '0.0000', 4) === 0) {
+            $type = ReplenishmentRecommendationType::INTERNAL_TRANSFER->value;
+        } elseif (bccomp($internalQty, '0.0000', 4) > 0) {
+            $type = ReplenishmentRecommendationType::MIXED->value;
+        } else {
+            $type = ReplenishmentRecommendationType::EXTERNAL_REORDER->value;
+        }
+
+        return [$sourceAllocations, $internalQty, $externalQty, $type];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $recommendations
+     * @return array<string, int>
+     */
+    private function summarizeRecommendations(array $recommendations): array
+    {
+        $summary = [
+            'low_stock_product_count' => count($recommendations),
+            'inbound_covered_count' => 0,
+            'internal_transfer_count' => 0,
+            'mixed_count' => 0,
+            'external_reorder_count' => 0,
+            'critical_product_count' => 0,
+        ];
+
+        foreach ($recommendations as $rec) {
+            if ($rec['priority'] === ReplenishmentPriority::CRITICAL->value) {
+                $summary['critical_product_count']++;
+            }
+            match ($rec['recommendation_type']) {
+                ReplenishmentRecommendationType::INBOUND_COVERED->value => $summary['inbound_covered_count']++,
+                ReplenishmentRecommendationType::INTERNAL_TRANSFER->value => $summary['internal_transfer_count']++,
+                ReplenishmentRecommendationType::MIXED->value => $summary['mixed_count']++,
+                ReplenishmentRecommendationType::EXTERNAL_REORDER->value => $summary['external_reorder_count']++,
+                default => null,
+            };
+        }
+
+        return $summary;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $filtered
+     * @param  array<string, int>  $summary
+     * @return array<string, mixed>
+     */
+    private function sortAndPaginateRecommendations(
+        array $filtered,
+        ReplenishmentFilterData $filters,
+        array $summary
+    ): array {
         $sortBy = $filters->sortBy;
         $sortOrder = strtolower($filters->sortOrder) === 'desc' ? -1 : 1;
+        $numericSortFields = [
+            'gross_shortage_quantity',
+            'net_replenishment_need',
+            'internal_replenishment_quantity',
+            'on_hand_quantity',
+            'minimum_stock',
+        ];
+        $priorityRank = [
+            ReplenishmentPriority::CRITICAL->value => 1,
+            ReplenishmentPriority::WARNING->value => 2,
+        ];
 
-        usort($filtered, function ($a, $b) use ($sortBy, $sortOrder) {
-            $priorityRank = [
-                ReplenishmentPriority::CRITICAL->value => 1,
-                ReplenishmentPriority::WARNING->value => 2,
-            ];
-
+        usort($filtered, function (array $a, array $b) use ($sortBy, $sortOrder, $numericSortFields, $priorityRank): int {
             if ($sortBy === 'priority') {
-                $rankA = $priorityRank[$a['priority']] ?? 99;
-                $rankB = $priorityRank[$b['priority']] ?? 99;
-                if ($rankA !== $rankB) {
-                    return ($rankA <=> $rankB) * $sortOrder;
+                $rankCmp = ($priorityRank[$a['priority']] ?? 99) <=> ($priorityRank[$b['priority']] ?? 99);
+                if ($rankCmp !== 0) {
+                    return $rankCmp * $sortOrder;
                 }
-            } elseif (in_array($sortBy, ['gross_shortage_quantity', 'net_replenishment_need', 'internal_replenishment_quantity', 'on_hand_quantity', 'minimum_stock'], true)) {
+            } elseif (in_array($sortBy, $numericSortFields, true)) {
                 $cmp = bccomp((string) $a[$sortBy], (string) $b[$sortBy], 4);
                 if ($cmp !== 0) {
                     return $cmp * $sortOrder;
                 }
-            } elseif (isset($a[$sortBy]) && isset($b[$sortBy])) {
+            } elseif (isset($a[$sortBy], $b[$sortBy])) {
                 $cmp = strcmp((string) $a[$sortBy], (string) $b[$sortBy]);
                 if ($cmp !== 0) {
                     return $cmp * $sortOrder;
                 }
             }
 
-            // Deterministic secondary sort: net_replenishment_need DESC, product_id ASC
             $secCmp = bccomp($b['net_replenishment_need'], $a['net_replenishment_need'], 4);
-            if ($secCmp !== 0) {
-                return $secCmp;
-            }
 
-            return $a['product_id'] <=> $b['product_id'];
+            return $secCmp !== 0 ? $secCmp : ($a['product_id'] <=> $b['product_id']);
         });
 
-        // Pagination
         $total = count($filtered);
         $perPage = max(1, $filters->perPage);
         $lastPage = max(1, (int) ceil($total / $perPage));
         $page = min(max(1, $filters->page), $lastPage);
         $offset = ($page - 1) * $perPage;
-
         $pagedData = array_slice($filtered, $offset, $perPage);
-        $from = $total > 0 ? $offset + 1 : null;
-        $to = $total > 0 ? min($offset + count($pagedData), $total) : null;
 
         return [
             'data' => $pagedData,
             'summary' => $summary,
             'meta' => [
                 'current_page' => $page,
-                'from' => $from,
+                'from' => $total > 0 ? $offset + 1 : null,
                 'last_page' => $lastPage,
                 'per_page' => $perPage,
-                'to' => $to,
+                'to' => $total > 0 ? min($offset + count($pagedData), $total) : null,
                 'total' => $total,
             ],
             'links' => [

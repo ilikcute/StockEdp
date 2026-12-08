@@ -17,8 +17,9 @@ class ReplenishmentRecommendationRequest extends FormRequest
             return false;
         }
 
-        $locationId = (int) $this->input('location_id');
-        if ($locationId > 0) {
+        $rawLocation = $this->input('location_id');
+        if ($rawLocation !== null && $rawLocation !== '' && $rawLocation !== 'global' && (int) $rawLocation > 0) {
+            $locationId = (int) $rawLocation;
             $allowedLocationIds = $user->getAllowedLocationIds();
             if (! in_array($locationId, $allowedLocationIds, true)) {
                 return false;
@@ -31,7 +32,17 @@ class ReplenishmentRecommendationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'location_id' => ['required', 'integer', 'exists:locations,id'],
+            'location_id' => [
+                'nullable',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null || $value === '' || $value === 'global' || $value === '0' || $value === 0) {
+                        return;
+                    }
+                    if (! is_numeric($value) || (int) $value <= 0 || ! \App\Features\Location\Models\Location::query()->whereKey((int) $value)->exists()) {
+                        $fail('Lokasi yang dipilih tidak valid.');
+                    }
+                },
+            ],
             'search' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'unit_id' => ['nullable', 'integer', 'exists:units,id'],

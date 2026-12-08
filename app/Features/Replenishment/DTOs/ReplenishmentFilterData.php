@@ -19,8 +19,13 @@ class ReplenishmentFilterData
 
     public static function fromArray(array $data): self
     {
+        $rawLocation = $data['location_id'] ?? null;
+        $locationId = ($rawLocation === null || $rawLocation === '' || $rawLocation === 'global' || (int) $rawLocation === 0)
+            ? 0
+            : (int) $rawLocation;
+
         return new self(
-            locationId: (int) ($data['location_id'] ?? 0),
+            locationId: $locationId,
             search: ! empty($data['search']) ? trim((string) $data['search']) : null,
             categoryId: ! empty($data['category_id']) ? (int) $data['category_id'] : null,
             unitId: ! empty($data['unit_id']) ? (int) $data['unit_id'] : null,
@@ -31,5 +36,10 @@ class ReplenishmentFilterData
             perPage: max(1, min(100, (int) ($data['per_page'] ?? 15))),
             page: max(1, (int) ($data['page'] ?? 1)),
         );
+    }
+
+    public function isGlobal(): bool
+    {
+        return $this->locationId === 0;
     }
 }

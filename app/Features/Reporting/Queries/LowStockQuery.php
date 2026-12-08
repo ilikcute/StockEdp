@@ -54,14 +54,65 @@ class LowStockQuery
             $selects[] = 'locations.name as location_name';
         }
 
-        $query->select($selects)
-            ->where('products.minimum_stock', '>', 0)
-            ->whereRaw('COALESCE(inventory_balances.quantity, 0.0000) < products.minimum_stock');
+        $query->select($selects);
+
+        return self::applyCommonFilters($query, 'COALESCE(inventory_balances.quantity, 0.0000)', $filters);
+    }
+
+    /**
+     * Global low-stock query aggregating only GOOD stock across the specified active locations.
+     *
+     * @param  array<int, int|string>  $locationIds
+     * @param  array<string, mixed>  $filters
+     */
+    public static function forGlobalLocations(array $locationIds, array $filters = []): Builder
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $locationIds), fn (int $id) => $id > 0)));
+
+        $goodAgg = DB::table('inventory_balances')
+            ->where('condition', StockCondition::GOOD->value)
+            ->when(
+                empty($ids),
+                fn ($q) => $q->whereRaw('1 = 0'),
+                fn ($q) => $q->whereIn('location_id', $ids)
+            )
+            ->groupBy('product_id')
+            ->select([
+                'product_id',
+                DB::raw('SUM(quantity) as total_quantity'),
+            ]);
+
+        $query = DB::table('products')
+            ->leftJoinSub($goodAgg, 'global_good_balances', function ($join) {
+                $join->on('global_good_balances.product_id', '=', 'products.id');
+            })
+            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->leftJoin('units', 'units.id', '=', 'products.unit_id')
+            ->select([
+                'products.id as product_id',
+                'products.sku',
+                'products.barcode',
+                'products.name as product_name',
+                'products.minimum_stock',
+                'products.unit_price',
+                'products.is_active as is_product_active',
+                'categories.name as category_name',
+                'units.name as unit_name',
+                DB::raw('COALESCE(global_good_balances.total_quantity, 0.0000) as on_hand_quantity'),
+                DB::raw('GREATEST(products.minimum_stock - COALESCE(global_good_balances.total_quantity, 0.0000), 0.0000) as shortage_quantity'),
+                DB::raw('GREATEST(products.minimum_stock - COALESCE(global_good_balances.total_quantity, 0.0000), 0.0000) as gross_shortage_quantity'),
+            ]);
+
+        return self::applyCommonFilters($query, 'COALESCE(global_good_balances.total_quantity, 0.0000)', $filters);
+    }
+
+    private static function applyCommonFilters(Builder $query, string $onHandExpr, array $filters): Builder
+    {
+        $query->where('products.minimum_stock', '>', 0)
+            ->whereRaw("{$onHandExpr} < products.minimum_stock");
 
         // Product active status filter (default only active)
-        if (isset($filters['include_inactive']) && $filters['include_inactive'] === '1') {
-            // Include inactive products
-        } else {
+        if (! isset($filters['include_inactive']) || $filters['include_inactive'] !== '1') {
             $query->where('products.is_active', true);
         }
 
@@ -84,9 +135,9 @@ class LowStockQuery
 
         if (isset($filters['priority'])) {
             if ($filters['priority'] === 'CRITICAL') {
-                $query->whereRaw('COALESCE(inventory_balances.quantity, 0.0000) <= 0');
+                $query->whereRaw("{$onHandExpr} <= 0");
             } elseif ($filters['priority'] === 'WARNING') {
-                $query->whereRaw('COALESCE(inventory_balances.quantity, 0.0000) > 0');
+                $query->whereRaw("{$onHandExpr} > 0");
             }
         }
 

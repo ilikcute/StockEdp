@@ -225,7 +225,7 @@
                   Qty: {{ item.external_reorder_quantity }} {{ item.unit_name }}
                 </div>
                 <div class="text-[10px] text-gray-500">
-                  Tidak ada surplus aman di gudang lain.
+                  {{ item.target_location?.is_global || !item.target_location?.id ? 'Order global terpusat (agregasi stok baik semua lokasi).' : 'Tidak ada surplus aman di gudang lain.' }}
                 </div>
               </div>
 

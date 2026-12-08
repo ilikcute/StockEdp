@@ -7,7 +7,7 @@
           for="filter-location"
           class="block text-[11px] font-semibold text-gray-700 mb-0.5"
         >
-          Lokasi Target <span class="text-rose-500">*</span>
+          Cakupan Lokasi
         </label>
         <select
           id="filter-location"
@@ -15,11 +15,8 @@
           class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 pl-2.5 pr-8 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-900"
           @change="onFilterChange('location_id', $event.target.value)"
         >
-          <option
-            value=""
-            disabled
-          >
-            -- Pilih Lokasi Target --
+          <option value="">
+            Semua Lokasi Global (Barang Baik)
           </option>
           <option
             v-for="loc in filterOptions.locations"

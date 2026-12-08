@@ -65,11 +65,6 @@ export function useReplenishment() {
       filterOptions.units = payload.units || [];
       filterOptions.recommendation_types = payload.recommendation_types || [];
       filterOptions.priorities = payload.priorities || [];
-
-      // Auto-select first location if not set
-      if (!filters.location_id && filterOptions.locations.length > 0) {
-        filters.location_id = filterOptions.locations[0].id;
-      }
     } catch (err) {
       error.value = err.response?.data?.message || 'Gagal memuat opsi filter.';
     } finally {
@@ -78,21 +73,17 @@ export function useReplenishment() {
   };
 
   const fetchRecommendations = async () => {
-    if (!filters.location_id) {
-      recommendations.value = [];
-      return;
-    }
-
     loading.value = true;
     error.value = '';
     try {
       const cleanParams = {
-        location_id: filters.location_id,
         page: filters.page,
         per_page: filters.per_page,
         sort_by: filters.sort_by,
         sort_order: filters.sort_order,
       };
+
+      if (filters.location_id) cleanParams.location_id = filters.location_id;
 
       if (filters.search) cleanParams.search = filters.search;
       if (filters.category_id) cleanParams.category_id = filters.category_id;
@@ -182,6 +173,7 @@ export function useReplenishment() {
   };
 
   const resetFilters = () => {
+    filters.location_id = '';
     filters.search = '';
     filters.category_id = '';
     filters.unit_id = '';

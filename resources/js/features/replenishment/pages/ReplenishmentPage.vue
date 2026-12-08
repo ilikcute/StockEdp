@@ -22,7 +22,7 @@
           Pusat Rekomendasi Reorder & Action Center
         </h1>
         <p class="text-[11px] text-gray-500 mt-0.5">
-          Analisis kekurangan stok, transfer in-transit, dan alokasi surplus gudang internal untuk dukungan keputusan reorder dan persiapan transfer.
+          Menghitung stok kondisi baik (GOOD) secara global lintas seluruh lokasi untuk kebutuhan 1 order terpusat (atau pilih lokasi spesifik untuk transfer internal).
         </p>
       </div>
 
@@ -100,7 +100,7 @@
       :generated-at="generatedAt"
       @update:filter="handleFilterUpdate"
       @search="handleFilterChange"
-      @reset="resetFilters"
+      @reset="handleResetFilters"
       @refresh="fetchRecommendations"
     />
 
@@ -191,12 +191,27 @@ const isTargetLocationFrozen = computed(() => {
 
 const handleFilterUpdate = ({ key, value }) => {
   filters[key] = value;
-  if (key === 'location_id' && value && String(route.query.location_id) !== String(value)) {
-    router.replace({ query: { ...route.query, location_id: String(value) } });
+  if (key === 'location_id') {
+    const nextQuery = { ...route.query };
+    if (value) {
+      nextQuery.location_id = String(value);
+    } else {
+      delete nextQuery.location_id;
+    }
+    router.replace({ query: nextQuery });
   }
   if (key !== 'search') {
     handleFilterChange();
   }
+};
+
+const handleResetFilters = () => {
+  if (route.query.location_id) {
+    const nextQuery = { ...route.query };
+    delete nextQuery.location_id;
+    router.replace({ query: nextQuery });
+  }
+  resetFilters();
 };
 
 const handleFilterChange = () => {
@@ -244,11 +259,6 @@ onMounted(async () => {
       filters.location_id = matched.id;
     }
   }
-  if (filterOptions.locations?.length > 0 && !filters.location_id) {
-    filters.location_id = filterOptions.locations[0].id;
-  }
-  if (filters.location_id) {
-    await fetchRecommendations();
-  }
+  await fetchRecommendations();
 });
 </script>

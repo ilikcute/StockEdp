@@ -30,16 +30,24 @@ class ReplenishmentRepository implements ReplenishmentRepositoryInterface
             ->value('is_frozen');
     }
 
+    public function getActiveAllowedLocationIds(array $allowedLocationIds): array
+    {
+        if (empty($allowedLocationIds)) {
+            return [];
+        }
+
+        return DB::table('locations')
+            ->where('is_active', true)
+            ->whereIn('id', $allowedLocationIds)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
     public function getLowStockCandidates(
         array $allowedLocationIds,
         ReplenishmentFilterData $filters
     ): Collection {
-        $locationId = $filters->locationId;
-
-        if ($locationId === 0 || ! in_array($locationId, $allowedLocationIds, true)) {
-            return collect();
-        }
-
         $queryFilters = [
             'category_id' => $filters->categoryId,
             'unit_id' => $filters->unitId,
@@ -47,23 +55,49 @@ class ReplenishmentRepository implements ReplenishmentRepositoryInterface
             'priority' => $filters->priority,
         ];
 
+        if ($filters->isGlobal()) {
+            $activeLocationIds = $this->getActiveAllowedLocationIds($allowedLocationIds);
+            if (empty($activeLocationIds)) {
+                return collect();
+            }
+
+            return LowStockQuery::forGlobalLocations($activeLocationIds, $queryFilters)->get();
+        }
+
+        $locationId = $filters->locationId;
+        if ($locationId === 0 || ! in_array($locationId, $allowedLocationIds, true)) {
+            return collect();
+        }
+
         return LowStockQuery::forLocation($locationId, $queryFilters)->get();
     }
 
     public function getPendingInboundQuantities(
         int $targetLocationId,
-        array $productIds
+        array $productIds,
+        array $allowedLocationIds = []
     ): array {
         if (empty($productIds)) {
             return [];
         }
 
-        $results = DB::table('stock_transfer_items')
+        $query = DB::table('stock_transfer_items')
             ->join('stock_transfers', 'stock_transfers.id', '=', 'stock_transfer_items.stock_transfer_id')
             ->where('stock_transfers.status', TransferStatus::IN_TRANSIT->value)
-            ->where('stock_transfers.destination_location_id', $targetLocationId)
             ->where('stock_transfer_items.condition', StockCondition::GOOD->value)
-            ->whereIn('stock_transfer_items.product_id', $productIds)
+            ->whereIn('stock_transfer_items.product_id', $productIds);
+
+        if ($targetLocationId > 0) {
+            $query->where('stock_transfers.destination_location_id', $targetLocationId);
+        } else {
+            $activeLocationIds = $this->getActiveAllowedLocationIds($allowedLocationIds);
+            if (empty($activeLocationIds)) {
+                return [];
+            }
+            $query->whereIn('stock_transfers.destination_location_id', $activeLocationIds);
+        }
+
+        $results = $query
             ->groupBy('stock_transfer_items.product_id')
             ->select([
                 'stock_transfer_items.product_id',
