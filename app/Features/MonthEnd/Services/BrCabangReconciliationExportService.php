@@ -18,7 +18,7 @@ class BrCabangReconciliationExportService
      */
     public function writeToStream(string $outputPath, InventoryPeriodReconciliation $reconciliation): void
     {
-        $reconciliation->loadMissing(['period:id,period_key,month,year', 'uploadedByUser:id,name']);
+        $reconciliation->loadMissing(['period:id,period_key,month,year', 'category:id,name', 'uploadedByUser:id,name']);
 
         $writer = new Writer();
         $writer->openToFile($outputPath);
@@ -70,8 +70,17 @@ class BrCabangReconciliationExportService
         $sheet1->setName('Rekonsiliasi Perbandingan');
 
         $summary = $reconciliation->summary_json ?? [];
+        $periodDisplay = $reconciliation->reconciliation_scope === 'DAILY'
+            ? trim(($reconciliation->start_date?->toDateString() ?? '-').' s/d '.($reconciliation->cutoff_date?->toDateString() ?? '-'))
+            : ($reconciliation->period?->period_key ?? '-');
+
         $preamble = [
-            ['Periode Tutup Buku', $reconciliation->period?->period_key ?? '-'],
+            [$reconciliation->reconciliation_scope === 'DAILY' ? 'Rentang Harian' : 'Periode Tutup Buku', $periodDisplay],
+        ];
+        if ($reconciliation->reconciliation_scope === 'DAILY') {
+            $preamble[] = ['Kategori Filter', $reconciliation->category?->name ?? ($summary['category_name'] ?? 'Semua Kategori')];
+        }
+        $preamble = array_merge($preamble, [
             ['Cabang PDF', $reconciliation->pdf_branch_label ?? '-'],
             ['Periode PDF', $reconciliation->pdf_period_label ?? '-'],
             ['File Sumber PDF', $reconciliation->source_filename],
@@ -79,7 +88,7 @@ class BrCabangReconciliationExportService
             ['Total Saldo Akhir PDF (Qty / Rp)', ($summary['pdf_totals']['qty']['closing'] ?? 0).' / '.($summary['pdf_totals']['rp']['closing'] ?? 0)],
             ['Total Saldo Akhir StockEdp GOOD (Qty / Rp)', ($summary['stockedp_totals']['qty']['closing'] ?? 0).' / '.($summary['stockedp_totals']['rp']['closing'] ?? 0)],
             ['Total Selisih Saldo Akhir (Qty / Rp)', ($summary['diff_closing_qty'] ?? 0).' / '.($summary['diff_closing_rp'] ?? 0)],
-        ];
+        ]);
 
         $this->writePreamble($writer, $preamble, $metaLabelStyle);
         $this->writeTable($writer, $headerStyle, $comparisonHeaders, $this->mapComparisonRows($allItems));
@@ -128,6 +137,94 @@ class BrCabangReconciliationExportService
 
         $this->writeTable($writer, $headerStyle, $comparisonHeaders, $this->mapComparisonRows($discrepancyItems));
 
+        $writer->close();
+    }
+
+    /**
+     * Ekspor workbook LPP Sementara s/d tanggal cut-off ke stream Excel (.xlsx).
+     *
+     * @param  array{meta: array<string, mixed>, summary: array<string, mixed>, rows: array<int, array<string, mixed>>}  $lppData
+     */
+    public function writeProvisionalLppToStream(string $outputPath, array $lppData): void
+    {
+        $writer = new Writer();
+        $writer->openToFile($outputPath);
+
+        $headerStyle = new Style(
+            fontBold: true,
+            fontSize: 11,
+            fontColor: Color::WHITE,
+            backgroundColor: '3730A3'
+        );
+        $metaLabelStyle = new Style(fontBold: true, fontSize: 10);
+
+        $meta = $lppData['meta'];
+        $summary = $lppData['summary'];
+        $sheet = $writer->getCurrentSheet();
+        $sheet->setName('LPP Sementara');
+
+        $sourceLabel = $meta['opening_source'] === 'CLOSED_PREVIOUS_MONTH'
+            ? "Snapshot CLOSED ({$meta['opening_period_key']})"
+            : 'Rollback Saldo Live Saat Ini';
+
+        $preamble = [
+            ['Laporan', 'LPP Sementara s/d Tanggal Cut-Off (Kondisi GOOD - Seluruh Lokasi)'],
+            ['Rentang Tanggal', "{$meta['start_date']} s/d {$meta['cutoff_date']}"],
+            ['Kategori', (string) ($meta['category_name'] ?? 'Semua Kategori')],
+            ['Sumber Saldo Awal', $sourceLabel],
+            ['Jumlah SKU / Total Qty Akhir', ($summary['total_skus'] ?? 0).' SKU / '.($summary['qty']['closing'] ?? '0.0000')],
+            ['Total Nilai Akhir (Rp)', (string) ($summary['rp']['closing'] ?? '0.00')],
+        ];
+        $this->writePreamble($writer, $preamble, $metaLabelStyle);
+
+        $headers = [
+            'No',
+            'SKU',
+            'Barcode',
+            'Nama Produk',
+            'Kategori',
+            'Satuan',
+            'Awal (Qty)',
+            'Masuk (Qty)',
+            'Keluar (Qty)',
+            'Adjust (Qty)',
+            'Akhir s/d Tgl (Qty)',
+            'Live GOOD Saat Ini (Qty)',
+            'Harga Satuan (Rp)',
+            'Awal (Rp)',
+            'Masuk (Rp)',
+            'Keluar (Rp)',
+            'Adjust (Rp)',
+            'Akhir s/d Tgl (Rp)',
+        ];
+
+        $rowsGenerator = (function () use ($lppData): \Generator {
+            $no = 1;
+            foreach ($lppData['rows'] as $row) {
+                yield [
+                    $no++,
+                    $row['sku'],
+                    $row['barcode'] ?? '',
+                    $row['name'],
+                    $row['category_name'],
+                    $row['unit_label'],
+                    $row['opening_qty'],
+                    $row['in_qty'],
+                    $row['out_qty'],
+                    $row['adjustment_qty'],
+                    $row['closing_qty'],
+                    $row['live_good_qty'],
+                    $row['unit_price'],
+                    $row['opening_rp'],
+                    $row['in_rp'],
+                    $row['out_rp'],
+                    $row['adjustment_rp'],
+                    $row['closing_rp'],
+                ];
+            }
+        })();
+
+        $this->writeTable($writer, $headerStyle, $headers, $rowsGenerator);
         $writer->close();
     }
 

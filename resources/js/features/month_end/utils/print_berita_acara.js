@@ -226,3 +226,112 @@ export function buildBeritaAcaraHtml({
     </html>
   `;
 }
+
+/**
+ * Bangun dokumen HTML cetak (Print-to-PDF) untuk LPP Sementara s/d Tanggal Cut-Off (kondisi GOOD lintas lokasi).
+ */
+export function buildProvisionalLppHtml({
+  meta,
+  summary,
+  rows,
+  formatRupiah,
+  formatQuantity,
+}) {
+  const sourceLabel = meta?.opening_source === 'CLOSED_PREVIOUS_MONTH'
+    ? `Snapshot CLOSED (${meta?.opening_period_key || '-'})`
+    : 'Rollback Saldo Live Saat Ini';
+
+  const rowsHtml = rows.map((r, idx) => `
+    <tr>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:center;">${idx + 1}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;font-family:monospace;">${escapeHtml(r.sku)}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;">${escapeHtml(r.name)}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:center;">${escapeHtml(r.unit_label || '-')}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;font-family:monospace;">${escapeHtml(formatQuantity(r.opening_qty))}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;color:#059669;font-family:monospace;">+${escapeHtml(formatQuantity(r.in_qty))}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;color:#e11d48;font-family:monospace;">-${escapeHtml(formatQuantity(r.out_qty))}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;font-family:monospace;">${escapeHtml(formatQuantity(r.adjustment_qty))}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;font-weight:bold;font-family:monospace;">${escapeHtml(formatQuantity(r.closing_qty))}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;">${escapeHtml(formatRupiah(r.unit_price))}</td>
+      <td style="border:1px solid #cbd5e1;padding:4px 6px;text-align:right;font-weight:bold;color:#047857;">${escapeHtml(formatRupiah(r.closing_rp))}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>LPP Sementara ${escapeHtml(meta?.start_date)} s/d ${escapeHtml(meta?.cutoff_date)}</title>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; color: #111; margin: 20px; }
+          .header { text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px; }
+          .title { font-size: 14px; font-weight: bold; text-transform: uppercase; margin: 0; }
+          .subtitle { font-size: 11px; color: #475569; margin-top: 4px; }
+          .meta-grid { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 11px; }
+          .summary-box { display: flex; justify-content: space-between; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px; margin-bottom: 14px; border-radius: 6px; }
+          table { width: 100%; border-collapse: collapse; font-size: 10px; }
+          th { background: #f1f5f9; border: 1px solid #94a3b8; padding: 5px 6px; }
+          tfoot td { background: #eef2ff; border: 1px solid #94a3b8; padding: 6px; font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="title">LAPORAN POSISI PERSEDIAAN (LPP SEMENTARA S/D TANGGAL CUT-OFF)</div>
+          <div class="subtitle">Kondisi BAIK (GOOD) Agregasi Seluruh Lokasi &bull; StockEdp</div>
+        </div>
+        <div class="meta-grid">
+          <div>
+            <div><strong>Rentang Tanggal:</strong> ${escapeHtml(meta?.start_date)} s/d ${escapeHtml(meta?.cutoff_date)}</div>
+            <div><strong>Kategori Filter:</strong> ${escapeHtml(meta?.category_name || 'Semua Kategori')}</div>
+          </div>
+          <div style="text-align:right;">
+            <div><strong>Sumber Saldo Awal:</strong> ${escapeHtml(sourceLabel)}</div>
+            <div><strong>Jumlah SKU Aktif:</strong> ${escapeHtml(summary?.total_skus ?? rows.length)} SKU</div>
+          </div>
+        </div>
+        <div class="summary-box">
+          <div><strong>Awal:</strong> ${escapeHtml(formatQuantity(summary?.qty?.opening || 0))}</div>
+          <div><strong>Masuk:</strong> +${escapeHtml(formatQuantity(summary?.qty?.in || 0))}</div>
+          <div><strong>Keluar:</strong> -${escapeHtml(formatQuantity(summary?.qty?.out || 0))}</div>
+          <div><strong>Adjust:</strong> ${escapeHtml(formatQuantity(summary?.qty?.adjustment || summary?.qty?.adj || 0))}</div>
+          <div><strong>Saldo Akhir:</strong> ${escapeHtml(formatQuantity(summary?.qty?.closing || 0))} (${escapeHtml(formatRupiah(summary?.rp?.closing || 0))})</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>SKU</th>
+              <th>Nama Produk</th>
+              <th>Sat</th>
+              <th>Awal</th>
+              <th>Masuk</th>
+              <th>Keluar</th>
+              <th>Adjust</th>
+              <th>Akhir s/d Tgl</th>
+              <th>Harga Satuan</th>
+              <th>Nilai Akhir</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" style="text-align:right;">TOTAL KESELURUHAN (${escapeHtml(summary?.total_skus ?? rows.length)} SKU):</td>
+              <td style="text-align:right;font-family:monospace;">${escapeHtml(formatQuantity(summary?.qty?.opening || 0))}</td>
+              <td style="text-align:right;font-family:monospace;">+${escapeHtml(formatQuantity(summary?.qty?.in || 0))}</td>
+              <td style="text-align:right;font-family:monospace;">-${escapeHtml(formatQuantity(summary?.qty?.out || 0))}</td>
+              <td style="text-align:right;font-family:monospace;">${escapeHtml(formatQuantity(summary?.qty?.adjustment || summary?.qty?.adj || 0))}</td>
+              <td style="text-align:right;font-family:monospace;">${escapeHtml(formatQuantity(summary?.qty?.closing || 0))}</td>
+              <td></td>
+              <td style="text-align:right;color:#047857;">${escapeHtml(formatRupiah(summary?.rp?.closing || 0))}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <script>
+          window.onload = function() {
+            window.print();
+          };
+        ${'<'}/script>
+      </body>
+    </html>
+  `;
+}

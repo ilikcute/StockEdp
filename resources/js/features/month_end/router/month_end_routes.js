@@ -9,4 +9,14 @@ export const monthEndRoutes = [
             permission: 'month_end.view',
         },
     },
+    {
+        path: '/inventory/daily-reconciliation',
+        name: 'inventory.daily-reconciliation',
+        component: () => import('../pages/DailyReconciliationPage.vue'),
+        meta: {
+            title: 'Rekonsiliasi Harian & LPP Sementara',
+            requiresAuth: true,
+            permission: 'daily_reconciliation.view',
+        },
+    },
 ];

@@ -27,6 +27,7 @@ export const KNOWN_SUBGROUP_LABELS = {
     stock_adjustments: 'Penyesuaian Stok (Stock Adjustment)',
     stock_opnames: 'Stock Opname Fisik',
     replenishment: 'Rekomendasi Reorder / Replenishment',
+    daily_reconciliation: 'Rekonsiliasi Harian & LPP Sementara',
     month_end: 'Tutup Buku Bulanan (Month-End)',
 
     // 4. Laporan
@@ -78,6 +79,7 @@ export const SIDEBAR_MENU_SECTIONS = [
             'stock_adjustments',
             'stock_opnames',
             'replenishment',
+            'daily_reconciliation',
             'month_end',
         ],
     },

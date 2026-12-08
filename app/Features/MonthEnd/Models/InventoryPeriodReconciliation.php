@@ -3,12 +3,14 @@
 namespace App\Features\MonthEnd\Models;
 
 use App\Features\Auth\Models\User;
+use App\Features\Category\Models\Category;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin Builder
  */
 class InventoryPeriodReconciliation extends Model
 {
@@ -16,6 +18,10 @@ class InventoryPeriodReconciliation extends Model
 
     protected $fillable = [
         'inventory_period_id',
+        'reconciliation_scope',
+        'start_date',
+        'cutoff_date',
+        'category_id',
         'uploaded_by',
         'uploaded_at',
         'source_filename',
@@ -30,6 +36,8 @@ class InventoryPeriodReconciliation extends Model
     ];
 
     protected $casts = [
+        'start_date' => 'date',
+        'cutoff_date' => 'date',
         'uploaded_at' => 'datetime',
         'pdf_period_matches' => 'boolean',
         'is_stale' => 'boolean',
@@ -39,6 +47,11 @@ class InventoryPeriodReconciliation extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(InventoryPeriod::class, 'inventory_period_id');
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
     }
 
     public function uploadedByUser(): BelongsTo

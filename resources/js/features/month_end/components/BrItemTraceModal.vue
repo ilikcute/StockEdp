@@ -407,6 +407,7 @@ const props = defineProps({
   show: { type: Boolean, default: false },
   reconciliationId: { type: [Number, String], default: null },
   item: { type: Object, default: null },
+  traceFn: { type: Function, default: null },
 });
 
 defineEmits(['close']);
@@ -423,7 +424,8 @@ watch(
     errorMsg.value = '';
     traceData.value = null;
     try {
-      const res = await monthEndApi.traceReconciliationItem(recId, itemId);
+      const fetchTrace = props.traceFn || monthEndApi.traceReconciliationItem;
+      const res = await fetchTrace(recId, itemId);
       traceData.value = res.data?.data || null;
     } catch (err) {
       errorMsg.value = err.response?.data?.message || 'Gagal memuat trace historis item.';

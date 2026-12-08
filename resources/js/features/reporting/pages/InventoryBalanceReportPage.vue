@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-3">
-    <BaseHubTabs :tabs="balanceHubTabs" />
+    <BaseHubTabs :tabs="hubTabs" />
 
     <!-- Top Header & Search Bar -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
@@ -1176,7 +1176,7 @@ import { useReportFilterOptionsStore } from '../stores/useReportFilterOptionsSto
 import { useReportCsvExportStore } from '../stores/useReportCsvExportStore';
 import ReportExportControl from '../components/ReportExportControl.vue';
 import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
-import { balanceHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
+import { getBalanceHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 import { formatRupiah, formatQuantity, rowNumber } from '@/shared/utils/formatters.js';
@@ -1221,6 +1221,8 @@ const filters = reactive({
     stock_status: '',
 });
 
+const hubTabs = computed(() => getBalanceHubTabs(filters.category_id));
+
 const selectedLocationLabel = computed(() => {
     if (!filters.location_id) return '';
     const loc = masterStore.locations.find((l) => String(l.id) === String(filters.location_id));
@@ -1241,6 +1243,7 @@ const isAnyFilterActive = computed(() => Boolean(filters.search || activeExtraFi
 
 const syncFiltersFromQuery = () => {
     filters.location_id = route.query.location_id ? String(route.query.location_id) : '';
+    filters.category_id = route.query.category_id ? String(route.query.category_id) : '';
     filters.stock_status = route.query.zero_stock === '1' ? 'zero' : '';
 };
 
@@ -1261,7 +1264,7 @@ const resetAllFilters = () => {
     filters.category_id = '';
     filters.condition = '';
     filters.stock_status = '';
-    if (route.query.location_id || route.query.zero_stock) {
+    if (route.query.location_id || route.query.zero_stock || route.query.category_id) {
         router.replace({ query: {} });
     } else {
         fetchData(1);
@@ -1280,7 +1283,7 @@ watch(
     () => fetchData(1)
 );
 watch(
-    () => [route.query.location_id, route.query.zero_stock],
+    () => [route.query.location_id, route.query.zero_stock, route.query.category_id],
     () => {
         syncFiltersFromQuery();
     }
@@ -1327,7 +1330,7 @@ const changePage = (page) => {
 
 onMounted(async () => {
     syncFiltersFromQuery();
-    if (filters.location_id || filters.stock_status) {
+    if (filters.location_id || filters.stock_status || filters.category_id) {
         showAdvancedFilters.value = true;
     }
     await masterStore.fetchOptions();

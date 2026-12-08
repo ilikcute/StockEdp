@@ -110,10 +110,12 @@ enum PermissionCode: string
     case REPORTS_EXPORT = 'reports.export';
     case USERS_MANAGE = 'users.manage';
 
-    // Month-End Closing (Tutup Buku Bulanan)
+    // Month-End Closing & Daily Reconciliation
     case MONTH_END_VIEW = 'month_end.view';
     case MONTH_END_CLOSE = 'month_end.close';
     case MONTH_END_REOPEN = 'month_end.reopen';
+    case DAILY_RECONCILIATION_VIEW = 'daily_reconciliation.view';
+    case DAILY_RECONCILIATION_MANAGE = 'daily_reconciliation.manage';
 
     // Audit Log (Log Aktivitas Sistem)
     case AUDIT_LOGS_VIEW = 'audit_logs.view';

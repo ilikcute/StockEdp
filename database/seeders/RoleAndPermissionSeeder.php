@@ -76,7 +76,6 @@ class RoleAndPermissionSeeder extends Seeder
             PermissionCode::PRODUCT_SERIALS_VIEW->value => 'Melihat Data Serial Number',
             PermissionCode::PRODUCT_SERIALS_MANAGE->value => 'Mengelola Data Serial Number',
             PermissionCode::STORE_ALLOCATIONS_VIEW->value => 'Melihat Alokasi Toko',
-            PermissionCode::STORE_ALLOCATIONS_CREATE->value => 'Membuat Alokasi Toko (Legacy)',
             PermissionCode::STORE_ALLOCATIONS_CREATE_OWN->value => 'Membuat Alokasi Toko Sendiri (Teknisi)',
             PermissionCode::STORE_ALLOCATIONS_CREATE_FOR_OTHERS->value => 'Membuat Alokasi Toko atas Nama Teknisi Lain (Admin/SPV)',
             PermissionCode::STORE_ALLOCATIONS_POST->value => 'Memposting Alokasi Toko',
@@ -139,10 +138,12 @@ class RoleAndPermissionSeeder extends Seeder
             PermissionCode::REPORTS_EXPORT->value => 'Mengekspor Laporan',
             PermissionCode::USERS_MANAGE->value => 'Mengelola Pengguna & Hak Akses',
 
-            // Month-End Closing (Tutup Buku Bulanan)
+            // Month-End Closing & Daily Reconciliation
             PermissionCode::MONTH_END_VIEW->value => 'Melihat Tutup Buku Bulanan',
             PermissionCode::MONTH_END_CLOSE->value => 'Menutup Buku Periode Bulanan',
             PermissionCode::MONTH_END_REOPEN->value => 'Membuka Kembali Periode Tutup Buku',
+            PermissionCode::DAILY_RECONCILIATION_VIEW->value => 'Melihat Rekonsiliasi Harian & LPP Sementara',
+            PermissionCode::DAILY_RECONCILIATION_MANAGE->value => 'Mengelola Rekonsiliasi Harian PDF & Sinkron Harga',
 
             // Audit Log (Log Aktivitas Sistem)
             PermissionCode::AUDIT_LOGS_VIEW->value => 'Melihat Log Aktivitas (Audit Trail)',
@@ -273,6 +274,8 @@ class RoleAndPermissionSeeder extends Seeder
             PermissionCode::MONTH_END_VIEW->value,
             PermissionCode::MONTH_END_CLOSE->value,
             PermissionCode::MONTH_END_REOPEN->value,
+            PermissionCode::DAILY_RECONCILIATION_VIEW->value,
+            PermissionCode::DAILY_RECONCILIATION_MANAGE->value,
         ];
         $supervisorRole->permissions()->sync(
             array_map(fn ($code) => $permissionModels[$code]->id, $supervisorPermissions)

@@ -56,6 +56,7 @@ export const transactionReportNavLinks = [
 
 export const adminNavLinks = [
     { to: '/inventory/reconciliation', label: 'Rekonsiliasi Saldo Stok', permission: 'inventory.reconcile' },
+    { to: '/inventory/daily-reconciliation', label: 'Rekonsiliasi Harian', permission: 'daily_reconciliation.view' },
     { to: '/inventory/month-end', label: 'Tutup Buku Bulanan', permission: 'month_end.view' },
     { to: '/users', label: 'Pengguna & Peran', permission: 'users.manage' },
     { to: '/audit-logs', label: 'Audit Log Sistem', permission: 'audit_logs.view' },
@@ -85,10 +86,31 @@ export const masterHubTabs = [
     { label: 'Satuan', to: '/units', permission: 'units.view' },
 ];
 
-export const balanceHubTabs = [
-    { label: 'Saldo Global & Semua Lokasi', to: '/reports/inventory-balances', permission: 'reports.inventory_balance.view' },
-    { label: 'Saldo Teknisi Lapangan', to: '/reports/field-balances', permission: 'reports.field_balances.view' },
-];
+export function getBalanceHubTabs(categoryId = '') {
+    const query = categoryId ? { category_id: String(categoryId) } : undefined;
+    return [
+        {
+            label: 'Saldo Global & Semua Lokasi',
+            to: { path: '/reports/inventory-balances', query },
+            matchPath: '/reports/inventory-balances',
+            permission: 'reports.inventory_balance.view',
+        },
+        {
+            label: 'Saldo Teknisi Lapangan',
+            to: '/reports/field-balances',
+            matchPath: '/reports/field-balances',
+            permission: 'reports.field_balances.view',
+        },
+        {
+            label: 'LPP Sementara & Rekon Harian',
+            to: { path: '/inventory/daily-reconciliation', query },
+            matchPath: '/inventory/daily-reconciliation',
+            permission: 'daily_reconciliation.view',
+        },
+    ];
+}
+
+export const balanceHubTabs = getBalanceHubTabs();
 
 export const movementHubTabs = [
     { label: 'Riwayat Semua Mutasi', to: '/inventory/movements', permission: 'inventory.movements.view' },

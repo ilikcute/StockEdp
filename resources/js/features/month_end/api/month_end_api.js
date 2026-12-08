@@ -96,3 +96,39 @@ export const monthEndApi = {
     traceReconciliationItem: (reconciliationId, itemId) =>
         apiClient.get(`/month-end/reconciliations/${reconciliationId}/items/${itemId}/trace`),
 };
+
+export const dailyReconciliationApi = {
+    getProvisionalLpp: (params = {}) =>
+        apiClient.get('/daily-reconciliations/provisional-lpp', { params }),
+
+    exportProvisionalLpp: (params = {}) =>
+        apiClient.get('/daily-reconciliations/provisional-lpp/export', {
+            params,
+            responseType: 'blob',
+            timeout: 60000,
+        }),
+
+    getReconciliations: () =>
+        apiClient.get('/daily-reconciliations'),
+
+    reconcilePdf: (formData) =>
+        apiClient.post('/daily-reconciliations/reconcile-pdf', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+            timeout: 60000,
+        }),
+
+    getReconciliationDetail: (reconciliationId, params = {}) =>
+        apiClient.get(`/daily-reconciliations/${reconciliationId}`, { params }),
+
+    exportReconciliation: (reconciliationId) =>
+        apiClient.get(`/daily-reconciliations/${reconciliationId}/export`, {
+            responseType: 'blob',
+            timeout: 60000,
+        }),
+
+    syncReconciliationPrices: (reconciliationId, itemIds) =>
+        apiClient.post(`/daily-reconciliations/${reconciliationId}/sync-prices`, { item_ids: itemIds }),
+
+    traceReconciliationItem: (reconciliationId, itemId) =>
+        apiClient.get(`/daily-reconciliations/${reconciliationId}/items/${itemId}/trace`),
+};

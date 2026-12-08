@@ -173,8 +173,17 @@ class BrCabangReconciliationService
     ): array {
         $reconciliation->loadMissing('period');
         $targetPeriod = $reconciliation->period;
-        if (! $targetPeriod instanceof InventoryPeriod) {
+        $isDaily = $reconciliation->reconciliation_scope === 'DAILY';
+
+        if (! $targetPeriod instanceof InventoryPeriod && ! $isDaily) {
             throw new DomainException('Periode rekonsiliasi tidak ditemukan.', 404);
+        }
+
+        $targetPeriodKey = $targetPeriod?->period_key
+            ?? ($reconciliation->cutoff_date?->format('Y-m') ?? now()->format('Y-m'));
+
+        if (! $targetPeriod instanceof InventoryPeriod) {
+            $targetPeriod = InventoryPeriod::query()->where('period_key', $targetPeriodKey)->first();
         }
 
         $product = $item->product_id
@@ -188,7 +197,7 @@ class BrCabangReconciliationService
         ])));
 
         $pdfHistoryByPeriodId = $this->loadPdfItemHistoryAcrossPeriods(
-            targetPeriodKey: $targetPeriod->period_key,
+            targetPeriodKey: $targetPeriodKey,
             productId: $product?->id,
             pluOrSkuKeys: $pluOrSkuKeys
         );
@@ -200,29 +209,31 @@ class BrCabangReconciliationService
         $diagnostics = [];
 
         if ($product instanceof Product) {
-            /** @var EloquentCollection<int, InventoryPeriodSnapshot> $snapshotModels */
-            $snapshotModels = InventoryPeriodSnapshot::query()
-                ->where('inventory_period_id', $targetPeriod->id)
-                ->where('product_id', $product->id)
-                ->with('location:id,code,name,type')
-                ->orderBy('location_id')
-                ->orderBy('condition')
-                ->get();
+            if ($targetPeriod instanceof InventoryPeriod) {
+                /** @var EloquentCollection<int, InventoryPeriodSnapshot> $snapshotModels */
+                $snapshotModels = InventoryPeriodSnapshot::query()
+                    ->where('inventory_period_id', $targetPeriod->id)
+                    ->where('product_id', $product->id)
+                    ->with('location:id,code,name,type')
+                    ->orderBy('location_id')
+                    ->orderBy('condition')
+                    ->get();
 
-            $activeBreakdown = $snapshotModels
-                ->map(fn (InventoryPeriodSnapshot $s): array => [
-                    'location_id' => $s->location_id,
-                    'location_code' => $s->location?->code ?? '-',
-                    'location_name' => $s->location?->name ?? "Lokasi #{$s->location_id}",
-                    'location_type' => $s->location?->type ?? '-',
-                    'condition' => $s->condition instanceof StockCondition ? $s->condition->value : (string) $s->condition,
-                    'opening_qty' => number_format((float) $s->opening_balance, 4, '.', ''),
-                    'in_qty' => number_format((float) $s->total_in, 4, '.', ''),
-                    'out_qty' => number_format((float) $s->total_out, 4, '.', ''),
-                    'adjustment_qty' => number_format((float) $s->total_adjustment, 4, '.', ''),
-                    'closing_qty' => number_format((float) $s->closing_balance, 4, '.', ''),
-                ])
-                ->all();
+                $activeBreakdown = $snapshotModels
+                    ->map(fn (InventoryPeriodSnapshot $s): array => [
+                        'location_id' => $s->location_id,
+                        'location_code' => $s->location?->code ?? '-',
+                        'location_name' => $s->location?->name ?? "Lokasi #{$s->location_id}",
+                        'location_type' => $s->location?->type ?? '-',
+                        'condition' => $s->condition instanceof StockCondition ? $s->condition->value : (string) $s->condition,
+                        'opening_qty' => number_format((float) $s->opening_balance, 4, '.', ''),
+                        'in_qty' => number_format((float) $s->total_in, 4, '.', ''),
+                        'out_qty' => number_format((float) $s->total_out, 4, '.', ''),
+                        'adjustment_qty' => number_format((float) $s->total_adjustment, 4, '.', ''),
+                        'closing_qty' => number_format((float) $s->closing_balance, 4, '.', ''),
+                    ])
+                    ->all();
+            }
 
             /** @var EloquentCollection<int, InventoryBalance> $balanceModels */
             $balanceModels = InventoryBalance::query()
@@ -243,6 +254,7 @@ class BrCabangReconciliationService
 
             [$monthlyTimeline, $recentMovements, $diagnostics] = $this->buildProductTimelineAndDiagnostics(
                 product: $product,
+                targetPeriodKey: $targetPeriodKey,
                 targetPeriod: $targetPeriod,
                 activeBreakdown: $activeBreakdown,
                 pdfHistoryByPeriodId: $pdfHistoryByPeriodId
@@ -291,7 +303,9 @@ class BrCabangReconciliationService
                 'name' => $product->name,
                 'unit_price' => number_format((float) $product->unit_price, 2, '.', ''),
             ] : null,
-            'target_period_key' => $targetPeriod->period_key,
+            'target_period_key' => $isDaily && $reconciliation->cutoff_date
+                ? $reconciliation->cutoff_date->toDateString()
+                : $targetPeriodKey,
             'diagnostics' => $diagnostics,
             'active_period_breakdown' => $activeBreakdown,
             'live_balances' => $liveBalances,
@@ -437,7 +451,7 @@ class BrCabangReconciliationService
      *
      * @return array{exact_sku: array<string, Product>, stripped_sku: array<string, Product|false>, exact_barcode: array<string, Product|false>}
      */
-    private function buildProductLookups(): array
+    public function buildProductLookups(): array
     {
         $exactSku = [];
         $strippedSku = [];
@@ -445,7 +459,7 @@ class BrCabangReconciliationService
 
         /** @var LazyCollection<int, Product> $productsCursor */
         $productsCursor = Product::query()
-            ->select(['id', 'sku', 'barcode', 'name', 'unit_price'])
+            ->select(['id', 'sku', 'barcode', 'name', 'unit_price', 'category_id'])
             ->orderBy('id', 'asc')
             ->cursor();
 
@@ -476,7 +490,7 @@ class BrCabangReconciliationService
         ];
     }
 
-    private function matchProductByPlu(string $plu, array $lookups): ?Product
+    public function matchProductByPlu(string $plu, array $lookups): ?Product
     {
         $key = strtoupper(trim($plu));
         if ($key === '') {
@@ -656,7 +670,7 @@ class BrCabangReconciliationService
      * @param  array<string, string>  $rpAcc
      * @param  array<string, mixed>  $row
      */
-    private function accumulateTotals(array &$qtyAcc, array &$rpAcc, array $row): void
+    public function accumulateTotals(array &$qtyAcc, array &$rpAcc, array $row): void
     {
         $qtyAcc['opening'] = bcadd($qtyAcc['opening'], (string) $row['opening_qty'], 4);
         $qtyAcc['in'] = bcadd($qtyAcc['in'], (string) $row['in_qty'], 4);
@@ -676,7 +690,7 @@ class BrCabangReconciliationService
      * @param  array<string, mixed>|null  $sysRow
      * @return array<string, mixed>
      */
-    private function buildComparisonRow(?array $pdfRow, ?array $sysRow, ?Product $matchedProduct): array
+    public function buildComparisonRow(?array $pdfRow, ?array $sysRow, ?Product $matchedProduct): array
     {
         $pOpen = $pdfRow['opening_qty'] ?? '0.0000';
         $pIn = $pdfRow['in_qty'] ?? '0.0000';
@@ -781,7 +795,7 @@ class BrCabangReconciliationService
         return ReconciliationMatchStatus::MATCH;
     }
 
-    private function classifyMovementBucket(string|MovementType|null $movementType): ?string
+    public function classifyMovementBucket(string|MovementType|null $movementType): ?string
     {
         $type = $movementType instanceof MovementType
             ? $movementType
@@ -891,13 +905,14 @@ class BrCabangReconciliationService
      */
     private function buildProductTimelineAndDiagnostics(
         Product $product,
-        InventoryPeriod $targetPeriod,
+        string $targetPeriodKey,
+        ?InventoryPeriod $targetPeriod,
         array $activeBreakdown,
         array $pdfHistoryByPeriodId
     ): array {
         /** @var EloquentCollection<int, InventoryPeriod> $periods */
         $periods = InventoryPeriod::query()
-            ->where('period_key', '<=', $targetPeriod->period_key)
+            ->where('period_key', '<=', $targetPeriodKey)
             ->orderBy('period_key', 'asc')
             ->get(['id', 'period_key', 'start_date', 'end_date', 'status', 'closed_at']);
 
@@ -940,7 +955,7 @@ class BrCabangReconciliationService
         );
         $recentMovements = $this->formatRecentMovementsForTrace(
             movements: $movements,
-            targetClosedAt: $this->parseCarbon($targetPeriod->closed_at)
+            targetClosedAt: $targetPeriod ? $this->parseCarbon($targetPeriod->closed_at) : null
         );
         $diagnostics = $this->buildTraceDiagnostics(
             activeBreakdown: $activeBreakdown,
