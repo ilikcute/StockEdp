@@ -468,4 +468,111 @@ class MonthEndReconciliationTest extends TestCase
             ])
             ->assertStatus(422);
     }
+
+    public function test_trace_item_exposes_multi_month_continuity_defective_and_backdated_movements(): void
+    {
+        // Buat periode Oktober 2035 dengan closing 8 (sedangkan November opening 10 -> gap kontinuitas +2)
+        $octPeriod = InventoryPeriod::create([
+            'period_key' => '2035-10',
+            'year' => 2035,
+            'month' => 10,
+            'start_date' => '2035-10-01',
+            'end_date' => '2035-10-31',
+            'status' => PeriodStatus::CLOSED,
+            'closed_at' => now()->subMonth(),
+            'closed_by' => $this->admin->id,
+        ]);
+
+        InventoryPeriodSnapshot::create([
+            'inventory_period_id' => $octPeriod->id,
+            'product_id' => $this->prodPriceDiff->id,
+            'location_id' => $this->mainWarehouse->id,
+            'condition' => StockCondition::GOOD->value,
+            'opening_balance' => 8,
+            'total_in' => 0,
+            'total_out' => 0,
+            'total_adjustment' => 0,
+            'closing_balance' => 8,
+            'unit_price' => 700000,
+            'total_value' => 5600000,
+        ]);
+
+        // Tambahkan 1 transaksi backdated (dokumen Okt, input di Nov)
+        StockMovement::create([
+            'movement_id' => Str::uuid()->toString(),
+            'product_id' => $this->prodPriceDiff->id,
+            'location_id' => $this->mainWarehouse->id,
+            'condition' => StockCondition::GOOD->value,
+            'movement_type' => MovementType::RECEIPT->value,
+            'quantity' => 2,
+            'quantity_before' => 8,
+            'quantity_after' => 10,
+            'reference_type' => InventoryPeriod::class,
+            'reference_id' => 999,
+            'reference_number' => 'BACKDATE-OCT-01',
+            'occurred_at' => '2035-10-28 09:00:00',
+            'created_at' => '2035-11-02 09:00:00',
+            'created_by' => $this->admin->id,
+        ]);
+
+        $mock = $this->mock(BrCabangPdfParserService::class);
+        $mock->shouldReceive('parseFile')->once()->andReturn($this->mockParsedPdfPayload('2035-11'));
+
+        $uploadResp = $this->actingAs($this->admin)
+            ->postJson("/api/v1/month-end/periods/{$this->closedPeriod->id}/reconcile-pdf", [
+                'pdf_file' => UploadedFile::fake()->create('LPP_NOV_TRACE.pdf', 80, 'application/pdf'),
+            ])
+            ->assertStatus(201);
+
+        $recId = $uploadResp->json('data.id');
+        $detail = $this->actingAs($this->admin)
+            ->getJson("/api/v1/month-end/reconciliations/{$recId}?search={$this->prodPriceDiff->sku}")
+            ->assertOk();
+
+        $itemId = $detail->json('data.items.0.id');
+
+        $traceResp = $this->actingAs($this->admin)
+            ->getJson("/api/v1/month-end/reconciliations/{$recId}/items/{$itemId}/trace")
+            ->assertOk()
+            ->assertJsonPath('data.target_period_key', '2035-11')
+            ->assertJsonPath('data.product.sku', $this->prodPriceDiff->sku);
+
+        $breakdown = $traceResp->json('data.active_period_breakdown');
+        $timeline = $traceResp->json('data.monthly_timeline');
+        $movements = $traceResp->json('data.recent_movements');
+        $diagnostics = implode(' ', $traceResp->json('data.diagnostics') ?? []);
+
+        // Memuat GOOD (2 lokasi) + DEFECTIVE (1 lokasi) di periode aktif
+        $this->assertCount(3, $breakdown);
+        $this->assertStringContainsString('DEFECTIVE', $diagnostics);
+        $this->assertStringContainsString('2035-11', $diagnostics);
+
+        // Timeline memuat 2035-10 dan 2035-11 beserta gap kontinuitas +2.0000
+        $novTimeline = collect($timeline)->firstWhere('period_key', '2035-11');
+        $this->assertNotNull($novTimeline);
+        $this->assertSame('2.0000', $novTimeline['continuity_gap_qty']);
+
+        $octTimeline = collect($timeline)->firstWhere('period_key', '2035-10');
+        $this->assertNotNull($octTimeline);
+        $this->assertSame(1, $octTimeline['backdated_count']);
+
+        $backdatedMov = collect($movements)->firstWhere('reference_number', 'BACKDATE-OCT-01');
+        $this->assertNotNull($backdatedMov);
+        $this->assertTrue($backdatedMov['is_backdated']);
+
+        // Pastikan IDOR ke item milik rekonsiliasi lain mengembalikan 404
+        $otherRec = InventoryPeriodReconciliation::create([
+            'inventory_period_id' => $octPeriod->id,
+            'uploaded_by' => $this->admin->id,
+            'uploaded_at' => now(),
+            'source_filename' => 'other.pdf',
+            'status' => 'MATCHED',
+            'summary_json' => [],
+            'parsed_pdf_payload' => '[]',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->getJson("/api/v1/month-end/reconciliations/{$otherRec->id}/items/{$itemId}/trace")
+            ->assertStatus(404);
+    }
 }

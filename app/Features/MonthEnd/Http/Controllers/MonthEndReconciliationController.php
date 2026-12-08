@@ -6,12 +6,14 @@ use App\Features\Auth\Enums\PermissionCode;
 use App\Features\MonthEnd\Enums\ReconciliationMatchStatus;
 use App\Features\MonthEnd\Models\InventoryPeriod;
 use App\Features\MonthEnd\Models\InventoryPeriodReconciliation;
+use App\Features\MonthEnd\Models\InventoryPeriodReconciliationItem;
 use App\Features\MonthEnd\Models\InventoryPeriodSnapshot;
 use App\Features\MonthEnd\Services\BrCabangReconciliationExportService;
 use App\Features\MonthEnd\Services\BrCabangReconciliationService;
 use App\Http\Controllers\Controller;
 use App\Shared\Http\Responses\ApiResponse;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,7 +35,8 @@ class MonthEndReconciliationController extends Controller
         $period = InventoryPeriod::query()->findOrFail($id);
         $this->ensureBranchAccess($request, $period);
 
-        $reconciliations = InventoryPeriodReconciliation::query()
+        /** @var EloquentCollection<int, InventoryPeriodReconciliation> $reconciliationModels */
+        $reconciliationModels = InventoryPeriodReconciliation::query()
             ->where('inventory_period_id', $period->id)
             ->with('uploadedByUser:id,name,username')
             ->select([
@@ -52,8 +55,11 @@ class MonthEndReconciliationController extends Controller
                 'created_at',
             ])
             ->orderByDesc('id')
-            ->get()
-            ->map(fn (InventoryPeriodReconciliation $rec) => $this->formatSummary($rec));
+            ->get();
+
+        $reconciliations = $reconciliationModels->map(
+            fn (InventoryPeriodReconciliation $rec) => $this->formatSummary($rec)
+        );
 
         return ApiResponse::success([
             'period' => [
@@ -230,6 +236,34 @@ class MonthEndReconciliationController extends Controller
             data: $result,
             message: "{$result['updated_count']} harga satuan produk berhasil disinkronkan dari LPP BR Cabang."
         );
+    }
+
+    /**
+     * Lacak jejak historis satu item rekonsiliasi melintasi periode sebelumnya dan ledger mutasi.
+     */
+    public function traceItem(
+        Request $request,
+        int $reconciliationId,
+        int $itemId,
+        BrCabangReconciliationService $service
+    ): JsonResponse {
+        $this->authorize(PermissionCode::MONTH_END_VIEW->value);
+
+        /** @var InventoryPeriodReconciliation $reconciliation */
+        $reconciliation = InventoryPeriodReconciliation::query()
+            ->with('period')
+            ->findOrFail($reconciliationId);
+
+        if ($reconciliation->period) {
+            $this->ensureBranchAccess($request, $reconciliation->period);
+        }
+
+        /** @var InventoryPeriodReconciliationItem $item */
+        $item = InventoryPeriodReconciliationItem::query()
+            ->where('reconciliation_id', $reconciliation->id)
+            ->findOrFail($itemId);
+
+        return ApiResponse::success($service->traceItemHistory($reconciliation, $item));
     }
 
     private function ensureBranchAccess(Request $request, InventoryPeriod $period): void

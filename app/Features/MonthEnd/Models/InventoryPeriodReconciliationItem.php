@@ -8,6 +8,9 @@ use App\Features\Product\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ */
 class InventoryPeriodReconciliationItem extends Model
 {
     protected $table = 'inventory_period_reconciliation_items';

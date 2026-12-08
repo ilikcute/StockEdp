@@ -381,12 +381,21 @@
               </td>
 
               <td class="py-2 px-2.5 text-center align-top whitespace-nowrap">
-                <span
-                  class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
-                  :class="itemBadgeClass(row.match_status)"
-                >
-                  {{ itemStatusLabel(row.match_status) }}
-                </span>
+                <div class="inline-flex flex-col items-center gap-1">
+                  <span
+                    class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    :class="itemBadgeClass(row.match_status)"
+                  >
+                    {{ itemStatusLabel(row.match_status) }}
+                  </span>
+                  <button
+                    type="button"
+                    class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                    @click="openTraceModal(row)"
+                  >
+                    Trace Histori
+                  </button>
+                </div>
               </td>
 
               <td class="py-2 px-2.5 text-right align-top font-mono">
@@ -462,6 +471,13 @@
         </div>
       </div>
     </div>
+
+    <BrItemTraceModal
+      :show="showTraceModal"
+      :reconciliation-id="selectedReconciliationId"
+      :item="traceTargetItem"
+      @close="showTraceModal = false"
+    />
   </div>
 </template>
 
@@ -470,6 +486,7 @@ import { ref, computed, watch } from 'vue';
 import { monthEndApi } from '../api/month_end_api';
 import { formatRupiah, formatQuantity, formatTimestamp } from '@/shared/utils/formatters';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import BrItemTraceModal from './BrItemTraceModal.vue';
 import {
   extractCsvFilename,
   downloadCsvBlob,
@@ -510,6 +527,8 @@ const showMismatchForceOption = ref(false);
 
 const modalFeedback = ref('');
 const modalFeedbackType = ref('success');
+const showTraceModal = ref(false);
+const traceTargetItem = ref(null);
 
 const statusTabs = [
   { value: 'ALL', label: 'Semua Aktif' },
@@ -728,6 +747,11 @@ function toggleSelectAllOnPage(e) {
   } else {
     selectedItemIds.value = [];
   }
+}
+
+function openTraceModal(row) {
+  traceTargetItem.value = row;
+  showTraceModal.value = true;
 }
 
 function setModalFeedback(message, type = 'success') {

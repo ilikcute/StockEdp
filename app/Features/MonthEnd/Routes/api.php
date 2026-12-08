@@ -13,6 +13,7 @@ Route::middleware(['auth:sanctum'])->prefix('month-end')->group(function () {
     Route::get('periods/{id}/reconciliations', [MonthEndReconciliationController::class, 'index']);
     Route::post('periods/{id}/reconcile-pdf', [MonthEndReconciliationController::class, 'store']);
     Route::get('reconciliations/{reconciliationId}', [MonthEndReconciliationController::class, 'show']);
+    Route::get('reconciliations/{reconciliationId}/items/{itemId}/trace', [MonthEndReconciliationController::class, 'traceItem']);
     Route::get('reconciliations/{reconciliationId}/export', [MonthEndReconciliationController::class, 'export']);
     Route::post('reconciliations/{reconciliationId}/sync-prices', [MonthEndReconciliationController::class, 'syncPrices']);
     Route::post('periods/close', [MonthEndController::class, 'close']);

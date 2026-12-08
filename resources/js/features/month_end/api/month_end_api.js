@@ -87,4 +87,12 @@ export const monthEndApi = {
      */
     syncReconciliationPrices: (reconciliationId, itemIds) =>
         apiClient.post(`/month-end/reconciliations/${reconciliationId}/sync-prices`, { item_ids: itemIds }),
+
+    /**
+     * Lacak histori lintas bulan, breakdown lokasi/kondisi, dan mutasi satu item rekonsiliasi
+     * @param {number|string} reconciliationId
+     * @param {number|string} itemId
+     */
+    traceReconciliationItem: (reconciliationId, itemId) =>
+        apiClient.get(`/month-end/reconciliations/${reconciliationId}/items/${itemId}/trace`),
 };
