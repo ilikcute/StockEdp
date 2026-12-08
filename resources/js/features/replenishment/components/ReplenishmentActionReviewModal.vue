@@ -188,12 +188,12 @@
 
                 <!-- Kebutuhan Bersih -->
                 <td class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap">
-                  {{ item.target_net_need }}
+                  {{ formatQuantity(item.target_net_need) }}
                 </td>
 
                 <!-- Surplus Sumber -->
                 <td class="py-1.5 px-2 text-right font-mono text-emerald-700 font-medium text-[11px] whitespace-nowrap">
-                  {{ item.source_available_surplus }}
+                  {{ formatQuantity(item.source_available_surplus) }}
                 </td>
 
                 <!-- Input Kuantitas Transfer -->
@@ -289,6 +289,7 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue';
+import { formatQuantity } from '@/shared/utils/formatters.js';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 import {
   isValidDecimal4String,
@@ -331,19 +332,23 @@ watch(
   () => props.isOpen,
   (open) => {
     if (open) {
-      localItems.value = props.reviewItems.map((i) => ({
-        product_id: i.product_id,
-        product_name: i.product_name,
-        sku: i.sku,
-        barcode: i.barcode,
-        source_location_id: i.source_location_id,
-        source_location_name: i.source_location_name,
-        target_location_id: props.targetLocationId,
-        target_location_name: i.target_location_name || 'Gudang Tujuan',
-        target_net_need: i.target_net_need,
-        source_available_surplus: i.source_available_surplus,
-        requested_quantity: normalizeDecimal4String(i.suggested_transfer_quantity || i.requested_quantity || '1.0000'),
-      }));
+      localItems.value = props.reviewItems.map((i) => {
+        const normQty = normalizeDecimal4String(i.suggested_transfer_quantity || i.requested_quantity || '1');
+        const cleanQty = normQty.endsWith('.0000') ? normQty.slice(0, -5) : normQty.replace(/0+$/, '');
+        return {
+          product_id: i.product_id,
+          product_name: i.product_name,
+          sku: i.sku,
+          barcode: i.barcode,
+          source_location_id: i.source_location_id,
+          source_location_name: i.source_location_name,
+          target_location_id: props.targetLocationId,
+          target_location_name: i.target_location_name || 'Gudang Tujuan',
+          target_net_need: i.target_net_need,
+          source_available_surplus: i.source_available_surplus,
+          requested_quantity: cleanQty,
+        };
+      });
     }
   },
   { immediate: true }
@@ -355,10 +360,10 @@ const getItemError = (item) => {
     return 'Format desimal tidak valid (maks 4 digit).';
   }
   if (compareDecimal4Strings(qty, '0.0000') <= 0) {
-    return 'Kuantitas harus lebih dari 0.0000.';
+    return 'Kuantitas harus lebih dari 0.';
   }
   if (compareDecimal4Strings(qty, item.source_available_surplus) > 0) {
-    return `Melebihi surplus sumber (${item.source_available_surplus}).`;
+    return `Melebihi surplus sumber (${formatQuantity(item.source_available_surplus)}).`;
   }
   return null;
 };

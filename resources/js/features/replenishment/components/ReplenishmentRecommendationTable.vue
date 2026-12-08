@@ -171,28 +171,28 @@
             <!-- 2. Stok Saat Ini -->
             <td class="py-1.5 px-2 text-right font-mono font-medium text-[11px] whitespace-nowrap">
               <span :class="item.priority === 'CRITICAL' ? 'text-rose-600 font-bold' : 'text-gray-900'">
-                {{ item.on_hand_quantity }}
+                {{ formatQuantity(item.on_hand_quantity) }}
               </span>
             </td>
 
             <!-- 3. Stok Minimum -->
             <td class="py-1.5 px-2 text-right font-mono text-gray-500 text-[11px] whitespace-nowrap">
-              {{ item.minimum_stock }}
+              {{ formatQuantity(item.minimum_stock) }}
             </td>
 
             <!-- 4. Kekurangan Kotor (Gross Shortage) -->
             <td class="py-1.5 px-2 text-right font-mono font-medium text-amber-600 text-[11px] whitespace-nowrap">
-              {{ item.gross_shortage_quantity }}
+              {{ formatQuantity(item.gross_shortage_quantity) }}
             </td>
 
             <!-- 5. Inbound IN_TRANSIT -->
             <td class="py-1.5 px-2 text-right font-mono text-blue-600 text-[11px] whitespace-nowrap">
-              {{ item.pending_inbound_quantity }}
+              {{ formatQuantity(item.pending_inbound_quantity) }}
             </td>
 
             <!-- 6. Net Kebutuhan -->
             <td class="py-1.5 px-2 text-right font-mono font-bold text-indigo-600 text-[11px] whitespace-nowrap">
-              {{ item.net_replenishment_need }}
+              {{ formatQuantity(item.net_replenishment_need) }}
             </td>
 
             <!-- 7. Rekomendasi & Prioritas -->
@@ -210,7 +210,7 @@
                 v-if="item.recommendation_type === 'INBOUND_COVERED'"
                 class="p-1.5 rounded-lg bg-blue-50 text-blue-800 text-[10px] border border-blue-200"
               >
-                Sudah ditutup transfer in-transit ({{ item.pending_inbound_quantity }} {{ item.unit_name }}). Tidak perlu tindakan tambahan.
+                Sudah ditutup transfer in-transit ({{ formatQuantity(item.pending_inbound_quantity) }} {{ item.unit_name }}). Tidak perlu tindakan tambahan.
               </div>
 
               <!-- External Reorder Only -->
@@ -222,7 +222,7 @@
                   <span>Perlu Reorder Eksternal</span>
                 </div>
                 <div class="font-mono text-rose-700 font-medium">
-                  Qty: {{ item.external_reorder_quantity }} {{ item.unit_name }}
+                  Qty: {{ formatQuantity(item.external_reorder_quantity) }} {{ item.unit_name }}
                 </div>
                 <div class="text-[10px] text-gray-500">
                   {{ item.target_location?.is_global || !item.target_location?.id ? 'Order global terpusat (agregasi stok baik semua lokasi).' : 'Tidak ada surplus aman di gudang lain.' }}
@@ -246,7 +246,7 @@
                   v-if="item.recommendation_type === 'MIXED'"
                   class="p-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-800 font-mono"
                 >
-                  Sisa Reorder Eksternal: {{ item.external_reorder_quantity }} {{ item.unit_name }}
+                  Sisa Reorder Eksternal: {{ formatQuantity(item.external_reorder_quantity) }} {{ item.unit_name }}
                 </div>
               </div>
             </td>
@@ -259,6 +259,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { formatQuantity } from '@/shared/utils/formatters.js';
 import ReplenishmentStatusBadge from './ReplenishmentStatusBadge.vue';
 import SourceAllocationList from './SourceAllocationList.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';

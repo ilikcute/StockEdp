@@ -46,11 +46,11 @@
         </div>
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-xs">
           <span class="text-emerald-700 font-medium">Pasang (GOOD):</span>
-          <span class="font-black text-emerald-800 font-mono">{{ totalInstallQty }}</span>
+          <span class="font-black text-emerald-800 font-mono">{{ formatQuantity(totalInstallQty) }}</span>
         </div>
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-lg text-xs">
           <span class="text-amber-700 font-medium">Tarik (DEFECTIVE):</span>
-          <span class="font-black text-amber-800 font-mono">{{ totalPullQty }}</span>
+          <span class="font-black text-amber-800 font-mono">{{ formatQuantity(totalPullQty) }}</span>
         </div>
       </div>
 
@@ -381,7 +381,7 @@
                       class="font-mono font-bold px-1 rounded text-[9px]"
                       :class="getTechnicianStockNumber(row.product_id) > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
                     >
-                      {{ getTechnicianStock(row.product_id) }}
+                      {{ formatQuantity(getTechnicianStock(row.product_id)) }}
                     </span>
                   </div>
                 </div>
@@ -397,7 +397,7 @@
                   v-if="row.product_id && row.quantity > getTechnicianStockNumber(row.product_id)"
                   class="mt-0.5 text-[10px] font-semibold text-rose-600 flex items-center gap-1"
                 >
-                  ⚠ Melebihi sisa stok ({{ getTechnicianStock(row.product_id) }}).
+                  ⚠ Melebihi sisa stok ({{ formatQuantity(getTechnicianStock(row.product_id)) }}).
                 </p>
               </div>
 
@@ -549,6 +549,7 @@ import { productApi } from '@/features/product/api/product_api';
 import { inventoryApi } from '@/features/inventory/api/inventoryApi';
 import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { showToast } from '@/shared/utils/use_toast';
+import { formatQuantity } from '@/shared/utils/formatters';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 import BarcodeScannerPanel from '../scanner/components/BarcodeScannerPanel.vue';
 
@@ -620,7 +621,7 @@ const installProductOptions = computed(() => {
         const stock = balancesMap.value[p.id] || '0.0000';
         return {
             ...p,
-            stockText: stock,
+            stockText: formatQuantity(stock),
             hasStock: (parseFloat(stock) || 0) > 0,
         };
     });

@@ -178,7 +178,7 @@
                   {{ item.fault_description || '-' }}
                 </td>
                 <td class="py-1.5 px-2 text-right font-mono font-bold text-gray-900">
-                  {{ item.quantity }} {{ item.product?.unit || '' }}
+                  {{ formatQuantity(item.quantity) }} {{ item.product?.unit || '' }}
                 </td>
                 <td class="py-1.5 px-2">
                   <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-[10px] font-semibold">
@@ -286,6 +286,7 @@ import {
 import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { locationApi } from '@/features/location/api/location_api';
 import { showToast } from '@/shared/utils/use_toast.js';
+import { formatQuantity } from '@/shared/utils/formatters.js';
 import BaseAlert from '@/shared/components/BaseAlert.vue';
 import BaseConfirmation from '@/shared/components/BaseConfirmation.vue';
 

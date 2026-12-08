@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+import { formatQuantity } from '@/shared/utils/formatters.js';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
 
 defineProps({
@@ -104,6 +105,10 @@ function formatCellValue(row, col) {
   if (col === 'unit_price') {
     const num = Number(val);
     return isNaN(num) ? val : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(num);
+  }
+  if (col === 'minimum_stock') {
+    const num = Number(val);
+    return isNaN(num) ? val : formatQuantity(num);
   }
   return val;
 }

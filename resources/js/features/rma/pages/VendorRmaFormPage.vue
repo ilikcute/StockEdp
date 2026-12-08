@@ -39,7 +39,7 @@
         </div>
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 border border-indigo-200 rounded-lg text-xs">
           <span class="text-indigo-700">Total Qty:</span>
-          <span class="font-bold font-mono text-indigo-900">{{ totalQty }}</span>
+          <span class="font-bold font-mono text-indigo-900">{{ formatQuantity(totalQty) }}</span>
         </div>
         <router-link
           to="/inventory/vendor-rmas"
@@ -249,6 +249,7 @@ import { supplierApi } from '@/features/supplier/api/supplier_api';
 import { locationApi } from '@/features/location/api/location_api';
 import { productApi } from '@/features/product/api/product_api';
 import { showToast } from '@/shared/utils/use_toast.js';
+import { formatQuantity } from '@/shared/utils/formatters.js';
 import BaseAlert from '@/shared/components/BaseAlert.vue';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 

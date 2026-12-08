@@ -25,31 +25,33 @@ export function formatRupiah(amount, withPrefix = true) {
 }
 
 /**
- * Format quantity / stock numbers without decimal places in data tables.
+ * Format quantity / stock numbers without unnecessary trailing decimal zeros in data tables.
  * Prevents ambiguity where "10.0000" or "10.00" looks like "10.000" (sepuluh ribu).
  * Example:
  * 10.0000 -> "10"
- * 10.00 -> "10"
+ * 10.5000 -> "10,5"
  * 1500 -> "1.500"
  *
  * @param {number|string|null|undefined} val
- * @param {boolean} allowDecimals If true, shows up to 2 decimals only when fraction exists. Default false.
+ * @param {boolean} allowDecimals If true (default), shows up to 4 decimals when fraction exists; if false, rounds to integer.
  * @returns {string}
  */
-export function formatQuantity(val, allowDecimals = false) {
+export function formatQuantity(val, allowDecimals = true) {
   if (val === null || val === undefined || val === '') return '0';
-  const num = typeof val === 'number' ? val : parseFloat(val);
-  if (isNaN(num)) return '0';
+  const raw = typeof val === 'number' ? val : parseFloat(val);
+  if (isNaN(raw)) return '0';
+  const num = raw === 0 ? 0 : raw;
 
   if (!allowDecimals || num % 1 === 0) {
+    const rounded = Math.round(num);
     return new Intl.NumberFormat('id-ID', {
       maximumFractionDigits: 0,
       minimumFractionDigits: 0,
-    }).format(Math.round(num));
+    }).format(rounded === 0 ? 0 : rounded);
   }
 
   return new Intl.NumberFormat('id-ID', {
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 4,
     minimumFractionDigits: 0,
   }).format(num);
 }

@@ -10,14 +10,14 @@
           {{ alloc.source_location_code }} — {{ alloc.source_location_name }}
         </span>
         <span class="font-mono font-bold text-emerald-600">
-          Transfer: {{ alloc.suggested_transfer_quantity }}
+          Transfer: {{ formatQuantity(alloc.suggested_transfer_quantity) }}
         </span>
       </div>
 
       <div class="grid grid-cols-3 gap-2 text-gray-500 text-[11px] mb-2 font-mono">
-        <div>Stok: {{ alloc.source_on_hand_quantity }}</div>
-        <div>Min: {{ alloc.source_minimum_stock }}</div>
-        <div>Surplus: {{ alloc.available_surplus_quantity }}</div>
+        <div>Stok: {{ formatQuantity(alloc.source_on_hand_quantity) }}</div>
+        <div>Min: {{ formatQuantity(alloc.source_minimum_stock) }}</div>
+        <div>Surplus: {{ formatQuantity(alloc.available_surplus_quantity) }}</div>
       </div>
 
       <div class="flex items-center justify-end pt-1.5 border-t border-gray-200">
@@ -42,6 +42,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { formatQuantity } from '@/shared/utils/formatters.js';
 import { useAuthStore } from '@features/auth/stores/use_auth_store.js';
 
 defineProps({
