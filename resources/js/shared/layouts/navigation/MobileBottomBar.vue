@@ -5,7 +5,6 @@
     aria-label="Navigasi Bawah Mobile"
   >
     <div class="grid grid-flow-col auto-cols-fr h-14 items-center justify-around px-1 max-w-md mx-auto">
-      <!-- 1. Dashboard -->
       <router-link
         v-if="authStore.hasPermission('dashboard.view')"
         to="/dashboard"
@@ -29,7 +28,6 @@
         <span>Dashboard</span>
       </router-link>
 
-      <!-- 2. Master Data -->
       <router-link
         v-if="firstMasterRoute"
         :to="firstMasterRoute"
@@ -53,7 +51,6 @@
         <span>Master</span>
       </router-link>
 
-      <!-- 3. Persediaan / Transaksi -->
       <router-link
         v-if="firstInventoryRoute"
         :to="firstInventoryRoute"
@@ -77,7 +74,6 @@
         <span>Persediaan</span>
       </router-link>
 
-      <!-- 4. Laporan -->
       <router-link
         v-if="firstReportRoute"
         :to="firstReportRoute"
@@ -101,7 +97,6 @@
         <span>Laporan</span>
       </router-link>
 
-      <!-- 5. Menu Drawer Trigger -->
       <button
         type="button"
         class="flex flex-col items-center justify-center py-1 text-[10px] font-medium text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"

@@ -448,6 +448,7 @@
 <script setup>
 import { ref, watch, computed } from 'vue';
 import { buildGroupedMenuSections } from '../utils/permission_grouping.js';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
   isOpen: {
@@ -473,6 +474,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close', 'save']);
+
+useEscapeKey(() => props.isOpen, () => {
+  if (!props.saving) emit('close');
+});
 
 const selectedPermissionIds = ref([]);
 const searchQuery = ref('');
@@ -588,20 +593,3 @@ const handleSave = () => {
   });
 };
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

@@ -1,6 +1,8 @@
 <template>
   <div
     v-if="isOpen"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4"
     @click.self="$emit('close')"
   >
@@ -212,7 +214,7 @@
                     >
                     <div
                       v-if="getItemError(item)"
-                      class="text-[9px] text-rose-600 font-medium text-right"
+                      class="text-[11px] text-rose-600 font-medium text-right"
                     >
                       {{ getItemError(item) }}
                     </div>
@@ -291,6 +293,7 @@
 import { ref, watch, computed } from 'vue';
 import { formatQuantity } from '@/shared/utils/formatters.js';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 import {
   isValidDecimal4String,
   compareDecimal4Strings,
@@ -325,6 +328,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close', 'validate-and-proceed', 'refresh-data']);
+
+useEscapeKey(() => props.isOpen, () => {
+  if (!props.validating) emit('close');
+});
 
 const localItems = ref([]);
 
@@ -392,20 +399,3 @@ const handleRefreshAndClose = () => {
   emit('close');
 };
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

@@ -152,6 +152,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     log: {
@@ -160,7 +161,9 @@ const props = defineProps({
     },
 });
 
-defineEmits(['close']);
+const emit = defineEmits(['close']);
+
+useEscapeKey(() => Boolean(props.log), () => emit('close'));
 
 const copied = ref(false);
 

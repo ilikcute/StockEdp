@@ -206,7 +206,7 @@
             </td>
             <td class="py-1.5 px-3 text-center whitespace-nowrap">
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="dept.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
               >
                 {{ dept.is_active ? 'Aktif' : 'Nonaktif' }}

@@ -45,21 +45,17 @@ class CommitMasterDataImportAction
         $realPath = $file->getRealPath();
         $actualSha256 = hash_file('sha256', $realPath);
 
-        // 1. Checksum verification
         if (! hash_equals(strtolower($expectedSha256), strtolower($actualSha256))) {
             throw new DomainException('File telah berubah sejak proses validasi awal.', 409);
         }
 
-        // 2. Re-parse
         $parsed = $this->reader->read($realPath);
 
-        // 3. Re-validate headers
         $headerErrors = $this->validationService->validateHeaders($type, $parsed['headers']);
         if (! empty($headerErrors)) {
             throw new DomainException('Header file CSV tidak valid.', 422);
         }
 
-        // 4. Re-validate rows
         $validationResult = $this->validationService->validate($type, $parsed['rows']);
         if ($validationResult['invalid_rows'] > 0 || ! empty($validationResult['errors'])) {
             throw new DomainException('Terdapat baris data yang tidak valid. Import hanya dapat diproses jika seluruh baris valid.', 422);
@@ -73,7 +69,6 @@ class CommitMasterDataImportAction
             ? $userId
             : null;
 
-        // 5. Atomic Database Transaction Commit
         DB::transaction(function () use ($type, $normalizedRows, $validUserId): void {
             foreach ($normalizedRows as $row) {
                 match ($type) {

@@ -2,7 +2,6 @@
   <div class="space-y-3">
     <BaseHubTabs :tabs="allocationHubTabs" />
 
-    <!-- 1. Top Header & Filter Toolbar -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs space-y-2.5">
       <!-- Primary Controls Row -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -92,7 +91,7 @@
       <!-- Quick Period / Trend Presets Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-gray-100">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mr-1">
+          <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mr-1">
             Periode Tren:
           </span>
           <button
@@ -165,7 +164,7 @@
           <span>{{ formatDateIndo(filters.start_date) }} &ndash; {{ formatDateIndo(filters.end_date) }}</span>
           <span
             v-if="presetLabel"
-            class="text-[10px] font-sans font-bold text-indigo-600 uppercase"
+            class="text-[11px] font-sans font-bold text-indigo-600 uppercase"
           >({{ presetLabel }})</span>
         </div>
       </div>
@@ -219,7 +218,6 @@
       </button>
     </div>
 
-    <!-- 2. Summary Badges (Compact) -->
     <div
       v-if="store.summary"
       class="grid grid-cols-2 sm:grid-cols-4 gap-2"
@@ -242,7 +240,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500 truncate">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 truncate">
             Total Alokasi
           </div>
           <div class="text-lg font-bold font-mono text-gray-900 leading-tight">
@@ -269,7 +267,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 truncate">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 truncate">
             Dipasang (GOOD)
           </div>
           <div class="text-lg font-bold font-mono text-emerald-900 leading-tight">
@@ -296,7 +294,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800 truncate">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 truncate">
             Ditarik (DEFECTIVE)
           </div>
           <div class="text-lg font-bold font-mono text-amber-900 leading-tight">
@@ -323,7 +321,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-800 truncate">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 truncate">
             Total Nilai Dipasang
           </div>
           <div class="text-lg font-bold font-mono text-indigo-900 leading-tight">
@@ -333,7 +331,6 @@
       </div>
     </div>
 
-    <!-- 3. Monthly Trend Mini-Bar Visualizer -->
     <div
       v-if="store.trend && store.trend.length > 1"
       class="bg-white rounded-xl border border-gray-200 p-3 shadow-2xs"
@@ -357,7 +354,7 @@
             <h3 class="text-xs font-bold text-gray-800 leading-none">
               Tren Alokasi Bulanan
             </h3>
-            <p class="text-[10px] text-gray-400 mt-0.5">
+            <p class="text-[11px] text-gray-400 mt-0.5">
               Distribusi volume unit dan pembebanan per bulan dalam periode aktif
             </p>
           </div>
@@ -373,13 +370,13 @@
         >
           <div class="flex items-center justify-between">
             <span class="font-bold text-xs text-gray-800">{{ formatMonthLabel(t.period_month) }}</span>
-            <span class="text-[10px] font-mono text-gray-500">{{ t.total_allocations }} Dok</span>
+            <span class="text-[11px] font-mono text-gray-500">{{ t.total_allocations }} Dok</span>
           </div>
           <div class="mt-2">
             <div class="text-xs font-bold text-indigo-700 font-mono">
               {{ formatRupiah(t.total_value) }}
             </div>
-            <div class="text-[10px] text-gray-500 mt-0.5 flex items-center justify-between">
+            <div class="text-[11px] text-gray-500 mt-0.5 flex items-center justify-between">
               <span>+{{ formatQuantity(t.total_installed) }} Unit</span>
               <span
                 v-if="t.total_pulled > 0"
@@ -391,7 +388,6 @@
       </div>
     </div>
 
-    <!-- 4. Top Rankings Grid (Top Item Pengeluaran & Top Toko Pembebanan) -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <!-- KARTU 1: TOP ITEM PENGELUARAN TERBESAR -->
       <div class="bg-white rounded-xl border border-gray-200 p-3 shadow-2xs flex flex-col justify-between">
@@ -414,18 +410,18 @@
             <div>
               <h2 class="text-xs font-bold text-gray-900 leading-tight flex items-center gap-1.5">
                 <span>Item Pengeluaran Terbesar</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-semibold">
+                <span class="px-1.5 py-0.2 rounded-full text-[11px] bg-emerald-100 text-emerald-800 font-semibold">
                   Top {{ sortedTopProducts.length }}
                 </span>
               </h2>
-              <p class="text-[10px] text-gray-500 mt-0.5">
+              <p class="text-[11px] text-gray-500 mt-0.5">
                 Item dengan alokasi operasional tertinggi
               </p>
             </div>
           </div>
 
           <!-- Sort Toggle Buttons -->
-          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-[10px] font-semibold">
+          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-[11px] font-semibold">
             <button
               type="button"
               class="px-2 py-0.5 rounded cursor-pointer transition-colors"
@@ -453,17 +449,18 @@
           >
             Belum ada data alokasi produk pada periode ini.
           </div>
-          <div
+          <button
             v-for="(item, idx) in sortedTopProducts"
             :key="item.product_id"
-            class="py-2 px-1.5 hover:bg-gray-50/90 rounded-lg transition-colors cursor-pointer group flex items-center justify-between gap-3"
+            type="button"
+            class="w-full text-left py-2 px-1.5 hover:bg-gray-50/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg transition-colors cursor-pointer group flex items-center justify-between gap-3"
             title="Klik untuk melihat rincian alokasi produk ini"
             @click="openProductDetail(item)"
           >
             <div class="flex items-center gap-2.5 min-w-0">
               <!-- Rank Badge -->
               <span
-                class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold font-mono shrink-0 shadow-2xs"
+                class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold font-mono shrink-0 shadow-2xs"
                 :class="idx === 0 ? 'bg-amber-100 text-amber-800 border border-amber-300' : idx === 1 ? 'bg-slate-200 text-slate-800' : idx === 2 ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-600'"
               >
                 {{ idx + 1 }}
@@ -472,7 +469,7 @@
                 <div class="font-bold text-xs text-gray-900 group-hover:text-indigo-600 truncate transition-colors">
                   {{ item.product_name }}
                 </div>
-                <div class="text-[10px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
+                <div class="text-[11px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
                   <span>{{ item.product_sku }}</span>
                   <span>&bull; {{ formatRupiah(item.unit_price) }}/unit</span>
                   <span class="text-indigo-600 font-semibold">&bull; {{ item.stores_count }} Toko</span>
@@ -483,17 +480,15 @@
             <div class="text-right shrink-0 flex items-center gap-2">
               <div>
                 <div class="text-xs font-bold font-mono text-gray-900">
-                  {{ formatQuantity(item.total_quantity) }} <span class="text-[10px] font-normal text-gray-500">Unit</span>
+                  {{ formatQuantity(item.total_quantity) }} <span class="text-[11px] font-normal text-gray-500">Unit</span>
                 </div>
                 <div class="text-[11px] font-mono font-semibold text-emerald-700">
                   {{ formatRupiah(item.total_value) }}
                 </div>
               </div>
-              <button
-                type="button"
-                class="p-1 rounded text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                title="Buka Rincian Alokasi"
-                @click.stop="openProductDetail(item)"
+              <span
+                aria-hidden="true"
+                class="p-1 rounded text-gray-400 group-hover:text-indigo-600 group-hover:bg-indigo-50 transition-colors"
               >
                 <svg
                   class="w-4 h-4"
@@ -506,13 +501,13 @@
                   stroke-width="2"
                   d="M9 5l7 7-7 7"
                 /></svg>
-              </button>
+              </span>
             </div>
-          </div>
+          </button>
         </div>
 
         <!-- Card Footer -->
-        <div class="pt-2 border-t border-gray-100 text-[10px] text-gray-400 flex items-center justify-between">
+        <div class="pt-2 border-t border-gray-100 text-[11px] text-gray-400 flex items-center justify-between">
           <span>Klik baris item untuk melihat rincian toko penerima alokasi</span>
           <span class="font-mono">{{ sortedTopProducts.length }} SKU tercatat</span>
         </div>
@@ -539,18 +534,18 @@
             <div>
               <h2 class="text-xs font-bold text-gray-900 leading-tight flex items-center gap-1.5">
                 <span>Toko Pembebanan Terbesar</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-semibold">
+                <span class="px-1.5 py-0.2 rounded-full text-[11px] bg-indigo-100 text-indigo-800 font-semibold">
                   Top {{ sortedTopStores.length }}
                 </span>
               </h2>
-              <p class="text-[10px] text-gray-500 mt-0.5">
+              <p class="text-[11px] text-gray-500 mt-0.5">
                 Toko dengan total nilai pembebanan tertinggi
               </p>
             </div>
           </div>
 
           <!-- Sort Toggle Buttons -->
-          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-[10px] font-semibold">
+          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-[11px] font-semibold">
             <button
               type="button"
               class="px-2 py-0.5 rounded cursor-pointer transition-colors"
@@ -578,17 +573,18 @@
           >
             Belum ada data alokasi toko pada periode ini.
           </div>
-          <div
+          <button
             v-for="(st, idx) in sortedTopStores"
             :key="st.store_id"
-            class="py-2 px-1.5 hover:bg-gray-50/90 rounded-lg transition-colors cursor-pointer group flex items-center justify-between gap-3"
+            type="button"
+            class="w-full text-left py-2 px-1.5 hover:bg-gray-50/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg transition-colors cursor-pointer group flex items-center justify-between gap-3"
             title="Klik untuk melihat rincian pembebanan toko ini"
             @click="openStoreDetail(st)"
           >
             <div class="flex items-center gap-2.5 min-w-0">
               <!-- Rank Badge -->
               <span
-                class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold font-mono shrink-0 shadow-2xs"
+                class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold font-mono shrink-0 shadow-2xs"
                 :class="idx === 0 ? 'bg-amber-100 text-amber-800 border border-amber-300' : idx === 1 ? 'bg-slate-200 text-slate-800' : idx === 2 ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-600'"
               >
                 {{ idx + 1 }}
@@ -597,7 +593,7 @@
                 <div class="font-bold text-xs text-gray-900 group-hover:text-indigo-600 truncate transition-colors">
                   {{ st.store_name }}
                 </div>
-                <div class="text-[10px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5 truncate">
+                <div class="text-[11px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5 truncate">
                   <span>{{ st.store_code }}</span>
                   <span v-if="st.store_address">&bull; {{ st.store_address }}</span>
                   <span class="text-indigo-600 font-semibold">&bull; {{ st.allocations_count }} Alokasi</span>
@@ -610,7 +606,7 @@
                 <div class="text-xs font-bold font-mono text-indigo-900">
                   {{ formatRupiah(st.total_value) }}
                 </div>
-                <div class="text-[10px] text-gray-500 font-mono mt-0.5 flex items-center justify-end gap-1">
+                <div class="text-[11px] text-gray-500 font-mono mt-0.5 flex items-center justify-end gap-1">
                   <span>+{{ formatQuantity(st.total_quantity) }} Unit</span>
                   <span
                     v-if="st.total_pulled_quantity > 0"
@@ -618,11 +614,9 @@
                   >/ -{{ formatQuantity(st.total_pulled_quantity) }} Rsk</span>
                 </div>
               </div>
-              <button
-                type="button"
-                class="p-1 rounded text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                title="Buka Rincian Pembebanan"
-                @click.stop="openStoreDetail(st)"
+              <span
+                aria-hidden="true"
+                class="p-1 rounded text-gray-400 group-hover:text-indigo-600 group-hover:bg-indigo-50 transition-colors"
               >
                 <svg
                   class="w-4 h-4"
@@ -635,20 +629,19 @@
                   stroke-width="2"
                   d="M9 5l7 7-7 7"
                 /></svg>
-              </button>
+              </span>
             </div>
-          </div>
+          </button>
         </div>
 
         <!-- Card Footer -->
-        <div class="pt-2 border-t border-gray-100 text-[10px] text-gray-400 flex items-center justify-between">
+        <div class="pt-2 border-t border-gray-100 text-[11px] text-gray-400 flex items-center justify-between">
           <span>Klik baris toko untuk melihat rincian dokumen & unit alokasi</span>
           <span class="font-mono">{{ sortedTopStores.length }} Toko tercatat</span>
         </div>
       </div>
     </div>
 
-    <!-- 5. Active Filter Chips Bar -->
     <div
       v-if="hasAnyFilterActiveBadge"
       class="bg-indigo-50/60 rounded-xl border border-indigo-100 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
@@ -731,14 +724,13 @@
       </button>
     </div>
 
-    <!-- 6. Data Table Transaksi Lengkap -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
       <div class="px-3.5 py-2 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-gray-800 uppercase tracking-wider">
             Rincian Seluruh Transaksi Alokasi
           </span>
-          <span class="px-2 py-0.2 rounded-full text-[10px] font-bold bg-gray-200 text-gray-700">
+          <span class="px-2 py-0.2 rounded-full text-[11px] font-bold bg-gray-200 text-gray-700">
             {{ store.pagination?.total || 0 }} Baris
           </span>
         </div>
@@ -839,7 +831,7 @@
               <div class="font-mono font-medium text-indigo-600">
                 {{ row.allocation_number }}
               </div>
-              <div class="text-[10px] text-gray-400">
+              <div class="text-[11px] text-gray-400">
                 {{ row.allocated_at }}
               </div>
             </td>
@@ -851,7 +843,7 @@
                 @click="openStoreDetail({ store_id: row.store_id, store_name: row.store_name, store_code: row.store_code, store_address: row.store_address })"
               >
                 <span>{{ row.store_name }}</span>
-                <span class="text-[10px] text-gray-400 font-mono block group-hover:text-indigo-500">
+                <span class="text-[11px] text-gray-400 font-mono block group-hover:text-indigo-500">
                   {{ row.store_code }} {{ row.store_address ? `• ${row.store_address}` : '' }}
                 </span>
               </button>
@@ -860,7 +852,7 @@
               <div class="font-medium text-gray-900">
                 {{ row.technician_name }}
               </div>
-              <div class="text-[10px] text-gray-400">
+              <div class="text-[11px] text-gray-400">
                 {{ row.technician_location_name }}
               </div>
             </td>
@@ -872,7 +864,7 @@
                 @click="openProductDetail({ product_id: row.product_id, product_name: row.product_name, product_sku: row.product_sku, unit_price: row.unit_price })"
               >
                 <span>{{ row.product_name }}</span>
-                <span class="text-[10px] font-mono text-gray-400 block group-hover:text-indigo-500">
+                <span class="text-[11px] font-mono text-gray-400 block group-hover:text-indigo-500">
                   SKU: {{ row.product_sku }}
                 </span>
               </button>
@@ -895,7 +887,7 @@
                 class="font-medium text-amber-900"
               >
                 {{ row.pulled_product_name }}
-                <div class="text-[10px] font-mono text-gray-400">
+                <div class="text-[11px] font-mono text-gray-400">
                   SKU: {{ row.pulled_product_sku }}
                 </div>
               </div>
@@ -918,16 +910,16 @@
       </table>
     </div>
 
-    <!-- 7. Pagination -->
     <BasePagination
       :pagination="store.pagination"
       :loading="store.loading"
       @change="fetchData"
     />
 
-    <!-- 8. MODAL DRILLDOWN DETAIL ALOKASI / PEMBEBANAN -->
     <div
       v-if="showDetailModal"
+      role="dialog"
+      aria-modal="true"
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
     >
       <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
@@ -1008,7 +1000,7 @@
           class="p-4 border-b border-gray-100 bg-white grid grid-cols-2 sm:grid-cols-4 gap-2.5"
         >
           <div class="bg-gray-50 rounded-lg p-2.5 border border-gray-200">
-            <div class="text-[10px] text-gray-500 uppercase font-semibold">
+            <div class="text-[11px] text-gray-500 uppercase font-semibold">
               Total Dokumen
             </div>
             <div class="text-sm font-bold font-mono text-gray-900 mt-0.5">
@@ -1016,7 +1008,7 @@
             </div>
           </div>
           <div class="bg-emerald-50 rounded-lg p-2.5 border border-emerald-200">
-            <div class="text-[10px] text-emerald-800 uppercase font-semibold">
+            <div class="text-[11px] text-emerald-800 uppercase font-semibold">
               Unit Dipasang (GOOD)
             </div>
             <div class="text-sm font-bold font-mono text-emerald-900 mt-0.5">
@@ -1024,7 +1016,7 @@
             </div>
           </div>
           <div class="bg-amber-50 rounded-lg p-2.5 border border-amber-200">
-            <div class="text-[10px] text-amber-800 uppercase font-semibold">
+            <div class="text-[11px] text-amber-800 uppercase font-semibold">
               Unit Ditarik (DEFECTIVE)
             </div>
             <div class="text-sm font-bold font-mono text-amber-900 mt-0.5">
@@ -1032,7 +1024,7 @@
             </div>
           </div>
           <div class="bg-indigo-50 rounded-lg p-2.5 border border-indigo-200">
-            <div class="text-[10px] text-indigo-800 uppercase font-semibold">
+            <div class="text-[11px] text-indigo-800 uppercase font-semibold">
               Total Nilai Pembebanan
             </div>
             <div class="text-sm font-bold font-mono text-indigo-900 mt-0.5">
@@ -1133,14 +1125,14 @@
                 :key="row.id"
                 class="hover:bg-gray-50/80 transition-colors"
               >
-                <td class="py-2 px-2 text-center text-gray-400 font-mono text-[10px]">
+                <td class="py-2 px-2 text-center text-gray-400 font-mono text-[11px]">
                   {{ idx + 1 }}
                 </td>
                 <td class="py-2 px-2 whitespace-nowrap">
                   <div class="font-mono font-bold text-indigo-600">
                     {{ row.allocation_number }}
                   </div>
-                  <div class="text-[10px] text-gray-400">
+                  <div class="text-[11px] text-gray-400">
                     {{ row.allocated_at }}
                   </div>
                 </td>
@@ -1151,7 +1143,7 @@
                   <div class="font-bold text-gray-900">
                     {{ row.store_name }}
                   </div>
-                  <div class="text-[10px] text-gray-400 font-mono">
+                  <div class="text-[11px] text-gray-400 font-mono">
                     {{ row.store_code }}
                   </div>
                 </td>
@@ -1162,7 +1154,7 @@
                   <div class="font-bold text-emerald-900">
                     {{ row.product_name }}
                   </div>
-                  <div class="text-[10px] text-gray-400 font-mono">
+                  <div class="text-[11px] text-gray-400 font-mono">
                     SKU: {{ row.product_sku }}
                   </div>
                 </td>
@@ -1170,7 +1162,7 @@
                   <div class="font-medium text-gray-800">
                     {{ row.technician_name }}
                   </div>
-                  <div class="text-[10px] text-gray-400">
+                  <div class="text-[11px] text-gray-400">
                     {{ row.technician_location_name }}
                   </div>
                 </td>
@@ -1191,7 +1183,7 @@
                     {{ row.pulled_product_name }}
                     <span
                       v-if="row.pulled_serial_number"
-                      class="text-[10px] font-mono text-gray-500 block"
+                      class="text-[11px] font-mono text-gray-500 block"
                     >S/N: {{ row.pulled_serial_number }}</span>
                   </div>
                   <span
@@ -1238,6 +1230,7 @@ import { getStoreAllocationHubTabs } from '@/shared/layouts/navigation/navigatio
 import ReportExportControl from '../components/ReportExportControl.vue';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const route = useRoute();
 const store = useStoreAllocationReportStore();
@@ -1270,6 +1263,10 @@ const topStoreSort = ref('value'); // 'value' | 'quantity'
 
 // Drilldown Detail Modal States
 const showDetailModal = ref(false);
+
+useEscapeKey(showDetailModal, () => {
+    showDetailModal.value = false;
+});
 const detailType = ref('store'); // 'store' | 'product'
 const detailTarget = ref(null);
 const detailLoading = ref(false);
@@ -1554,20 +1551,3 @@ onMounted(() => {
     fetchData(1);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

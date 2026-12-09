@@ -225,19 +225,19 @@
             <td class="py-1.5 px-2 whitespace-nowrap text-[11px]">
               <span
                 v-if="location.type === 'FIELD_PERSONNEL'"
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200"
               >
                 Teknisi: {{ location.user_name || 'Belum ditugaskan' }}
               </span>
               <span
                 v-else-if="location.type === 'DAMAGED_STORAGE'"
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"
               >
                 Gudang Afkir
               </span>
               <span
                 v-else
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-gray-100 text-gray-700 border border-gray-200"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-gray-100 text-gray-700 border border-gray-200"
               >
                 Gudang Induk
               </span>
@@ -247,7 +247,7 @@
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider" 
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider" 
                 :class="location.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
               >
                 {{ location.is_active ? 'Aktif' : 'Nonaktif' }}
@@ -404,20 +404,3 @@ onMounted(() => {
     fetchData();
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

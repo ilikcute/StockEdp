@@ -78,7 +78,6 @@ class OperationalDashboardService
     {
         $alerts = [];
 
-        // 1. CRITICAL: Out of Stock
         if ($health['out_of_stock_count'] > 0) {
             $alerts[] = [
                 'type' => 'OUT_OF_STOCK',
@@ -91,7 +90,6 @@ class OperationalDashboardService
             ];
         }
 
-        // 2. WARNING: Low Stock
         if ($health['low_stock_count'] > 0) {
             $alerts[] = [
                 'type' => 'LOW_STOCK',
@@ -104,7 +102,6 @@ class OperationalDashboardService
             ];
         }
 
-        // 3. INFO: Transfers Awaiting Receipt
         if ($queue['transfer_awaiting_receipt_count'] > 0) {
             $alerts[] = [
                 'type' => 'TRANSFER_AWAITING_RECEIPT',
@@ -117,7 +114,6 @@ class OperationalDashboardService
             ];
         }
 
-        // 4. INFO: Adjustment Pending
         if ($queue['adjustment_pending_count'] > 0) {
             $alerts[] = [
                 'type' => 'ADJUSTMENT_PENDING',
@@ -130,7 +126,6 @@ class OperationalDashboardService
             ];
         }
 
-        // 5. INFO: Opname In Progress
         if ($queue['opname_in_progress_count'] > 0) {
             $alerts[] = [
                 'type' => 'OPNAME_IN_PROGRESS',
@@ -143,7 +138,6 @@ class OperationalDashboardService
             ];
         }
 
-        // 6. INFO: Opname Awaiting Post
         if ($queue['opname_awaiting_post_count'] > 0) {
             $alerts[] = [
                 'type' => 'OPNAME_AWAITING_POST',
@@ -156,7 +150,6 @@ class OperationalDashboardService
             ];
         }
 
-        // 7. INFO: Frozen Location
         if ($health['frozen_location_count'] > 0) {
             $alerts[] = [
                 'type' => 'FROZEN_LOCATION',
@@ -169,7 +162,7 @@ class OperationalDashboardService
             ];
         }
 
-        // 8. WARNING/CRITICAL: Approaching Period Close (H-3)
+        // WARNING/CRITICAL: Approaching Period Close (H-3)
         try {
             $periodLockService = app(\App\Features\MonthEnd\Services\PeriodLockService::class);
             $periodAlert = $periodLockService->getApproachingClosingAlert(3);

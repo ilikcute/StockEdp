@@ -9,7 +9,7 @@
       <span>{{ successMessage }}</span>
       <button
         type="button"
-        class="ml-2 text-emerald-600 hover:text-emerald-800 focus:outline-none"
+        class="ml-2 rounded text-emerald-600 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
         aria-label="Tutup pesan"
         @click="$emit('dismiss')"
       >
@@ -26,7 +26,7 @@
       <span>{{ error }}</span>
       <button
         type="button"
-        class="ml-2 text-rose-600 hover:text-rose-800 focus:outline-none"
+        class="ml-2 rounded text-rose-600 hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
         aria-label="Tutup pesan error"
         @click="$emit('dismiss')"
       >
@@ -44,7 +44,7 @@
         <span>Gagal mengekspor laporan:</span>
         <button
           type="button"
-          class="text-rose-600 hover:text-rose-800 focus:outline-none"
+          class="rounded text-rose-600 hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
           aria-label="Tutup validasi error"
           @click="$emit('dismiss')"
         >

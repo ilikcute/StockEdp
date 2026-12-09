@@ -51,3 +51,7 @@ html {
 ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}

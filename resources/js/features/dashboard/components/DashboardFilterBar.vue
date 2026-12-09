@@ -121,16 +121,12 @@ const hasInitializedDefault = ref(false);
 
 const findMainWarehouse = (locs) => {
   if (!locs || locs.length === 0) return null;
-  // 1. Check by type MAIN_WAREHOUSE
   const byType = locs.find(l => l.type === 'MAIN_WAREHOUSE');
   if (byType) return byType;
-  // 2. Check by code 'ADM' or contains 'MAIN' or 'GDG'
   const byCode = locs.find(l => ['ADM', 'MAIN', 'GDG', 'GUDANG'].includes(String(l.code || '').toUpperCase()));
   if (byCode) return byCode;
-  // 3. Check by name containing 'adm' or 'gudang' or 'main'
   const byName = locs.find(l => /gudang|main|adm/i.test(l.name || ''));
   if (byName) return byName;
-  // 4. Default to first location
   return locs[0];
 };
 

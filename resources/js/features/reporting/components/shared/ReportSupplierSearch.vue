@@ -43,15 +43,16 @@
         Mencari supplier...
       </div>
       <template v-else>
-        <div
+        <button
           v-for="sup in suppliers"
           :key="sup.id"
-          class="cursor-pointer px-3 py-1.5 text-xs hover:bg-indigo-50 flex items-center justify-between"
+          type="button"
+          class="w-full text-left cursor-pointer px-3 py-1.5 text-xs hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-none flex items-center justify-between"
           @click="onSelect(sup)"
         >
           <span class="font-medium text-gray-900">{{ sup.name }}</span>
-          <span class="text-gray-500 text-[10px]">{{ sup.code }}</span>
-        </div>
+          <span class="text-gray-500 text-[11px]">{{ sup.code }}</span>
+        </button>
       </template>
     </div>
   </div>

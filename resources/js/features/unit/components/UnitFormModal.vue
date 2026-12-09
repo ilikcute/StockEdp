@@ -120,6 +120,7 @@
 
 <script setup>
 import { computed, reactive, watch } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     visible: { type: Boolean, required: true },
@@ -157,4 +158,6 @@ function onClose() {
         emit('close');
     }
 }
+
+useEscapeKey(() => props.visible, onClose);
 </script>

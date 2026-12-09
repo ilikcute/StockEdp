@@ -82,7 +82,6 @@ class MasterDataImportValidationService
         $seenCodesInFile = [];
         $allCodes = [];
 
-        // 1. Collect codes for DB batch lookup
         foreach ($rows as $item) {
             $code = isset($item['data']['code']) ? strtoupper(trim((string) $item['data']['code'])) : '';
             if ($code !== '') {
@@ -95,7 +94,6 @@ class MasterDataImportValidationService
             : [];
         $existingDbCodesMap = array_fill_keys(array_map('strtoupper', $existingDbCodes), true);
 
-        // 2. Validate row by row
         foreach ($rows as $item) {
             $rowNum = $item['row_number'];
             $data = $item['data'];
@@ -595,7 +593,6 @@ class MasterDataImportValidationService
             $unitCode = isset($data['unit_code']) ? strtoupper(trim((string) $data['unit_code'])) : '';
             $minStockRaw = isset($data['minimum_stock']) ? trim((string) $data['minimum_stock']) : null;
 
-            // 1. SKU validation
             if ($sku === '') {
                 $rowErrors[] = [
                     'row' => $rowNum,
@@ -632,7 +629,6 @@ class MasterDataImportValidationService
                 }
             }
 
-            // 2. Barcode validation
             $normalizedBarcode = ($barcode !== null && $barcode !== '') ? $barcode : null;
             if ($normalizedBarcode !== null) {
                 if (strlen($normalizedBarcode) > 100) {
@@ -665,7 +661,6 @@ class MasterDataImportValidationService
                 }
             }
 
-            // 3. Name validation
             if ($name === '') {
                 $rowErrors[] = [
                     'row' => $rowNum,
@@ -682,7 +677,6 @@ class MasterDataImportValidationService
                 ];
             }
 
-            // 4. Description validation
             if ($desc !== null && strlen($desc) > 2000) {
                 $rowErrors[] = [
                     'row' => $rowNum,
@@ -692,7 +686,6 @@ class MasterDataImportValidationService
                 ];
             }
 
-            // 5. Category reference validation
             $categoryId = null;
             if ($catCode === '') {
                 $rowErrors[] = [
@@ -712,7 +705,6 @@ class MasterDataImportValidationService
                 $categoryId = (int) $categoryMap[$catCode];
             }
 
-            // 6. Unit reference validation
             $unitId = null;
             if ($unitCode === '') {
                 $rowErrors[] = [
@@ -732,7 +724,7 @@ class MasterDataImportValidationService
                 $unitId = (int) $unitMap[$unitCode];
             }
 
-            // 7. Minimum Stock decimal validation (2 decimal places max, no float)
+            // Minimum Stock decimal validation (2 decimal places max, no float)
             $minStock = '0.00';
             if ($minStockRaw !== null && $minStockRaw !== '') {
                 if (! preg_match('/^\d+(\.\d{1,2})?$/', $minStockRaw)) {
@@ -747,7 +739,7 @@ class MasterDataImportValidationService
                 }
             }
 
-            // 8. Unit Price decimal validation (optional, 2 decimal places max, no float)
+            // Unit Price decimal validation (optional, 2 decimal places max, no float)
             $unitPriceResult = $this->normalizeUnitPrice(isset($data['unit_price']) ? (string) $data['unit_price'] : null);
             if (! $unitPriceResult['is_valid']) {
                 $rowErrors[] = [

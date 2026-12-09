@@ -169,6 +169,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useSupplierStore } from '../stores/use_supplier_store';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     isOpen: { type: Boolean, required: true },
@@ -221,4 +222,6 @@ const handleSubmit = async () => {
 const onClose = () => {
     if (!store.isLoading) emit('close');
 };
+
+useEscapeKey(() => props.isOpen, onClose);
 </script>

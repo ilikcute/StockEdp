@@ -3,11 +3,14 @@
 namespace App\Features\Reporting\Requests;
 
 use App\Features\Auth\Enums\PermissionCode;
-use Carbon\CarbonImmutable;
+use App\Features\Reporting\Requests\Concerns\ValidatesReportDateRange;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StockTransferReportRequest extends FormRequest
 {
+    use ValidatesReportDateRange;
+
     public function authorize(): bool
     {
         return $this->user() && $this->user()->can(PermissionCode::REPORTS_STOCK_TRANSFERS_VIEW->value);
@@ -33,24 +36,14 @@ class StockTransferReportRequest extends FormRequest
         ];
     }
 
-    public function withValidator($validator): void
+    public function withValidator(Validator $validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function (Validator $validator): void {
             if ($this->input('status') === 'IN_TRANSIT' && $this->input('date_basis') === 'RECEIVED_AT') {
                 $validator->errors()->add('date_basis', 'Status IN_TRANSIT tidak memiliki tanggal received_at. Pilih date_basis=SENT_AT.');
             }
 
-            if ($this->filled('start_date') && $this->filled('end_date')) {
-                try {
-                    $start = CarbonImmutable::parse($this->input('start_date'), 'Asia/Jakarta');
-                    $end = CarbonImmutable::parse($this->input('end_date'), 'Asia/Jakarta');
-
-                    if ($start->diffInDays($end) > 366) {
-                        $validator->errors()->add('end_date', 'Rentang tanggal tidak boleh melebihi 366 hari.');
-                    }
-                } catch (\Throwable) {
-                }
-            }
+            $this->validateReportDateRange($validator);
         });
     }
 }

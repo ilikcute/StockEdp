@@ -68,7 +68,7 @@
           <button
             v-if="scanInput"
             type="button"
-            class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
+            class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded cursor-pointer"
             aria-label="Bersihkan Input Barcode"
             @click="clearInput"
           >
@@ -139,7 +139,7 @@
                   </span>
                   <span
                     v-if="product.category?.name"
-                    class="text-[9px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.2 rounded"
+                    class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.2 rounded"
                   >
                     {{ product.category.name }}
                   </span>
@@ -175,7 +175,7 @@
                   v-if="product.stockText !== undefined"
                   class="text-right"
                 >
-                  <div class="text-[9px] text-gray-400 uppercase font-semibold">
+                  <div class="text-[11px] text-gray-400 uppercase font-semibold">
                     Saldo
                   </div>
                   <span
@@ -392,7 +392,6 @@ const performSearch = async (query) => {
     return;
   }
 
-  // 1. Search locally in props.products if provided
   let matches = [];
   if (Array.isArray(props.products) && props.products.length > 0) {
     matches = props.products.filter((p) => {
@@ -404,7 +403,6 @@ const performSearch = async (query) => {
     });
   }
 
-  // 2. Fallback to API if no local matches
   if (matches.length === 0) {
     try {
       const res = await productApi.getAll({ search: query, is_active: 1, per_page: 20 });
@@ -508,7 +506,6 @@ const onKeyEnter = () => {
     return;
   }
 
-  // 1. If dropdown is open and user has an item highlighted or available
   if (props.enableLiveSearch && isDropdownOpen.value && searchResults.value.length > 0 && highlightedIndex.value >= 0) {
     const selected = searchResults.value[highlightedIndex.value];
     if (selected) {
@@ -517,7 +514,6 @@ const onKeyEnter = () => {
     }
   }
 
-  // 2. Check if the typed input matches an exact barcode or SKU in local products
   const code = (scanInput.value || '').trim();
   if (!code) return;
 
@@ -532,7 +528,6 @@ const onKeyEnter = () => {
     }
   }
 
-  // 3. Fallback to standard scanner lookup
   closeDropdown();
   handleScan();
 };

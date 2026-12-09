@@ -46,7 +46,7 @@
             <span>Bandingkan PDF BR Cabang</span>
             <span
               v-if="historyList.length > 0"
-              class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700"
+              class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700"
             >
               {{ historyList.length }}
             </span>
@@ -59,7 +59,7 @@
         <div>
           <label
             for="daily-start-date"
-            class="block text-[10px] font-semibold uppercase text-gray-500 mb-1"
+            class="block text-[11px] font-semibold uppercase text-gray-500 mb-1"
           >
             Tanggal Awal
           </label>
@@ -74,7 +74,7 @@
         <div>
           <label
             for="daily-cutoff-date"
-            class="block text-[10px] font-semibold uppercase text-gray-500 mb-1"
+            class="block text-[11px] font-semibold uppercase text-gray-500 mb-1"
           >
             Tanggal Cut-Off (s/d)
           </label>
@@ -89,7 +89,7 @@
         <div class="min-w-56">
           <label
             for="daily-category-id"
-            class="block text-[10px] font-semibold uppercase text-gray-500 mb-1"
+            class="block text-[11px] font-semibold uppercase text-gray-500 mb-1"
           >
             Kategori Produk
           </label>
@@ -153,7 +153,7 @@
       <!-- Summary KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         <div class="bg-white rounded-xl border border-gray-200 p-3 shadow-2xs">
-          <div class="text-[10px] font-semibold uppercase text-gray-500">
+          <div class="text-[11px] font-semibold uppercase text-gray-500">
             Cakupan SKU &amp; Kategori
           </div>
           <div class="mt-1 text-base font-bold text-gray-900 font-mono">
@@ -165,7 +165,7 @@
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-3 shadow-2xs">
-          <div class="text-[10px] font-semibold uppercase text-gray-500">
+          <div class="text-[11px] font-semibold uppercase text-gray-500">
             Saldo Awal &rarr; Akhir s/d Tgl
           </div>
           <div class="mt-1 text-base font-bold text-indigo-700 font-mono">
@@ -177,7 +177,7 @@
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-3 shadow-2xs">
-          <div class="text-[10px] font-semibold uppercase text-gray-500">
+          <div class="text-[11px] font-semibold uppercase text-gray-500">
             Mutasi Rentang Tanggal
           </div>
           <div class="mt-1 text-sm font-bold font-mono flex flex-wrap gap-2">
@@ -191,7 +191,7 @@
         </div>
 
         <div class="bg-white rounded-xl border border-emerald-200 bg-emerald-50/30 p-3 shadow-2xs">
-          <div class="text-[10px] font-semibold uppercase text-emerald-700">
+          <div class="text-[11px] font-semibold uppercase text-emerald-700">
             Total Valuasi Akhir (GOOD)
           </div>
           <div class="mt-1 text-base font-bold text-emerald-800 font-mono">
@@ -311,7 +311,7 @@
                   <div class="font-medium text-gray-900">
                     {{ row.name }}
                   </div>
-                  <div class="text-[10px] text-gray-500 font-mono">
+                  <div class="text-[11px] text-gray-500 font-mono">
                     SKU: {{ row.sku }}
                     <span v-if="row.unit_label">&bull; {{ row.unit_label }}</span>
                   </div>
@@ -362,7 +362,7 @@
             <label class="font-semibold text-gray-700">Riwayat Harian:</label>
             <select
               v-model="selectedReconciliationId"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none min-w-72"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-w-72"
               :disabled="historyLoading || historyList.length === 0"
               @change="fetchDetail(1)"
             >
@@ -408,7 +408,7 @@
               v-model="uploadNotes"
               type="text"
               placeholder="Catatan (opsional)..."
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none w-40"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-40"
             >
             <button
               type="button"
@@ -452,7 +452,7 @@
       >
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           <div class="bg-white rounded-xl border border-gray-200 p-2.5 shadow-2xs">
-            <div class="text-[10px] font-semibold uppercase text-gray-500">
+            <div class="text-[11px] font-semibold uppercase text-gray-500">
               Saldo Akhir: PDF vs StockEdp (GOOD)
             </div>
             <div class="mt-1 flex items-baseline justify-between gap-2">
@@ -468,14 +468,14 @@
             </div>
             <div
               v-if="(summaryCounts.only_in_pdf || 0) > 0"
-              class="text-[10px] text-indigo-700 mt-0.5"
+              class="text-[11px] text-indigo-700 mt-0.5"
             >
               SKU Terdaftar Master: {{ formatQuantity(summaryData.registered_pdf_totals?.qty?.closing || 0) }} vs {{ formatQuantity(summaryData.stockedp_totals?.qty?.closing || 0) }} (Selisih: {{ formatSignedQty(summaryData.registered_diff_closing_qty) }})
             </div>
           </div>
 
           <div class="bg-white rounded-xl border border-rose-200 p-2.5 bg-rose-50/30 shadow-2xs">
-            <div class="text-[10px] font-semibold uppercase text-rose-700">
+            <div class="text-[11px] font-semibold uppercase text-rose-700">
               Selisih Qty &amp; Unpaired
             </div>
             <div class="mt-1 flex items-center gap-3 font-bold text-rose-800">
@@ -488,7 +488,7 @@
           </div>
 
           <div class="bg-white rounded-xl border border-amber-200 p-2.5 bg-amber-50/30 shadow-2xs">
-            <div class="text-[10px] font-semibold uppercase text-amber-700">
+            <div class="text-[11px] font-semibold uppercase text-amber-700">
               Beda Harga Saja (Qty Match)
             </div>
             <div class="mt-1 text-sm font-bold text-amber-800">
@@ -500,7 +500,7 @@
           </div>
 
           <div class="bg-white rounded-xl border border-emerald-200 p-2.5 bg-emerald-50/30 shadow-2xs">
-            <div class="text-[10px] font-semibold uppercase text-emerald-700">
+            <div class="text-[11px] font-semibold uppercase text-emerald-700">
               Cocok (Match) &amp; Cakupan PDF
             </div>
             <div class="mt-1 text-sm font-bold text-emerald-800">
@@ -542,7 +542,7 @@
                 v-model="searchTerm"
                 type="text"
                 placeholder="Cari PLU / SKU / Nama..."
-                class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none w-52"
+                class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-52"
                 @input="debouncedFetchDetail"
               >
               <button
@@ -630,13 +630,13 @@
                       <span v-if="row.sku && row.sku !== row.plu">SKU: {{ row.sku }}</span>
                       <span
                         v-if="!row.product_exists_in_master"
-                        class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-sans text-[10px] font-semibold"
+                        class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-sans text-[11px] font-semibold"
                       >
                         Belum di Master
                       </span>
                       <span
                         v-if="row.price_synced_at"
-                        class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-sans text-[10px] font-semibold"
+                        class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-sans text-[11px] font-semibold"
                       >
                         Harga Disinkron
                       </span>
@@ -645,14 +645,14 @@
                   <td class="py-2 px-2.5 text-center align-top whitespace-nowrap">
                     <div class="inline-flex flex-col items-center gap-1">
                       <span
-                        class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold"
                         :class="itemBadgeClass(row.match_status)"
                       >
                         {{ itemStatusLabel(row.match_status) }}
                       </span>
                       <button
                         type="button"
-                        class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                        class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
                         @click="openTraceModal(row)"
                       >
                         Trace Histori
@@ -667,7 +667,7 @@
                       {{ formatQuantity(row.pdf_adjustment_qty) }} /
                       <strong class="text-gray-950">{{ formatQuantity(row.pdf_closing_qty) }}</strong>
                     </div>
-                    <div class="text-[10px] text-gray-500 mt-0.5">
+                    <div class="text-[11px] text-gray-500 mt-0.5">
                       Akhir: <strong>{{ formatRupiah(row.pdf_closing_rp) }}</strong> &bull; Avg @{{ formatRupiah(row.pdf_unit_price) }}
                     </div>
                   </td>
@@ -679,7 +679,7 @@
                       {{ formatQuantity(row.sys_adjustment_qty) }} /
                       <strong class="text-gray-950">{{ formatQuantity(row.sys_closing_qty) }}</strong>
                     </div>
-                    <div class="text-[10px] text-gray-500 mt-0.5">
+                    <div class="text-[11px] text-gray-500 mt-0.5">
                       Akhir: <strong>{{ formatRupiah(row.sys_closing_rp) }}</strong> &bull; Master @{{ formatRupiah(row.sys_unit_price) }}
                     </div>
                   </td>
@@ -768,6 +768,15 @@ import {
   normalizeCsvExportError,
   validateCsvExportResponse,
 } from '@/features/reporting/utils/reportCsvDownload';
+import {
+  RECONCILIATION_STATUS_TABS as statusTabs,
+  reconciliationStatusLabel,
+  itemStatusLabel,
+  itemBadgeClass,
+  isRowPriceSyncable,
+  formatSignedQty,
+  formatSignedRupiah,
+} from '../utils/reconciliation_formatters';
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -824,16 +833,6 @@ const showMismatchForceOption = ref(false);
 
 const showTraceModal = ref(false);
 const traceTargetItem = ref(null);
-
-const statusTabs = [
-  { value: 'ALL', label: 'Semua Aktif' },
-  { value: 'DISCREPANCY', label: 'Semua Selisih' },
-  { value: 'QTY_DIFF', label: 'Selisih Qty' },
-  { value: 'PRICE_DIFF_ONLY', label: 'Beda Harga Saja' },
-  { value: 'ONLY_IN_PDF', label: 'Hanya di PDF' },
-  { value: 'ONLY_IN_STOCKEDP', label: 'Hanya di StockEdp' },
-  { value: 'MATCH', label: 'Match' },
-];
 
 const summaryData = computed(() => activeReconciliation.value?.summary || {});
 const summaryCounts = computed(() => summaryData.value?.counts || {});
@@ -1093,14 +1092,6 @@ function debouncedFetchDetail() {
   }, 300);
 }
 
-function isRowPriceSyncable(row) {
-  return Boolean(
-    row.product_id &&
-    Number(row.pdf_unit_price || 0) > 0 &&
-    Math.abs(Number(row.pdf_unit_price || 0) - Number(row.sys_unit_price || 0)) >= 0.01
-  );
-}
-
 function toggleSelectAllOnPage(e) {
   selectedItemIds.value = e.target?.checked ? [...selectableRowIds.value] : [];
 }
@@ -1110,75 +1101,8 @@ function openTraceModal(row) {
   showTraceModal.value = true;
 }
 
-function reconciliationStatusLabel(rec) {
-  return rec?.status === 'MATCHED' ? 'Match' : 'Ada Selisih';
-}
-
-function itemStatusLabel(status) {
-  switch (status) {
-    case 'MATCH':
-      return 'Match';
-    case 'PRICE_DIFF_ONLY':
-      return 'Beda Harga';
-    case 'QTY_DIFF':
-      return 'Selisih Qty';
-    case 'ONLY_IN_PDF':
-      return 'Hanya PDF';
-    case 'ONLY_IN_STOCKEDP':
-      return 'Hanya StockEdp';
-    default:
-      return status || '-';
-  }
-}
-
-function itemBadgeClass(status) {
-  switch (status) {
-    case 'MATCH':
-      return 'bg-emerald-100 text-emerald-700';
-    case 'PRICE_DIFF_ONLY':
-      return 'bg-amber-100 text-amber-800';
-    case 'QTY_DIFF':
-      return 'bg-rose-100 text-rose-700';
-    case 'ONLY_IN_PDF':
-      return 'bg-orange-100 text-orange-800';
-    case 'ONLY_IN_STOCKEDP':
-      return 'bg-purple-100 text-purple-800';
-    default:
-      return 'bg-gray-100 text-gray-700';
-  }
-}
-
-function formatSignedQty(val) {
-  const num = Number(val || 0);
-  if (Math.abs(num) < 0.0001) return '0';
-  return num > 0 ? `+${formatQuantity(num)}` : formatQuantity(num);
-}
-
-function formatSignedRupiah(val) {
-  const num = Number(val || 0);
-  if (Math.abs(num) < 0.01) return 'Rp 0';
-  return num > 0 ? `+${formatRupiah(num)}` : `-${formatRupiah(Math.abs(num))}`;
-}
-
 onMounted(async () => {
   await loadInitialMetaAndHistory();
   await loadProvisionalLpp();
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

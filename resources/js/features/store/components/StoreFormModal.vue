@@ -130,6 +130,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useStoreStore } from '../stores/use_store_store';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     isOpen: {
@@ -187,4 +188,6 @@ const onClose = () => {
         emit('close');
     }
 };
+
+useEscapeKey(() => props.isOpen, onClose);
 </script>

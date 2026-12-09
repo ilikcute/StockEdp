@@ -244,15 +244,16 @@
           <tr
             v-for="(item, index) in store.serials?.data"
             :key="item.id"
-            class="hover:bg-gray-50/80 transition-colors cursor-pointer group"
+            tabindex="0"
+            class="hover:bg-gray-50/80 transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
             @click="openDetail(item)"
+            @keydown.enter.self="openDetail(item)"
+            @keydown.space.self.prevent="openDetail(item)"
           >
-            <!-- 1. Nomor Baris -->
             <td class="py-2 px-2 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
               {{ rowNumber(store.serials?.meta, index) }}
             </td>
 
-            <!-- 2. Serial Number -->
             <td class="py-2 px-3 text-[11px] whitespace-nowrap">
               <div class="flex items-center gap-1.5">
                 <span class="font-mono font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
@@ -281,7 +282,6 @@
               </div>
             </td>
 
-            <!-- 3. Produk & SKU -->
             <td class="py-2 px-3 text-[11px] whitespace-nowrap">
               <div class="font-medium text-gray-900">
                 {{ item.product?.name || '—' }}
@@ -291,7 +291,6 @@
               </div>
             </td>
 
-            <!-- 4. Status Unit -->
             <td class="py-2 px-2.5 text-[11px] text-center whitespace-nowrap">
               <span
                 class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold"
@@ -301,17 +300,15 @@
               </span>
             </td>
 
-            <!-- 5. Kondisi -->
             <td class="py-2 px-2.5 text-[11px] text-center whitespace-nowrap">
               <span
-                class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider inline-flex items-center"
+                class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center"
                 :class="item.current_condition === 'DEFECTIVE' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'"
               >
                 {{ item.current_condition === 'DEFECTIVE' ? 'RUSAK' : 'BAGUS' }}
               </span>
             </td>
 
-            <!-- 6. Posisi Saat Ini -->
             <td class="py-2 px-3 text-[11px] whitespace-nowrap">
               <template v-if="item.current_store">
                 <div class="font-medium text-blue-700 flex items-center gap-1">
@@ -354,12 +351,10 @@
               </template>
             </td>
 
-            <!-- 7. Terakhir Diperbarui -->
             <td class="py-2 px-3 text-gray-500 text-[11px] whitespace-nowrap">
               {{ formatDateTime(item.updated_at) }}
             </td>
 
-            <!-- 8. Aksi -->
             <td
               class="py-2 px-2.5 text-center whitespace-nowrap"
               @click.stop
@@ -545,20 +540,3 @@ function statusBadgeClass(status) {
     }
 }
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

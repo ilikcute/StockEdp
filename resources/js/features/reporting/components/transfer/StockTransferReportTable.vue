@@ -101,7 +101,7 @@
           </td>
           <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
             <span
-              class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider inline-flex items-center"
+              class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center"
               :class="{
                 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20': item.status === 'RECEIVED',
                 'bg-rose-50 text-rose-700 ring-1 ring-rose-600/20': item.status === 'DISCREPANCY',
@@ -112,7 +112,7 @@
             </span>
             <span
               v-if="item.is_in_transit"
-              class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider inline-flex items-center bg-blue-50 text-blue-700 ring-1 ring-blue-600/20"
+              class="ml-1 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center bg-blue-50 text-blue-700 ring-1 ring-blue-600/20"
             >
               In-Transit
             </span>
@@ -171,20 +171,3 @@ defineProps({
   pagination: { type: Object, default: null },
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

@@ -272,8 +272,11 @@
             :key="item.id"
           >
             <tr
-              class="hover:bg-indigo-50/30 transition-colors cursor-pointer"
+              tabindex="0"
+              class="hover:bg-indigo-50/30 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
               @click="toggleExpand(item.id)"
+              @keydown.enter.self="toggleExpand(item.id)"
+              @keydown.space.self.prevent="toggleExpand(item.id)"
             >
               <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
                 <div class="inline-flex items-center gap-1">
@@ -575,20 +578,3 @@ const handleSearch = () => {
     }, 300);
 };
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

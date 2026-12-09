@@ -241,7 +241,7 @@
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">
               <span
-                class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+                class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="getRmaStatusClass(item.status)"
               >
                 {{ getRmaStatusLabel(item.status, item.status_label) }}
@@ -355,17 +355,3 @@ onMounted(async () => {
     await Promise.all(loaders);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-</style>

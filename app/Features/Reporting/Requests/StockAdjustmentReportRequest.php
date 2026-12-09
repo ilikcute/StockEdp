@@ -4,12 +4,14 @@ namespace App\Features\Reporting\Requests;
 
 use App\Features\Auth\Enums\PermissionCode;
 use App\Features\Inventory\Enums\AdjustmentReason;
-use Carbon\CarbonImmutable;
+use App\Features\Reporting\Requests\Concerns\ValidatesReportDateRange;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StockAdjustmentReportRequest extends FormRequest
 {
+    use ValidatesReportDateRange;
+
     public function authorize(): bool
     {
         return $this->user() && $this->user()->can(PermissionCode::REPORTS_STOCK_ADJUSTMENTS_VIEW->value);
@@ -32,22 +34,5 @@ class StockAdjustmentReportRequest extends FormRequest
             'per_page' => 'nullable|integer|min:1|max:100',
             'format' => 'nullable|string|in:csv,xlsx,CSV,XLSX',
         ];
-    }
-
-    public function withValidator($validator): void
-    {
-        $validator->after(function ($validator) {
-            if ($this->filled('start_date') && $this->filled('end_date')) {
-                try {
-                    $start = CarbonImmutable::parse($this->input('start_date'), 'Asia/Jakarta');
-                    $end = CarbonImmutable::parse($this->input('end_date'), 'Asia/Jakarta');
-
-                    if ($start->diffInDays($end) > 366) {
-                        $validator->errors()->add('end_date', 'Rentang tanggal tidak boleh melebihi 366 hari.');
-                    }
-                } catch (\Throwable) {
-                }
-            }
-        });
     }
 }

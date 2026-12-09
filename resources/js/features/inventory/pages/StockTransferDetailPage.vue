@@ -227,7 +227,7 @@
                 </td>
                 <td class="py-1.5 px-2 text-center whitespace-nowrap">
                   <span
-                    class="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded inline-flex items-center"
+                    class="px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded inline-flex items-center"
                     :class="(item.condition || 'GOOD') === 'DEFECTIVE'
                       ? 'bg-rose-50 text-rose-700 border border-rose-200'
                       : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
@@ -439,7 +439,7 @@
                   <!-- Kondisi -->
                   <td class="py-1.5 px-2 text-center whitespace-nowrap">
                     <span
-                      class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded inline-flex items-center"
+                      class="px-1.5 py-0.5 text-[11px] font-bold uppercase rounded inline-flex items-center"
                       :class="(item.condition || 'GOOD') === 'DEFECTIVE'
                         ? 'bg-rose-50 text-rose-700 border border-rose-200'
                         : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
@@ -484,19 +484,19 @@
                   <td class="py-1.5 px-2 text-center whitespace-nowrap">
                     <span
                       v-if="Number(receivedQuantities[item.id] || 0) === Number(item.quantity)"
-                      class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200"
                     >
                       ✓ Cocok
                     </span>
                     <span
                       v-else-if="Number(receivedQuantities[item.id] || 0) < Number(item.quantity)"
-                      class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-50 text-amber-700 border border-amber-200"
+                      class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-amber-50 text-amber-700 border border-amber-200"
                     >
                       -{{ formatQuantity(Number(item.quantity) - Number(receivedQuantities[item.id] || 0), false) }}
                     </span>
                     <span
                       v-else
-                      class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-blue-50 text-blue-700 border border-blue-200"
+                      class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-blue-50 text-blue-700 border border-blue-200"
                     >
                       +{{ formatQuantity(Number(receivedQuantities[item.id] || 0) - Number(item.quantity), false) }}
                     </span>
@@ -528,13 +528,13 @@
                   <td class="py-2 px-2 text-center whitespace-nowrap">
                     <span
                       v-if="discrepancyItemsCount > 0"
-                      class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-100 text-amber-800"
+                      class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-amber-100 text-amber-800"
                     >
                       {{ discrepancyItemsCount }} Selisih
                     </span>
                     <span
                       v-else
-                      class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-100 text-emerald-800"
+                      class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-emerald-100 text-emerald-800"
                     >
                       100% Sesuai
                     </span>
@@ -662,6 +662,7 @@ import { useAuthStore } from '@features/auth/stores/use_auth_store';
 import { formatQuantity, formatRupiah } from '@/shared/utils/formatters';
 import { printStockTransfer } from '@/shared/utils/printDocument';
 import BasePrintButton from '@/shared/components/BasePrintButton.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const route = useRoute();
 const store = useStockTransferStore();
@@ -784,6 +785,8 @@ const closeConfirmModal = () => {
   confirmActionType.value = null;
 };
 
+useEscapeKey(() => Boolean(confirmActionType.value), closeConfirmModal);
+
 const executeAction = async () => {
   if (!confirmActionType.value || !transfer.value) return;
 
@@ -816,20 +819,3 @@ onMounted(() => {
   store.fetchTransferById(route.params.id);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

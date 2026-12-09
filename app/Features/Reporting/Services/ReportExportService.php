@@ -333,15 +333,8 @@ class ReportExportService
                 $postedAt = $item->posted_at ? CarbonImmutable::parse($item->posted_at, 'Asia/Jakarta')->format('Y-m-d H:i:s') : '-';
                 $docDate = $item->adjustment_date ? CarbonImmutable::parse($item->adjustment_date, 'Asia/Jakarta')->format('Y-m-d') : '-';
 
-                $reasonCode = $item->reason_code ?? '';
-                $reasonLabel = $reasonCode;
-                try {
-                    $reasonEnum = AdjustmentReason::tryFrom($reasonCode);
-                    if ($reasonEnum) {
-                        $reasonLabel = $reasonEnum->label();
-                    }
-                } catch (\Throwable) {
-                }
+                $reasonCode = (string) ($item->reason_code ?? '');
+                $reasonLabel = AdjustmentReason::tryFrom($reasonCode)?->label() ?? $reasonCode;
 
                 [$unitPrice, $totalAmount] = $this->computeValuation($item->quantity, $item->unit_price ?? null);
 

@@ -94,20 +94,21 @@
                 Tidak ada produk yang cocok.
               </div>
               <template v-else>
-                <div
+                <button
                   v-for="prod in masterStore.products"
                   :key="prod.id"
-                  class="cursor-pointer select-none py-1.5 px-2.5 hover:bg-indigo-50 transition-colors"
+                  type="button"
+                  class="w-full text-left cursor-pointer select-none py-1.5 px-2.5 hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-none transition-colors"
                   @click="selectProduct(prod)"
                 >
                   <div class="font-medium text-gray-900 truncate">
                     {{ prod.name }}
                   </div>
-                  <div class="text-[10px] text-gray-500 font-mono flex items-center gap-1.5">
+                  <div class="text-[11px] text-gray-500 font-mono flex items-center gap-1.5">
                     <span class="font-semibold text-indigo-600">{{ prod.sku }}</span>
                     <span v-if="prod.barcode">· {{ prod.barcode }}</span>
                   </div>
-                </div>
+                </button>
               </template>
             </div>
           </div>
@@ -405,7 +406,7 @@
                   v-if="item.store_name"
                   class="text-[10px] mt-0.5 font-medium text-indigo-700 flex items-center gap-1"
                 >
-                  <span class="inline-block px-1 py-0.2 bg-indigo-50 text-indigo-700 rounded border border-indigo-200 text-[9px] font-semibold">Toko</span>
+                  <span class="inline-block px-1 py-0.2 bg-indigo-50 text-indigo-700 rounded border border-indigo-200 text-[11px] font-semibold">Toko</span>
                   <span>{{ item.store_code ? `${item.store_code} - ` : '' }}{{ item.store_name }}</span>
                 </div>
                 <div
@@ -706,20 +707,3 @@ onBeforeUnmount(() => {
     document.removeEventListener('click', onDocumentClick);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

@@ -379,6 +379,7 @@ import { useAuthStore } from '@features/auth/stores/use_auth_store';
 import { formatRupiah, formatQuantity } from '@/shared/utils/formatters.js';
 import { printStockAdjustment } from '@/shared/utils/printDocument';
 import BasePrintButton from '@/shared/components/BasePrintButton.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const route = useRoute();
 const store = useStockAdjustmentStore();
@@ -429,6 +430,8 @@ const closeConfirmModal = () => {
   confirmActionType.value = null;
 };
 
+useEscapeKey(() => Boolean(confirmActionType.value), closeConfirmModal);
+
 const executeAction = async () => {
   if (!confirmActionType.value || !adjustment.value) return;
 
@@ -454,20 +457,3 @@ onMounted(() => {
   store.fetchAdjustmentById(route.params.id);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

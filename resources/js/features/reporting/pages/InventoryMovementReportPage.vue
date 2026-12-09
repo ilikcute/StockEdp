@@ -385,7 +385,6 @@
       </div>
 
       <table class="w-full text-left text-xs border-collapse">
-        <!-- 1. Slow Moving Columns -->
         <thead
           v-if="filters.type === 'slow-moving'"
           class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10"
@@ -466,7 +465,6 @@
           </tr>
         </thead>
 
-        <!-- 2. Fast Moving Columns -->
         <thead
           v-else
           class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10"
@@ -637,7 +635,7 @@
                 </span>
               </td>
               <td class="py-1.5 px-2 text-center whitespace-nowrap">
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider inline-flex items-center bg-slate-100 text-slate-700 border border-slate-300">
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center bg-slate-100 text-slate-700 border border-slate-300">
                   DORMAN
                 </span>
               </td>
@@ -697,7 +695,7 @@
                 {{ row.movement_days }} hari
               </td>
               <td class="py-1.5 px-2 text-center whitespace-nowrap">
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider inline-flex items-center bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20">
+                <span class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20">
                   FAST
                 </span>
               </td>
@@ -767,7 +765,6 @@ const exportStore = useReportCsvExportStore();
 const reportKey = 'inventory-movement';
 
 onMounted(async () => {
-    // 1. Sync query params from route
     if (route.query.type && ['slow-moving', 'fast-moving'].includes(route.query.type)) {
         filters.type = route.query.type;
     }
@@ -966,20 +963,3 @@ async function onExport(format = 'xlsx') {
     await exportStore.exportReport(reportKey, params);
 }
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

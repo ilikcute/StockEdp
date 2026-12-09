@@ -1,6 +1,8 @@
 <template>
   <div
     v-if="isOpen"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
     @click.self="$emit('close')"
   >
@@ -184,7 +186,7 @@
             >
               <!-- Timeline Dot -->
               <div
-                class="absolute -left-6 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center shadow-xs text-white text-[9px] font-bold"
+                class="absolute -left-6 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center shadow-xs text-white text-[11px] font-bold"
                 :class="movementDotClass(m.movement_type)"
               >
                 {{ serial.movements.length - idx }}
@@ -297,8 +299,9 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
-defineProps({
+const props = defineProps({
     isOpen: {
         type: Boolean,
         default: false,
@@ -309,7 +312,9 @@ defineProps({
     },
 });
 
-defineEmits(['close']);
+const emit = defineEmits(['close']);
+
+useEscapeKey(() => props.isOpen, () => emit('close'));
 
 const copied = ref(false);
 

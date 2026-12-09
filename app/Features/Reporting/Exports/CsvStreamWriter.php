@@ -13,13 +13,10 @@ class CsvStreamWriter
      */
     public static function writeStream($handle, array $headers, iterable $rows): void
     {
-        // 1. Output UTF-8 BOM
         fwrite($handle, "\xEF\xBB\xBF");
 
-        // 2. Write Header
         fputcsv($handle, array_map([self::class, 'sanitizeHeader'], $headers));
 
-        // 3. Stream Rows
         foreach ($rows as $row) {
             $sanitizedRow = array_map([self::class, 'sanitizeValue'], $row);
             fputcsv($handle, $sanitizedRow);

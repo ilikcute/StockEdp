@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- 1. Forbidden 403 -->
     <div
       v-if="feedbackState === 'forbidden'"
       class="mt-4 rounded-md bg-red-50 p-4 border border-red-300"
@@ -13,7 +12,6 @@
       </p>
     </div>
 
-    <!-- 2. Validation Errors (422, Local, or Backend Validation Errors) -->
     <div
       v-else-if="feedbackState === 'validation'"
       class="mt-4 rounded-md bg-yellow-50 p-4 border border-yellow-300 space-y-2"
@@ -38,7 +36,6 @@
       </ul>
     </div>
 
-    <!-- 3. Error / Network / Server (500, Network Failure) -->
     <div
       v-else-if="feedbackState === 'error'"
       class="mt-4 rounded-md bg-red-50 p-4 border border-red-300"
@@ -67,7 +64,6 @@
       </div>
     </div>
 
-    <!-- 4. Loading State -->
     <div
       v-else-if="feedbackState === 'loading'"
       class="mt-4 py-8 text-center"
@@ -78,7 +74,6 @@
       </p>
     </div>
 
-    <!-- 5. Empty Result State -->
     <div
       v-else-if="feedbackState === 'empty'"
       class="mt-4 rounded-md bg-gray-50 p-8 text-center border border-gray-300"

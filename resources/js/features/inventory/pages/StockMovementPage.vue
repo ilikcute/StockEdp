@@ -306,7 +306,7 @@
 
             <!-- Jenis / Tipe Mutasi -->
             <td class="py-1.5 px-2 whitespace-nowrap">
-              <span :class="['px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider', getBadgeClass(item.movement_type)]">
+              <span :class="['px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider', getBadgeClass(item.movement_type)]">
                 {{ formatMovementType(item.movement_type) }}
               </span>
             </td>
@@ -521,20 +521,3 @@ onMounted(async () => {
     fetchData();
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

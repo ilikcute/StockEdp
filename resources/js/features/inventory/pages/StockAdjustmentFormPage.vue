@@ -90,7 +90,7 @@
             />
           </svg>
           <span>{{ store.loadingAction ? 'Menyimpan...' : 'Simpan Draft' }}</span>
-          <kbd class="hidden sm:inline-block font-mono text-[9px] bg-indigo-700/90 text-indigo-100 px-1 py-0.2 rounded border border-indigo-400 font-bold">F9</kbd>
+          <kbd class="hidden sm:inline-block font-mono text-[10px] bg-indigo-700/90 text-indigo-100 px-1 py-0.2 rounded border border-indigo-400 font-bold">F9</kbd>
         </button>
       </div>
     </div>

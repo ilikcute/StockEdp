@@ -136,6 +136,7 @@
 import { ref, computed, watch } from 'vue';
 import { useDepartmentStore } from '../stores/use_department_store';
 import BaseButton from '@/shared/components/BaseButton.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     isOpen: {
@@ -184,6 +185,8 @@ const onClose = () => {
     departmentStore.clearMessages();
     emit('close');
 };
+
+useEscapeKey(() => props.isOpen, onClose);
 
 const handleSubmit = async () => {
     const success = isEditing.value

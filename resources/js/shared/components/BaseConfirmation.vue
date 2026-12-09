@@ -13,7 +13,6 @@
         aria-modal="true"
         :aria-labelledby="titleId"
         :aria-describedby="descriptionId || undefined"
-        @keydown.escape="onCancel"
       >
         <div
           class="fixed inset-0 bg-gray-900/50 backdrop-blur-xs"
@@ -117,6 +116,7 @@
 
 <script setup>
 import { computed, onMounted, ref, useId } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     modelValue: {
@@ -214,6 +214,8 @@ function onCancel() {
         emit('cancel');
     }
 }
+
+useEscapeKey(() => props.modelValue, onCancel);
 
 onMounted(() => {
     confirmBtnRef.value?.focus();

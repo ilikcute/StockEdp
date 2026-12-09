@@ -1,6 +1,8 @@
 <template>
   <div
     v-if="show"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-gray-950/65 backdrop-blur-xs"
   >
     <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
@@ -67,7 +69,6 @@
         </div>
 
         <template v-else-if="traceData">
-          <!-- 1. Diagnosa Cepat -->
           <div
             v-if="traceData.diagnostics?.length"
             class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-1"
@@ -85,7 +86,6 @@
             </ul>
           </div>
 
-          <!-- 2. Rincian Snapshot Bulan Aktif & Saldo Live -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="border border-gray-200 rounded-xl overflow-hidden">
               <div class="px-3.5 py-2 bg-gray-50 border-b border-gray-200 font-bold text-gray-800">
@@ -211,7 +211,6 @@
             </div>
           </div>
 
-          <!-- 3. Timeline Lintas Bulan -->
           <div class="border border-gray-200 rounded-xl overflow-hidden">
             <div class="px-3.5 py-2 bg-indigo-50/60 border-b border-gray-200 font-bold text-indigo-950">
               Timeline Lintas Bulan (Snapshot vs Mutasi Ledger vs PDF BR Cabang)
@@ -258,7 +257,7 @@
                     <td class="py-2 px-2.5 whitespace-nowrap font-mono">
                       <span>{{ row.period_key }}</span>
                       <span
-                        class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-sans font-bold"
+                        class="ml-1.5 px-1.5 py-0.5 rounded text-[11px] font-sans font-bold"
                         :class="row.period_status === 'CLOSED' ? 'bg-gray-100 text-gray-700' : 'bg-amber-100 text-amber-800'"
                       >
                         {{ row.period_status }}
@@ -309,7 +308,6 @@
             </div>
           </div>
 
-          <!-- 4. Log Mutasi Terbaru (occurred_at vs created_at) -->
           <div class="border border-gray-200 rounded-xl overflow-hidden">
             <div class="px-3.5 py-2 bg-gray-50 border-b border-gray-200 font-bold text-gray-800">
               Riwayat Transaksi Ledger (Maks. 100 Mutasi Terbaru)
@@ -358,18 +356,18 @@
                       <div class="flex gap-1 mt-0.5">
                         <span
                           v-if="mov.is_backdated"
-                          class="px-1 rounded bg-amber-200 text-amber-900 font-sans text-[9px] font-bold"
+                          class="px-1 rounded bg-amber-200 text-amber-900 font-sans text-[11px] font-bold"
                         >BACKDATED</span>
                         <span
                           v-if="mov.is_after_period_close"
-                          class="px-1 rounded bg-rose-200 text-rose-900 font-sans text-[9px] font-bold"
+                          class="px-1 rounded bg-rose-200 text-rose-900 font-sans text-[11px] font-bold"
                         >POST-CLOSE</span>
                       </div>
                     </td>
                     <td class="py-1.5 px-2.5">
                       <span>{{ mov.location_name }}</span>
                       <span
-                        class="ml-1 px-1 rounded text-[9px] font-bold"
+                        class="ml-1 px-1 rounded text-[11px] font-bold"
                         :class="mov.condition === 'DEFECTIVE' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'"
                       >{{ mov.condition }}</span>
                     </td>
@@ -402,6 +400,7 @@
 import { ref, watch } from 'vue';
 import { monthEndApi } from '../api/month_end_api';
 import { formatQuantity, formatTimestamp } from '@/shared/utils/formatters';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -410,7 +409,9 @@ const props = defineProps({
   traceFn: { type: Function, default: null },
 });
 
-defineEmits(['close']);
+const emit = defineEmits(['close']);
+
+useEscapeKey(() => props.show, () => emit('close'));
 
 const loading = ref(false);
 const errorMsg = ref('');

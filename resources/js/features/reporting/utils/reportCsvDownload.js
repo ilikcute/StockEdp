@@ -43,7 +43,6 @@ export function extractCsvFilename(contentDisposition, fallbackFilename = 'repor
 
     let filename = '';
 
-    // 1. Check filename*=UTF-8''...
     const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;\r\n]+)/i);
     if (utf8Match && utf8Match[1]) {
         try {
@@ -53,7 +52,6 @@ export function extractCsvFilename(contentDisposition, fallbackFilename = 'repor
         }
     }
 
-    // 2. Check quoted filename="..."
     if (!filename) {
         const quotedMatch = contentDisposition.match(/filename="([^"\r\n]+)"/i);
         if (quotedMatch && quotedMatch[1]) {
@@ -61,7 +59,6 @@ export function extractCsvFilename(contentDisposition, fallbackFilename = 'repor
         }
     }
 
-    // 3. Check unquoted filename=...
     if (!filename) {
         const unquotedMatch = contentDisposition.match(/filename=([^;\r\n]+)/i);
         if (unquotedMatch && unquotedMatch[1]) {

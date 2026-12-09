@@ -92,7 +92,7 @@
             <span>Filter</span>
             <span
               v-if="activeExtraFiltersCount > 0"
-              class="inline-flex items-center justify-center px-1.5 py-0.2 text-[10px] font-bold text-white bg-indigo-600 rounded-full"
+              class="inline-flex items-center justify-center px-1.5 py-0.2 text-[11px] font-bold text-white bg-indigo-600 rounded-full"
             >
               {{ activeExtraFiltersCount }}
             </span>
@@ -311,11 +311,10 @@
       v-if="store.summary"
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
     >
-      <!-- 1. Card Rekap Kategori & Item -->
       <div class="bg-gradient-to-br from-slate-50 to-indigo-50/40 p-3 rounded-xl border border-indigo-100 shadow-2xs relative overflow-hidden flex flex-col justify-between group">
         <div>
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
               <svg
                 class="w-3.5 h-3.5 text-indigo-600"
                 fill="none"
@@ -334,7 +333,7 @@
             <button
               v-if="store.summary?.by_category?.length > 0"
               type="button"
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white transition-all shadow-2xs cursor-pointer"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-600 hover:text-white transition-all shadow-2xs cursor-pointer"
               title="Buka rincian lengkap per kategori"
               @click="showCategoryModal = true"
             >
@@ -372,10 +371,9 @@
         </div>
       </div>
 
-      <!-- 2. Card Total Kuantitas (Total Qty) -->
       <div class="bg-gradient-to-br from-emerald-50/60 to-teal-50/30 p-3 rounded-xl border border-emerald-200 shadow-2xs flex flex-col justify-between">
         <div>
-          <div class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+          <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
             <svg
               class="w-3.5 h-3.5 text-emerald-600"
               fill="none"
@@ -400,14 +398,14 @@
         </div>
         <div class="mt-2 pt-2 border-t border-emerald-100 flex items-center justify-between gap-1 text-[11px]">
           <div class="flex items-center gap-1">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold font-mono text-[10px]">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold font-mono text-[11px]">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-600" />
               {{ formatQuantity(store.summary?.good_quantity ?? 0) }} BAGUS
             </span>
           </div>
           <div class="flex items-center gap-1">
             <span
-              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold font-mono text-[10px]"
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold font-mono text-[11px]"
               :class="Number(store.summary?.defective_quantity) > 0 ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400' : 'bg-gray-100 text-gray-500'"
             >
               <span
@@ -420,10 +418,9 @@
         </div>
       </div>
 
-      <!-- 3. Card Total Rupiah (Total Nilai Persediaan) -->
       <div class="bg-gradient-to-br from-indigo-50/70 to-blue-50/40 p-3 rounded-xl border border-indigo-200 shadow-2xs flex flex-col justify-between sm:col-span-2 lg:col-span-1">
         <div>
-          <div class="text-[10px] font-bold text-indigo-800 uppercase tracking-wider flex items-center gap-1.5">
+          <div class="text-[11px] font-bold text-indigo-800 uppercase tracking-wider flex items-center gap-1.5">
             <svg
               class="w-3.5 h-3.5 text-indigo-600"
               fill="none"
@@ -445,7 +442,7 @@
         </div>
         <div class="mt-2 pt-2 border-t border-indigo-100 flex items-center justify-between text-[11px] text-gray-500">
           <span>Nilai Saldo Fisik Aktif</span>
-          <span class="text-[10px] font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-100">
+          <span class="text-[11px] font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-100">
             Per Satuan Real-Time
           </span>
         </div>
@@ -552,15 +549,16 @@
           <tr
             v-for="(item, index) in store.data"
             :key="item.product_id + '_' + item.condition"
-            class="hover:bg-indigo-50/40 transition-colors cursor-pointer group"
+            tabindex="0"
+            class="hover:bg-indigo-50/40 transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
             @click="openLocationDetail(item)"
+            @keydown.enter.self="openLocationDetail(item)"
+            @keydown.space.self.prevent="openLocationDetail(item)"
           >
-            <!-- 1. Nomor Baris -->
             <td class="py-2.5 px-2 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
               {{ rowNumber(store.meta, index) }}
             </td>
 
-            <!-- 2. SKU / Produk -->
             <td class="py-2.5 px-3 text-[11px] whitespace-nowrap">
               <div class="font-bold text-gray-900 group-hover:text-indigo-600 transition-colors flex items-center gap-1.5">
                 <span>{{ item.product_name }}</span>
@@ -578,7 +576,7 @@
                   />
                 </svg>
               </div>
-              <div class="text-[10px] text-gray-500 font-mono flex items-center gap-1.5 mt-0.5">
+              <div class="text-[11px] text-gray-500 font-mono flex items-center gap-1.5 mt-0.5">
                 <span class="bg-gray-100 text-gray-700 px-1.5 py-0.2 rounded">{{ item.product_sku }}</span>
                 <span
                   v-if="item.product_barcode"
@@ -587,20 +585,18 @@
               </div>
             </td>
 
-            <!-- 3. Kategori & Satuan -->
             <td class="py-2.5 px-3 text-[11px] text-gray-700 whitespace-nowrap">
               <div class="font-medium text-gray-800">
                 {{ item.category_name || '-' }}
               </div>
-              <div class="text-[10px] text-gray-400 font-mono">
+              <div class="text-[11px] text-gray-400 font-mono">
                 Satuan: {{ item.unit_name || '-' }}
               </div>
             </td>
 
-            <!-- 4. Kondisi -->
             <td class="py-2.5 px-2.5 text-[11px] text-center whitespace-nowrap">
               <span
-                class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1"
+                class="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1"
                 :class="item.condition === 'DEFECTIVE' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'"
               >
                 <span
@@ -611,25 +607,21 @@
               </span>
             </td>
 
-            <!-- 5. Harga Satuan -->
             <td class="py-2.5 px-3 text-[11px] font-mono text-right text-gray-600 whitespace-nowrap">
               {{ formatRupiah(item.unit_price || 0) }}
             </td>
 
-            <!-- 6. Total Stok Global -->
             <td class="py-2.5 px-3 text-[11px] font-mono text-right whitespace-nowrap">
               <span class="font-bold text-gray-900 text-xs">
                 {{ formatQuantity(item.total_quantity || item.on_hand_quantity) }}
               </span>
-              <span class="text-[10px] text-gray-500 ml-1">{{ item.unit_name }}</span>
+              <span class="text-[11px] text-gray-500 ml-1">{{ item.unit_name }}</span>
             </td>
 
-            <!-- 7. Total Nilai Global -->
             <td class="py-2.5 px-3 text-[11px] font-mono text-right font-bold text-indigo-700 whitespace-nowrap">
               {{ formatRupiah(item.total_value || 0) }}
             </td>
 
-            <!-- 8. Sebaran Lokasi (Clickable Badge) -->
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <span
                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
@@ -658,14 +650,13 @@
               </span>
             </td>
 
-            <!-- 9. Aksi Column -->
             <td
               class="py-2.5 px-2.5 text-center whitespace-nowrap"
               @click.stop
             >
               <button
                 type="button"
-                class="inline-flex items-center gap-1 rounded-md bg-white border border-gray-200 px-2 py-1 text-[10px] font-semibold text-gray-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors shadow-2xs cursor-pointer"
+                class="inline-flex items-center gap-1 rounded-md bg-white border border-gray-200 px-2 py-1 text-[11px] font-semibold text-gray-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors shadow-2xs cursor-pointer"
                 title="Lihat rincian lokasi penyimpanan"
                 @click="openLocationDetail(item)"
               >
@@ -706,6 +697,8 @@
     <!-- MODAL DETAIL LOKASI PENYIMPANAN / PEMBAWA BARANG -->
     <div
       v-if="showDetailModal"
+      role="dialog"
+      aria-modal="true"
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
       @click.self="showDetailModal = false"
     >
@@ -743,7 +736,7 @@
               <span>&bull; {{ selectedItem?.category_name }}</span>
               <span>&bull;</span>
               <span
-                class="px-1.5 py-0.2 rounded text-[10px] font-bold"
+                class="px-1.5 py-0.2 rounded text-[11px] font-bold"
                 :class="selectedItem?.condition === 'DEFECTIVE' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'"
               >
                 {{ selectedItem?.condition === 'DEFECTIVE' ? 'KONDISI RUSAK' : 'KONDISI BAGUS' }}
@@ -763,20 +756,20 @@
         <!-- Modal KPI Cards -->
         <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50/50 border-b border-gray-100 text-xs">
           <div class="bg-white p-3 rounded-xl border border-gray-200/80 shadow-2xs">
-            <span class="text-[10px] text-gray-500 font-medium">Total Stok Tersebar</span>
+            <span class="text-[11px] text-gray-500 font-medium">Total Stok Tersebar</span>
             <div class="text-base font-bold text-gray-900 mt-0.5">
               {{ formatQuantity(selectedItem?.total_quantity) }}
               <span class="text-xs font-normal text-gray-500">{{ selectedItem?.unit_name }}</span>
             </div>
           </div>
           <div class="bg-white p-3 rounded-xl border border-gray-200/80 shadow-2xs">
-            <span class="text-[10px] text-gray-500 font-medium">Total Nilai Persediaan</span>
+            <span class="text-[11px] text-gray-500 font-medium">Total Nilai Persediaan</span>
             <div class="text-base font-bold text-indigo-700 mt-0.5">
               {{ formatRupiah(selectedItem?.total_value || 0) }}
             </div>
           </div>
           <div class="bg-white p-3 rounded-xl border border-gray-200/80 shadow-2xs">
-            <span class="text-[10px] text-gray-500 font-medium">Jumlah Lokasi Aktif</span>
+            <span class="text-[11px] text-gray-500 font-medium">Jumlah Lokasi Aktif</span>
             <div class="text-base font-bold text-emerald-700 mt-0.5">
               {{ selectedItem?.locations?.length || 0 }} Lokasi
             </div>
@@ -845,7 +838,7 @@
                 class="hover:bg-gray-50 transition-colors"
               >
                 <!-- No -->
-                <td class="py-2 px-2.5 text-center text-gray-400 font-mono text-[10px]">
+                <td class="py-2 px-2.5 text-center text-gray-400 font-mono text-[11px]">
                   {{ lIdx + 1 }}
                 </td>
 
@@ -882,7 +875,7 @@
                     </svg>
                     <span>{{ loc.location_name }}</span>
                   </div>
-                  <div class="text-[10px] text-gray-400 font-mono">
+                  <div class="text-[11px] text-gray-400 font-mono">
                     {{ loc.location_code }}
                   </div>
                 </td>
@@ -890,7 +883,7 @@
                 <!-- Tipe Lokasi -->
                 <td class="py-2 px-3">
                   <span
-                    class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold"
+                    class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold"
                     :class="loc.is_field_personnel ? 'bg-amber-50 text-amber-800 border border-amber-200/80' : 'bg-gray-100 text-gray-700'"
                   >
                     {{ loc.location_type_label || loc.location_type }}
@@ -908,7 +901,7 @@
                       <div class="font-semibold text-gray-900 text-[11px]">
                         {{ loc.personnel_name }}
                       </div>
-                      <div class="text-[10px] text-gray-400 font-mono">
+                      <div class="text-[11px] text-gray-400 font-mono">
                         @{{ loc.personnel_username }}
                       </div>
                     </div>
@@ -923,11 +916,11 @@
                 <td class="py-2 px-3 text-right font-mono">
                   <div class="font-bold text-gray-900 text-xs">
                     {{ formatQuantity(loc.quantity) }}
-                    <span class="text-[10px] font-normal text-gray-500">{{ selectedItem?.unit_name }}</span>
+                    <span class="text-[11px] font-normal text-gray-500">{{ selectedItem?.unit_name }}</span>
                   </div>
                   <div
                     v-if="Number(selectedItem?.total_quantity) > 0"
-                    class="text-[9px] text-gray-400"
+                    class="text-[11px] text-gray-400"
                   >
                     {{ ((Number(loc.quantity) / Number(selectedItem.total_quantity)) * 100).toFixed(1) }}% dari total
                   </div>
@@ -950,7 +943,7 @@
                         name: selectedItem?.product_name
                       }
                     }"
-                    class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 transition-colors shadow-2xs border border-indigo-100/80 cursor-pointer"
+                    class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 transition-colors shadow-2xs border border-indigo-100/80 cursor-pointer"
                     title="Buka Kartu Stok lokasi ini"
                   >
                     <svg
@@ -993,6 +986,8 @@
     <!-- MODAL REKAPITULASI RINCIAN PER KATEGORI -->
     <div
       v-if="showCategoryModal"
+      role="dialog"
+      aria-modal="true"
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
       @click.self="showCategoryModal = false"
     >
@@ -1089,7 +1084,7 @@
                   <div class="font-bold text-gray-900">
                     {{ formatQuantity(cat.good_quantity ?? 0) }}
                   </div>
-                  <div class="text-[10px] text-gray-400">
+                  <div class="text-[11px] text-gray-400">
                     {{ formatQuantity(cat.good_quantity ?? 0) }} Bagus &bull; {{ formatQuantity(cat.defective_quantity ?? 0) }} Rusak
                   </div>
                 </td>
@@ -1097,7 +1092,7 @@
                   {{ formatRupiah(cat.total_value) }}
                   <div
                     v-if="store.summary?.total_value > 0"
-                    class="text-[10px] font-normal text-gray-400"
+                    class="text-[11px] font-normal text-gray-400"
                   >
                     {{ ((cat.total_value / store.summary.total_value) * 100).toFixed(1) }}% aset
                   </div>
@@ -1105,7 +1100,7 @@
                 <td class="py-2.5 px-3 text-center whitespace-nowrap">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white font-semibold text-[10px] transition-colors shadow-2xs border border-indigo-200/80 cursor-pointer"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white font-semibold text-[11px] transition-colors shadow-2xs border border-indigo-200/80 cursor-pointer"
                     title="Filter tabel berdasarkan kategori ini"
                     @click="filterByCategory(cat)"
                   >
@@ -1179,6 +1174,7 @@ import BaseHubTabs from '@/shared/components/BaseHubTabs.vue';
 import { getBalanceHubTabs } from '@/shared/layouts/navigation/navigationPermissions';
 import BasePagination from '@/shared/components/BasePagination.vue';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 import { formatRupiah, formatQuantity, rowNumber } from '@/shared/utils/formatters.js';
 
 const route = useRoute();
@@ -1193,6 +1189,10 @@ const showAdvancedFilters = ref(false);
 const showDetailModal = ref(false);
 const selectedItem = ref(null);
 
+useEscapeKey(showDetailModal, () => {
+    showDetailModal.value = false;
+});
+
 function openLocationDetail(item) {
     selectedItem.value = item;
     showDetailModal.value = true;
@@ -1200,6 +1200,10 @@ function openLocationDetail(item) {
 
 // Modal Category Summary State
 const showCategoryModal = ref(false);
+
+useEscapeKey(showCategoryModal, () => {
+    showCategoryModal.value = false;
+});
 
 function filterByCategory(category) {
     if (!category || category.category_name === 'Tanpa Kategori') return;
@@ -1337,20 +1341,3 @@ onMounted(async () => {
     fetchData(1);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

@@ -2,7 +2,6 @@
   <div class="space-y-3">
     <BaseHubTabs :tabs="hubTabs" />
 
-    <!-- 1. Header & Title (Compact) -->
     <div class="bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-1.5">
@@ -35,7 +34,6 @@
       </div>
     </div>
 
-    <!-- 2. Target Frozen Warning Banner -->
     <div
       v-if="isTargetLocationFrozen"
       class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 shadow-2xs text-xs text-amber-800"
@@ -59,7 +57,6 @@
       </div>
     </div>
 
-    <!-- 3. Error Banner -->
     <div
       v-if="error"
       class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between shadow-2xs"
@@ -89,10 +86,8 @@
       </button>
     </div>
 
-    <!-- 4. Summary Metrics Cards -->
     <ReplenishmentSummaryCards :summary="summary" />
 
-    <!-- 5. Filters Bar -->
     <ReplenishmentFilterBar
       :filters="filters"
       :filter-options="filterOptions"
@@ -104,7 +99,6 @@
       @refresh="fetchRecommendations"
     />
 
-    <!-- 6. Recommendations Table -->
     <ReplenishmentRecommendationTable
       :items="recommendations"
       :target-location-id="filters.location_id"
@@ -112,7 +106,6 @@
       @review-transfer-items="openReviewModal"
     />
 
-    <!-- 7. Informational Disclaimer & Pagination -->
     <div class="space-y-2">
       <div class="text-[11px] text-gray-500 italic">
         * Rekomendasi dihitung dari kondisi stok saat ini. Validasi stok final tetap dilakukan secara live sebelum formulir transfer disiapkan.
@@ -125,7 +118,6 @@
       />
     </div>
 
-    <!-- 8. Action Review Modal -->
     <ReplenishmentActionReviewModal
       :is-open="isReviewModalOpen"
       :review-items="reviewItems"

@@ -23,7 +23,6 @@ class InventoryReconciliationService
      */
     public function scanDiscrepancies(?int $locationId = null, ?int $productId = null, ?string $condition = null): array
     {
-        // 1. Calculate aggregated movements per product, location, condition
         $movementsQuery = DB::table('stock_movements')
             ->select([
                 'product_id',
@@ -59,7 +58,6 @@ class InventoryReconciliationService
             return "{$row->location_id}_{$row->product_id}_{$row->condition}";
         });
 
-        // 2. Fetch inventory_balances
         $balancesQuery = DB::table('inventory_balances')
             ->select([
                 'id',
@@ -84,10 +82,8 @@ class InventoryReconciliationService
             return "{$row->location_id}_{$row->product_id}_{$row->condition}";
         });
 
-        // 3. Union of all unique keys
         $allKeys = $movementAggregates->keys()->merge($balances->keys())->unique();
 
-        // 4. Fetch metadata (products & locations) for presentation
         $allProductIds = [];
         $allLocationIds = [];
         foreach ($allKeys as $key) {
@@ -114,7 +110,6 @@ class InventoryReconciliationService
             ->get()
             ->keyBy('id');
 
-        // 5. Compare each pair
         $discrepancies = [];
         $totalPairs = $allKeys->count();
         $matchingPairs = 0;

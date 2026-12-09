@@ -309,6 +309,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useProductStore } from '../stores/use_product_store';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     isOpen: { type: Boolean, required: true },
@@ -365,21 +366,6 @@ const handleSubmit = async () => {
 const onClose = () => {
     if (!store.isLoading) emit('close');
 };
-</script>
 
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 4px;
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>
+useEscapeKey(() => props.isOpen, onClose);
+</script>

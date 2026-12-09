@@ -55,11 +55,11 @@ class InventoryMovementIntelligenceQuery
         $targetLocationIds = $locationId !== null ? [$locationId] : $allowedLocationIds;
         $periodInfo = self::calculatePeriodDates($periodDays);
 
-        // 1. Slow Moving Count (active products in target locations with 0 movements in period)
+        // Slow Moving Count (active products in target locations with 0 movements in period)
         $slowMovingQuery = self::buildSlowMovingBaseQuery($targetLocationIds, $periodInfo);
         $slowMovingCount = $slowMovingQuery->count();
 
-        // 2. Fast Moving Count (active products with actual outbound consumption in period)
+        // Fast Moving Count (active products with actual outbound consumption in period)
         $fastMovingQuery = self::buildFastMovingBaseQuery($targetLocationIds, $periodInfo);
         $fastMovingCount = $fastMovingQuery->count();
 

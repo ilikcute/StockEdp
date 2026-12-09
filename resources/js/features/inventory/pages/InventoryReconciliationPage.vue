@@ -252,7 +252,6 @@
     </div>
 
     <!-- Content Area: Initial / Loading / Clean / Discrepancies Table -->
-    <!-- 1. Initial State before Scan -->
     <div
       v-if="!store.hasScanned && !store.loadingScan"
       class="bg-white rounded-xl border border-gray-200 p-8 text-center shadow-2xs max-w-2xl mx-auto my-6"
@@ -302,7 +301,6 @@
       </div>
     </div>
 
-    <!-- 2. Loading State -->
     <div
       v-else-if="store.loadingScan"
       class="bg-white rounded-xl border border-gray-200 p-12 text-center shadow-2xs"
@@ -330,7 +328,6 @@
       </p>
     </div>
 
-    <!-- 3. Clean State (0 Discrepancy) -->
     <div
       v-else-if="store.hasScanned && store.scanResults.discrepancy_count === 0"
       class="bg-white rounded-xl border border-emerald-200 p-8 text-center shadow-2xs"
@@ -367,7 +364,6 @@
       </div>
     </div>
 
-    <!-- 4. Discrepancies Table -->
     <div
       v-else-if="store.hasScanned && store.scanResults.discrepancy_count > 0"
       class="space-y-2"
@@ -706,20 +702,3 @@ onMounted(async () => {
   handleScan();
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

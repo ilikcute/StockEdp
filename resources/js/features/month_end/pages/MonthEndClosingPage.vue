@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-3">
-    <!-- 1. Header Toolbar -->
     <div class="bg-white rounded-xl border border-gray-200 px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h1 class="text-base font-bold text-gray-900 leading-tight flex items-center gap-2">
@@ -167,14 +166,13 @@
       </button>
     </div>
 
-    <!-- 2. Status & Metric Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <!-- Card 1: Periode Berjalan -->
       <div class="bg-white rounded-xl border border-gray-200 p-3.5 shadow-2xs flex flex-col justify-between">
         <div class="flex items-center justify-between text-xs text-gray-500">
           <span>Periode Bulan Ini</span>
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
             :class="currentMonthPeriod?.status === 'CLOSED' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'"
           >
             {{ currentMonthPeriod?.status === 'CLOSED' ? 'DITUTUP' : 'TERBUKA (OPEN)' }}
@@ -252,7 +250,7 @@
         <div class="flex items-center justify-between text-xs text-gray-500">
           <span>Integritas Dokumen</span>
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
             :class="pendingDraftsCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'"
           >
             {{ pendingDraftsCount > 0 ? `${pendingDraftsCount} Draft Pending` : 'Siap Ditutup' }}
@@ -272,14 +270,13 @@
       </div>
     </div>
 
-    <!-- 3. Tabel Riwayat Periode -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
       <div class="px-4 py-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <h2 class="text-xs font-bold text-gray-800 uppercase tracking-wider">
             Riwayat Periode Pembukuan Bulanan
           </h2>
-          <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[10px] font-bold">
+          <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[11px] font-bold">
             {{ periods.length }} Periode
           </span>
         </div>
@@ -400,7 +397,7 @@
               <td class="py-2.5 px-3 whitespace-nowrap font-bold text-gray-900">
                 <div class="flex items-center gap-1.5">
                   <span class="text-gray-900">{{ item.month_name }}</span>
-                  <span class="text-[10px] text-gray-400 font-mono">({{ item.period_key }})</span>
+                  <span class="text-[11px] text-gray-400 font-mono">({{ item.period_key }})</span>
                 </div>
               </td>
 
@@ -448,7 +445,7 @@
                   </span>
                   <span
                     v-if="item.latest_reconciliation"
-                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                    class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
                     :class="item.latest_reconciliation.is_stale ? 'bg-gray-100 text-gray-600' : (item.latest_reconciliation.status === 'MATCHED' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800')"
                   >
                     BR: {{ item.latest_reconciliation.is_stale ? 'Rekonsil Ulang' : (item.latest_reconciliation.status === 'MATCHED' ? 'Match' : 'Ada Selisih') }}
@@ -462,7 +459,7 @@
                   <div class="font-medium text-gray-800">
                     {{ item.closed_by?.name || 'Sistem' }}
                   </div>
-                  <div class="text-[10px] text-gray-400">
+                  <div class="text-[11px] text-gray-400">
                     {{ formatTimestamp(item.closed_at) }}
                   </div>
                 </template>
@@ -479,7 +476,7 @@
                     <span>Re-open oleh {{ item.reopened_by?.name || 'User' }}</span>
                   </div>
                   <div
-                    class="text-[10px] text-gray-400 truncate"
+                    class="text-[11px] text-gray-400 truncate"
                     :title="item.reopen_reason"
                   >
                     "{{ item.reopen_reason }}"
@@ -612,9 +609,10 @@
       </div>
     </div>
 
-    <!-- 4. MODAL TUTUP BUKU -->
     <div
       v-if="showCloseModal"
+      role="dialog"
+      aria-modal="true"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs"
     >
       <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-lg w-full overflow-hidden animate-in fade-in zoom-in duration-150">
@@ -794,9 +792,10 @@
       </div>
     </div>
 
-    <!-- 5. MODAL BUKA KEMBALI (RE-OPEN) -->
     <div
       v-if="showReopenModal"
+      role="dialog"
+      aria-modal="true"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs"
     >
       <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden animate-in fade-in zoom-in duration-150">
@@ -892,9 +891,10 @@
       </div>
     </div>
 
-    <!-- 6. MODAL RINCIAN SNAPSHOT SALDO & CETAK BERITA ACARA -->
     <div
       v-if="showSnapshotModal"
+      role="dialog"
+      aria-modal="true"
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
     >
       <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
@@ -903,7 +903,7 @@
           <div>
             <div class="text-sm font-bold text-gray-900 flex items-center gap-2">
               <span>Rincian Saldo Akhir (Snapshot): {{ snapshotPeriod?.month_name }}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
                 STATUS: CLOSED
               </span>
             </div>
@@ -988,7 +988,7 @@
           <!-- Summary Badges -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-gray-50 rounded-lg p-2 border border-gray-200">
-              <div class="text-[10px] text-gray-500 uppercase font-semibold">
+              <div class="text-[11px] text-gray-500 uppercase font-semibold">
                 Total Item/SKU
               </div>
               <div class="text-xs font-bold text-gray-900 mt-0.5">
@@ -996,7 +996,7 @@
               </div>
             </div>
             <div class="bg-gray-50 rounded-lg p-2 border border-gray-200">
-              <div class="text-[10px] text-gray-500 uppercase font-semibold">
+              <div class="text-[11px] text-gray-500 uppercase font-semibold">
                 Total Saldo Fisik
               </div>
               <div class="text-xs font-bold text-gray-900 mt-0.5">
@@ -1004,7 +1004,7 @@
               </div>
             </div>
             <div class="bg-emerald-50 rounded-lg p-2 border border-emerald-200">
-              <div class="text-[10px] text-emerald-700 uppercase font-semibold">
+              <div class="text-[11px] text-emerald-700 uppercase font-semibold">
                 Total Nilai Persediaan
               </div>
               <div class="text-xs font-bold text-emerald-800 mt-0.5">
@@ -1012,7 +1012,7 @@
               </div>
             </div>
             <div class="bg-gray-50 rounded-lg p-2 border border-gray-200">
-              <div class="text-[10px] text-gray-500 uppercase font-semibold">
+              <div class="text-[11px] text-gray-500 uppercase font-semibold">
                 Total Mutasi Bersih
               </div>
               <div class="text-xs font-bold text-gray-800 mt-0.5">
@@ -1043,7 +1043,7 @@
                 </svg>
                 <span>Rincian Valuasi per Kategori Produk</span>
               </span>
-              <span class="text-gray-400 text-[10px]">
+              <span class="text-gray-400 text-[11px]">
                 Pilih kategori untuk menyaring
               </span>
             </div>
@@ -1058,7 +1058,7 @@
               >
                 <span>Semua Kategori</span>
                 <span
-                  class="px-1.5 py-0.2 rounded-full text-[10px] font-bold"
+                  class="px-1.5 py-0.2 rounded-full text-[11px] font-bold"
                   :class="!snapshotFilter.category_id ? 'bg-indigo-500 text-white' : 'bg-gray-200 text-gray-700'"
                 >
                   {{ snapshotCategoryBreakdown.length }}
@@ -1081,7 +1081,7 @@
                   {{ formatRupiah(cat.total_valuation) }}
                 </span>
                 <span
-                  class="px-1.5 py-0.2 rounded-full text-[10px]"
+                  class="px-1.5 py-0.2 rounded-full text-[11px]"
                   :class="isCategoryActive(cat.category_id) ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-500'"
                 >
                   {{ cat.total_products }} SKU
@@ -1343,7 +1343,7 @@
                           <span class="font-bold text-gray-900 text-xs uppercase tracking-wide">
                             Kategori: {{ group.category_name }}
                           </span>
-                          <span class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-gray-200 text-gray-700 font-semibold shadow-2xs">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] bg-white border border-gray-200 text-gray-700 font-semibold shadow-2xs">
                             {{ group.items.length }} Item di halaman ini
                           </span>
                         </div>
@@ -1361,17 +1361,17 @@
                     :key="row.id"
                     class="hover:bg-gray-50/80 transition-colors"
                   >
-                    <td class="py-2 px-2.5 text-gray-400 font-mono text-[10px]">
+                    <td class="py-2 px-2.5 text-gray-400 font-mono text-[11px]">
                       {{ (snapshotPagination.current_page - 1) * snapshotPagination.per_page + idx + 1 }}
                     </td>
                     <td class="py-2 px-2.5">
                       <div class="font-bold text-gray-900">
                         {{ row.product?.name || 'Item' }}
                       </div>
-                      <div class="text-[10px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
+                      <div class="text-[11px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
                         <span>{{ row.product?.sku }}</span>
                         <span v-if="row.product?.barcode">&bull; {{ row.product?.barcode }}</span>
-                        <span class="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-gray-100 text-gray-600">
+                        <span class="px-1.5 py-0.2 rounded text-[11px] font-semibold bg-gray-100 text-gray-600">
                           {{ row.product?.category?.name || 'Tanpa Kategori' }}
                         </span>
                       </div>
@@ -1380,13 +1380,13 @@
                       <div class="font-medium">
                         {{ row.location?.name }}
                       </div>
-                      <div class="text-[10px] text-gray-400">
+                      <div class="text-[11px] text-gray-400">
                         {{ row.location?.type }}
                       </div>
                     </td>
                     <td class="py-2 px-2.5 text-center whitespace-nowrap">
                       <span
-                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
                         :class="row.condition === 'GOOD' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
                       >
                         {{ row.condition === 'GOOD' ? 'BAIK' : 'RUSAK' }}
@@ -1458,17 +1458,17 @@
                   :key="row.id"
                   class="hover:bg-gray-50/80 transition-colors"
                 >
-                  <td class="py-2 px-2.5 text-gray-400 font-mono text-[10px]">
+                  <td class="py-2 px-2.5 text-gray-400 font-mono text-[11px]">
                     {{ (snapshotPagination.current_page - 1) * snapshotPagination.per_page + idx + 1 }}
                   </td>
                   <td class="py-2 px-2.5">
                     <div class="font-bold text-gray-900">
                       {{ row.product?.name || 'Item' }}
                     </div>
-                    <div class="text-[10px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
+                    <div class="text-[11px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
                       <span>{{ row.product?.sku }}</span>
                       <span v-if="row.product?.barcode">&bull; {{ row.product?.barcode }}</span>
-                      <span class="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-gray-100 text-gray-600">
+                      <span class="px-1.5 py-0.2 rounded text-[11px] font-semibold bg-gray-100 text-gray-600">
                         {{ row.product?.category?.name || 'Tanpa Kategori' }}
                       </span>
                     </div>
@@ -1477,13 +1477,13 @@
                     <div class="font-medium">
                       {{ row.location?.name }}
                     </div>
-                    <div class="text-[10px] text-gray-400">
+                    <div class="text-[11px] text-gray-400">
                       {{ row.location?.type }}
                     </div>
                   </td>
                   <td class="py-2 px-2.5 text-center whitespace-nowrap">
                     <span
-                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
                       :class="row.condition === 'GOOD' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
                     >
                       {{ row.condition === 'GOOD' ? 'BAIK' : 'RUSAK' }}
@@ -1572,6 +1572,7 @@ import {
 } from '@/features/reporting/utils/reportCsvDownload';
 import { buildBeritaAcaraHtml } from '../utils/print_berita_acara';
 import BrReconciliationModal from '../components/BrReconciliationModal.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const authStore = useAuthStore();
 
@@ -1597,6 +1598,16 @@ const modalPendingDocs = ref([]);
 const showCloseModal = ref(false);
 const showReopenModal = ref(false);
 const showSnapshotModal = ref(false);
+
+useEscapeKey(showCloseModal, () => {
+  if (!actionLoading.value) showCloseModal.value = false;
+});
+useEscapeKey(showReopenModal, () => {
+  if (!actionLoading.value) showReopenModal.value = false;
+});
+useEscapeKey(showSnapshotModal, () => {
+  showSnapshotModal.value = false;
+});
 const showBrReconcileModal = ref(false);
 const brReconcilePeriod = ref(null);
 

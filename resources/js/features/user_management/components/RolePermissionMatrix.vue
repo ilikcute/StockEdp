@@ -16,7 +16,7 @@
                 </h3>
                 <span
                   :class="[
-                    'inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-mono font-semibold ring-1 ring-inset',
+                    'inline-flex items-center px-1.5 py-0.2 rounded-full text-[11px] font-mono font-semibold ring-1 ring-inset',
                     role.code === 'ADMIN'
                       ? 'bg-purple-50 text-purple-700 ring-purple-600/20'
                       : role.code === 'INVENTORY_SUPERVISOR'
@@ -288,7 +288,7 @@
                       v-for="role in rolesWithPermission(perm.code)"
                       :key="role.id"
                       :class="[
-                        'inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-semibold',
+                        'inline-flex items-center px-1.5 py-0.2 rounded text-[11px] font-semibold',
                         role.code === 'ADMIN'
                           ? 'bg-purple-100 text-purple-800'
                           : role.code === 'INVENTORY_SUPERVISOR'

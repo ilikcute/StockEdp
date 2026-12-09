@@ -38,7 +38,7 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
 
         $targetLocationIds = $locationId !== null ? [$locationId] : $allowedLocationIds;
 
-        // 1. Low Stock Count - Exact parity with ReportingRepository
+        // Low Stock Count - Exact parity with ReportingRepository
         if ($locationId !== null) {
             $lowStockCount = DB::table('products')
                 ->leftJoin('inventory_balances', function ($join) use ($locationId) {
@@ -67,20 +67,17 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
                 ->count();
         }
 
-        // 2. Out of Stock Count (GOOD usable balances = 0.0000)
         $outOfStockCount = InventoryBalance::query()
             ->whereIn('location_id', $targetLocationIds)
             ->where('condition', StockCondition::GOOD->value)
             ->where('quantity', '=', '0.0000')
             ->count();
 
-        // 3. Active Opname Count (IN_PROGRESS or COUNTED)
         $activeOpnameCount = StockOpname::query()
             ->whereIn('location_id', $targetLocationIds)
             ->whereIn('status', [OpnameStatus::IN_PROGRESS->value, OpnameStatus::COUNTED->value])
             ->count();
 
-        // 4. Frozen Location Count
         $frozenLocationCount = DB::table('inventory_location_locks')
             ->whereIn('location_id', $targetLocationIds)
             ->where('is_frozen', true)
@@ -192,7 +189,6 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
         $startDateTime = CarbonImmutable::parse($dateFrom, 'Asia/Jakarta')->startOfDay();
         $endNextDateTime = CarbonImmutable::parse($dateTo, 'Asia/Jakarta')->addDay()->startOfDay();
 
-        // 1. Receipt
         $receiptQuery = StockMovement::query()
             ->whereIn('stock_movements.location_id', $targetLocationIds)
             ->whereIn('stock_movements.movement_type', [
@@ -213,7 +209,6 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
             ')
             ->first();
 
-        // 2. Issue
         $issueQuery = StockMovement::query()
             ->whereIn('stock_movements.location_id', $targetLocationIds)
             ->where('stock_movements.movement_type', MovementType::ISSUE->value)
@@ -231,7 +226,6 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
             ')
             ->first();
 
-        // 3. Transfer
         $transferQuery = StockTransfer::query()
             ->where('stock_transfers.status', TransferStatus::RECEIVED->value)
             ->where('stock_transfers.received_at', '>=', $startDateTime)
@@ -252,7 +246,6 @@ class OperationalDashboardRepository implements OperationalDashboardRepositoryIn
             ')
             ->first();
 
-        // 4. Movement
         $movementQuery = StockMovement::query()
             ->whereIn('stock_movements.location_id', $targetLocationIds)
             ->where('stock_movements.created_at', '>=', $startDateTime)

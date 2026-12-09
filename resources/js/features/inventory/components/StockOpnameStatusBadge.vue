@@ -1,6 +1,6 @@
 <template>
   <span
-    class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+    class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
     :class="badgeClass"
   >
     {{ label }}

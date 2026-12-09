@@ -529,7 +529,6 @@ class ReportingRepository implements ReportingRepositoryInterface
     }
 
     // ==========================================
-    // 1. STOCK RECEIPT REPORT
     // ==========================================
     public function getPaginatedStockReceiptReport(
         array $allowedLocationIds,
@@ -663,7 +662,6 @@ class ReportingRepository implements ReportingRepositoryInterface
     }
 
     // ==========================================
-    // 2. STOCK ISSUE REPORT
     // ==========================================
     public function getPaginatedStockIssueReport(
         array $allowedLocationIds,
@@ -787,7 +785,6 @@ class ReportingRepository implements ReportingRepositoryInterface
     }
 
     // ==========================================
-    // 3. STOCK TRANSFER REPORT
     // ==========================================
     public function getPaginatedStockTransferReport(
         array $allowedLocationIds,
@@ -948,7 +945,6 @@ class ReportingRepository implements ReportingRepositoryInterface
     }
 
     // ==========================================
-    // 4. STOCK ADJUSTMENT REPORT
     // ==========================================
     public function getPaginatedStockAdjustmentReport(
         array $allowedLocationIds,
@@ -1080,7 +1076,6 @@ class ReportingRepository implements ReportingRepositoryInterface
     }
 
     // ==========================================
-    // 5. STOCK OPNAME REPORT
     // ==========================================
     public function getPaginatedStockOpnameReport(
         array $allowedLocationIds,

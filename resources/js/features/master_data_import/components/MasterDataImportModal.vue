@@ -1,6 +1,8 @@
 <template>
   <div
     v-if="show"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
     @click.self="handleClose"
   >
@@ -123,6 +125,7 @@
 
 <script setup>
 import { ref, watch } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 import { useMasterDataImport } from '../composables/use_master_data_import';
 import MasterDataImportInstructions from './MasterDataImportInstructions.vue';
 import MasterDataImportUploader from './MasterDataImportUploader.vue';
@@ -185,4 +188,6 @@ function handleClose() {
   if (isCommitting.value || isValidating.value) return;
   emit('close');
 }
+
+useEscapeKey(() => props.show, handleClose);
 </script>

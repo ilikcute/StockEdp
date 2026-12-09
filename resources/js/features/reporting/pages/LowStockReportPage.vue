@@ -660,7 +660,6 @@ const changePage = (page) => {
 };
 
 const resolveInitialLocation = () => {
-    // 1. From route query
     if (route.query.location_id) {
         const found = masterStore.locations.find(l => String(l.id) === String(route.query.location_id));
         if (found) {
@@ -668,7 +667,6 @@ const resolveInitialLocation = () => {
         }
     }
 
-    // 2. Default to ADM location
     const adm = masterStore.locations.find(l =>
         (l.code && l.code.toUpperCase() === 'ADM') ||
         (l.name && l.name.toUpperCase().includes('ADM'))
@@ -677,7 +675,6 @@ const resolveInitialLocation = () => {
         return String(adm.id);
     }
 
-    // 3. Fallback to first available location
     if (masterStore.locations.length > 0) {
         return String(masterStore.locations[0].id);
     }
@@ -698,20 +695,3 @@ onMounted(async () => {
     }
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

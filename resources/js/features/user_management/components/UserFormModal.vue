@@ -1,6 +1,8 @@
 <template>
   <div
     v-if="isOpen"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4"
     @click.self="$emit('close')"
   >
@@ -63,7 +65,6 @@
         @submit.prevent="handleSubmit"
       >
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- 1. Nama Lengkap -->
           <div class="sm:col-span-2">
             <label
               for="form-name"
@@ -87,7 +88,6 @@
             </p>
           </div>
 
-          <!-- 2. Username -->
           <div>
             <label
               for="form-username"
@@ -111,7 +111,6 @@
             </p>
           </div>
 
-          <!-- 3. Email -->
           <div>
             <label
               for="form-email"
@@ -135,7 +134,6 @@
             </p>
           </div>
 
-          <!-- 4. Password -->
           <div class="sm:col-span-2">
             <label
               for="form-password"
@@ -168,7 +166,6 @@
           </div>
         </div>
 
-        <!-- 5. Penugasan Peran (Roles) -->
         <div class="pt-2">
           <label class="block text-xs font-semibold text-gray-700 mb-2">
             Peran Pengguna (Role) <span class="text-rose-500">*</span>
@@ -208,7 +205,6 @@
           </p>
         </div>
 
-        <!-- 6. Penugasan Lokasi Gudang -->
         <div class="pt-2">
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-xs font-semibold text-gray-700">
@@ -237,7 +233,6 @@
           </div>
         </div>
 
-        <!-- 7. Status Aktif Toggle -->
         <div class="pt-2 flex items-center justify-between border-t border-gray-100">
           <div>
             <div class="text-xs font-semibold text-gray-900">
@@ -302,6 +297,7 @@
 
 <script setup>
 import { reactive, watch, computed } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
   isOpen: {
@@ -335,6 +331,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close', 'save']);
+
+useEscapeKey(() => props.isOpen, () => {
+  if (!props.saving) emit('close');
+});
 
 const isEditing = computed(() => !!props.user?.id);
 

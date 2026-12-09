@@ -85,12 +85,17 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
-defineProps({
+const props = defineProps({
     loading: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['confirm', 'cancel']);
+
+useEscapeKey(true, () => {
+    if (!props.loading) emit('cancel');
+});
 
 const reason = ref('');
 const error = ref('');

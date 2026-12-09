@@ -24,14 +24,12 @@ class PostStockAdjustmentAction
     public function execute(StockAdjustment $adjustment, int $userId): StockAdjustment
     {
         return DB::transaction(function () use ($adjustment, $userId) {
-            // 1. Lock StockAdjustment header
             $lockedAdjustment = StockAdjustment::where('id', $adjustment->id)->lockForUpdate()->first();
 
             if (! $lockedAdjustment) {
                 throw new DomainException('Dokumen adjustment tidak ditemukan.', 404);
             }
 
-            // 2. Baca ulang status, pastikan DRAFT
             if ($lockedAdjustment->isPosted()) {
                 throw new DomainException('Dokumen adjustment sudah diposting sebelumnya.', 409);
             }
@@ -45,37 +43,32 @@ class PostStockAdjustmentAction
                 'memposting Penyesuaian Stok (Stock Adjustment)'
             );
 
-            // 3. Maker-Checker check: created_by wajib berbeda dengan posted_by
+            // Maker-Checker check: created_by wajib berbeda dengan posted_by
             if ($lockedAdjustment->created_by === $userId) {
                 throw new DomainException('Pembuat adjustment tidak boleh mem-posting dokumen miliknya sendiri (maker-checker violation).', 403);
             }
 
-            // 4. Validasi Location access
             $user = User::find($userId);
             if ($user && ! $user->hasRole(RoleCode::ADMIN) && ! in_array($lockedAdjustment->location_id, $user->getAllowedLocationIds(), true)) {
                 throw new DomainException('Pengguna tidak memiliki akses ke lokasi dokumen ini.', 403);
             }
 
-            // 5. Load items & pastikan tidak kosong
             $lockedAdjustment->load('items');
             if ($lockedAdjustment->items->isEmpty()) {
                 throw new DomainException('Dokumen adjustment tidak memiliki item.', 422);
             }
 
-            // 6. Validasi Location aktif
             $location = Location::where('id', $lockedAdjustment->location_id)->where('is_active', true)->first();
             if (! $location) {
                 throw new DomainException('Lokasi penyesuaian sudah tidak aktif.', 422);
             }
 
-            // 7. Validasi Product aktif (batch)
             $productIds = $lockedAdjustment->items->pluck('product_id')->unique()->toArray();
             $activeProductsCount = Product::whereIn('id', $productIds)->where('is_active', true)->count();
             if ($activeProductsCount !== count($productIds)) {
                 throw new DomainException('Satu atau lebih produk dalam dokumen ini sudah tidak aktif.', 422);
             }
 
-            // 8. Validasi reason & direction compatibility
             $reasonEnum = $lockedAdjustment->reason_code;
             if ($reasonEnum && ! $reasonEnum->isCompatibleWith($lockedAdjustment->direction)) {
                 throw new DomainException("Alasan adjustment '{$reasonEnum->label()}' tidak kompatibel dengan arah {$lockedAdjustment->direction}.", 422);
@@ -85,7 +78,6 @@ class PostStockAdjustmentAction
                 throw new DomainException('Catatan wajib diisi jika alasan penyesuaian adalah Lain-lain.', 422);
             }
 
-            // 9. Determine movement type
             $movementType = $lockedAdjustment->direction === 'INCREASE'
                 ? MovementType::ADJUSTMENT_IN
                 : MovementType::ADJUSTMENT_OUT;

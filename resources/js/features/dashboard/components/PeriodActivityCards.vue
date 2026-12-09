@@ -32,8 +32,8 @@
         <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Penerimaan Posting</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-emerald-100/80 text-emerald-800">
+              <span class="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">Penerimaan Posting</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded font-medium bg-emerald-100/80 text-emerald-800">
                 {{ data.receipt_item_count || 0 }} Item
               </span>
             </div>
@@ -48,11 +48,11 @@
 
           <div class="mt-2 pt-1.5 border-t border-emerald-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
-              <span class="text-gray-500 block text-[10px]">Total Qty:</span>
+              <span class="text-gray-500 block text-[11px]">Total Qty:</span>
               <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.receipt_total_quantity) }}</span>
             </div>
             <div class="text-right">
-              <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
+              <span class="text-gray-500 block text-[11px]">Total Nilai:</span>
               <span
                 class="font-semibold text-emerald-700 truncate block tabular-nums"
                 :title="formatRupiah(data.receipt_total_amount)"
@@ -65,8 +65,8 @@
         <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-amber-800 uppercase tracking-wider">Pengeluaran Posting</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-amber-100/80 text-amber-800">
+              <span class="text-[11px] font-semibold text-amber-800 uppercase tracking-wider">Pengeluaran Posting</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded font-medium bg-amber-100/80 text-amber-800">
                 {{ data.issue_item_count || 0 }} Item
               </span>
             </div>
@@ -81,11 +81,11 @@
 
           <div class="mt-2 pt-1.5 border-t border-amber-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
-              <span class="text-gray-500 block text-[10px]">Total Qty:</span>
+              <span class="text-gray-500 block text-[11px]">Total Qty:</span>
               <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.issue_total_quantity) }}</span>
             </div>
             <div class="text-right">
-              <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
+              <span class="text-gray-500 block text-[11px]">Total Nilai:</span>
               <span
                 class="font-semibold text-amber-700 truncate block tabular-nums"
                 :title="formatRupiah(data.issue_total_amount)"
@@ -98,8 +98,8 @@
         <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-blue-800 uppercase tracking-wider">Transfer Selesai</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-blue-100/80 text-blue-800">
+              <span class="text-[11px] font-semibold text-blue-800 uppercase tracking-wider">Transfer Selesai</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded font-medium bg-blue-100/80 text-blue-800">
                 {{ data.transfer_item_count || 0 }} Item
               </span>
             </div>
@@ -114,11 +114,11 @@
 
           <div class="mt-2 pt-1.5 border-t border-blue-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
-              <span class="text-gray-500 block text-[10px]">Total Qty:</span>
+              <span class="text-gray-500 block text-[11px]">Total Qty:</span>
               <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.transfer_total_quantity) }}</span>
             </div>
             <div class="text-right">
-              <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
+              <span class="text-gray-500 block text-[11px]">Total Nilai:</span>
               <span
                 class="font-semibold text-blue-700 truncate block tabular-nums"
                 :title="formatRupiah(data.transfer_total_amount)"
@@ -131,8 +131,8 @@
         <div class="bg-purple-50/60 border border-purple-200/80 rounded-2xl p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-purple-800 uppercase tracking-wider">Total Movement</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-purple-100/80 text-purple-800">
+              <span class="text-[11px] font-semibold text-purple-800 uppercase tracking-wider">Total Movement</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded font-medium bg-purple-100/80 text-purple-800">
                 {{ data.movement_item_count || 0 }} Item
               </span>
             </div>
@@ -147,11 +147,11 @@
 
           <div class="mt-2 pt-1.5 border-t border-purple-200/70 grid grid-cols-2 gap-1 text-[11px]">
             <div>
-              <span class="text-gray-500 block text-[10px]">Total Qty:</span>
+              <span class="text-gray-500 block text-[11px]">Total Qty:</span>
               <span class="font-semibold text-gray-900 tabular-nums">{{ formatQuantity(data.movement_total_quantity) }}</span>
             </div>
             <div class="text-right">
-              <span class="text-gray-500 block text-[10px]">Total Nilai:</span>
+              <span class="text-gray-500 block text-[11px]">Total Nilai:</span>
               <span
                 class="font-semibold text-purple-700 truncate block tabular-nums"
                 :title="formatRupiah(data.movement_total_amount)"

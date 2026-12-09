@@ -78,10 +78,8 @@ export const useAuthStore = defineStore('auth', {
             this.validationErrors = {};
 
             try {
-                // 1. Ambil CSRF cookie terlebih dahulu
                 await authApi.getCsrfCookie();
 
-                // 2. Kirim kredensial login
                 const response = await authApi.login(credentials);
 
                 if (response.data?.success) {

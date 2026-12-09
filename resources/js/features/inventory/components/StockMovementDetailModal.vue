@@ -10,6 +10,8 @@
     >
       <div
         v-if="modelValue"
+        role="dialog"
+        aria-modal="true"
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-xs"
         @click.self="$emit('update:modelValue', false)"
       >
@@ -183,7 +185,7 @@
               <div class="bg-indigo-50/40 border border-indigo-100 rounded-lg p-2.5">
                 <div class="text-[10px] font-bold text-indigo-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                   <span>Perubahan Stok Fisik</span>
-                  <span class="text-[9px] font-normal text-indigo-500">Unit: Satuan Standar</span>
+                  <span class="text-[11px] font-normal text-indigo-500">Unit: Satuan Standar</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 items-center text-center bg-white/80 rounded-md border border-indigo-100/60 p-2">
                   <!-- Sebelum -->
@@ -280,14 +282,17 @@
 
 <script setup>
 import { formatRupiah, formatQuantity, formatTimestamp } from '@/shared/utils/formatters.js';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
-defineProps({
+const props = defineProps({
   modelValue: { type: Boolean, default: false },
   movement: { type: Object, default: null },
   loading: { type: Boolean, default: false },
 });
 
-defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue']);
+
+useEscapeKey(() => props.modelValue, () => emit('update:modelValue', false));
 
 const formatMovementType = (type) => {
   const map = {
@@ -337,20 +342,3 @@ const getBadgeClass = (type) => {
 
 const isInbound = (type) => ['RECEIPT', 'RECEIPT_GA', 'TRANSFER_IN', 'REPLACEMENT_PULL', 'RETURN_TO_WAREHOUSE', 'ADJUSTMENT_IN', 'OPNAME_IN'].includes(type);
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 4px;
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

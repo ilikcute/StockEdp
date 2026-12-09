@@ -282,7 +282,7 @@
                   <span class="font-medium text-gray-900 leading-tight">{{ item.product?.name || item.product_name || '-' }}</span>
                   <span
                     v-if="item.is_unexpected"
-                    class="ml-1 inline-flex items-center rounded px-1 py-0.2 text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"
+                    class="ml-1 inline-flex items-center rounded px-1 py-0.2 text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"
                   >
                     Tak Terduga
                   </span>
@@ -322,13 +322,13 @@
                   <td class="py-1.5 px-2 text-[11px] text-center whitespace-nowrap">
                     <span
                       v-if="item.is_counted"
-                      class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200"
                     >
                       ✓ Sudah Dihitung
                     </span>
                     <span
                       v-else
-                      class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 border border-gray-200"
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 border border-gray-200"
                     >
                       Belum
                     </span>
@@ -516,20 +516,3 @@ onMounted(() => {
     store.fetchOpname(route.params.id);
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

@@ -48,6 +48,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useSupplierStore } from '../stores/use_supplier_store';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 
 const props = defineProps({
     isOpen: { type: Boolean, required: true },
@@ -71,4 +72,6 @@ const handleConfirm = async () => {
 const onCancel = () => {
     if (!store.isLoading) emit('close');
 };
+
+useEscapeKey(() => props.isOpen, onCancel);
 </script>

@@ -1,6 +1,8 @@
 <template>
   <div
     v-if="show"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-gray-900/60 backdrop-blur-xs"
   >
     <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-7xl w-full h-[92vh] flex flex-col overflow-hidden">
@@ -14,7 +16,7 @@
             </span>
             <span
               v-if="activeReconciliation"
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+              class="px-2 py-0.5 rounded-full text-[11px] font-bold"
               :class="reconciliationStatusBadgeClass(activeReconciliation)"
             >
               {{ reconciliationStatusLabel(activeReconciliation) }}
@@ -80,7 +82,7 @@
             <label class="font-semibold text-gray-700">Riwayat Tersimpan:</label>
             <select
               v-model="selectedReconciliationId"
-              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-hidden min-w-64"
+              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-w-64"
               :disabled="historyLoading || historyList.length === 0"
               @change="fetchDetail(1)"
             >
@@ -125,7 +127,7 @@
               v-model="uploadNotes"
               type="text"
               placeholder="Catatan (opsional)..."
-              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-hidden w-40"
+              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-40"
             >
             <button
               type="button"
@@ -182,7 +184,7 @@
       >
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div class="rounded-xl border border-gray-200 p-2.5 bg-gray-50/50">
-            <div class="text-[10px] font-semibold uppercase text-gray-500">
+            <div class="text-[11px] font-semibold uppercase text-gray-500">
               Saldo Akhir: PDF vs StockEdp (GOOD)
             </div>
             <div class="mt-1 flex items-baseline justify-between gap-2">
@@ -203,7 +205,7 @@
           </div>
 
           <div class="rounded-xl border border-rose-200 p-2.5 bg-rose-50/40">
-            <div class="text-[10px] font-semibold uppercase text-rose-700">
+            <div class="text-[11px] font-semibold uppercase text-rose-700">
               Selisih Qty & Unpaired
             </div>
             <div class="mt-1 flex items-center gap-3 text-xs font-bold text-rose-800">
@@ -216,7 +218,7 @@
           </div>
 
           <div class="rounded-xl border border-amber-200 p-2.5 bg-amber-50/40">
-            <div class="text-[10px] font-semibold uppercase text-amber-700">
+            <div class="text-[11px] font-semibold uppercase text-amber-700">
               Beda Harga Saja (Qty Match)
             </div>
             <div class="mt-1 text-sm font-bold text-amber-800">
@@ -228,7 +230,7 @@
           </div>
 
           <div class="rounded-xl border border-emerald-200 p-2.5 bg-emerald-50/40">
-            <div class="text-[10px] font-semibold uppercase text-emerald-700">
+            <div class="text-[11px] font-semibold uppercase text-emerald-700">
               Cocok (Match) & Cakupan PDF
             </div>
             <div class="mt-1 text-sm font-bold text-emerald-800">
@@ -260,7 +262,7 @@
               v-model="searchTerm"
               type="text"
               placeholder="Cari PLU / SKU / Nama..."
-              class="rounded-lg border border-gray-200 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-hidden w-52"
+              class="rounded-lg border border-gray-200 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-52"
               @input="debouncedFetchDetail"
             >
 
@@ -367,13 +369,13 @@
                   <span v-if="row.sku && row.sku !== row.plu">SKU: {{ row.sku }}</span>
                   <span
                     v-if="!row.product_exists_in_master"
-                    class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-sans text-[10px] font-semibold"
+                    class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-sans text-[11px] font-semibold"
                   >
                     Belum di Master
                   </span>
                   <span
                     v-if="row.price_synced_at"
-                    class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-sans text-[10px] font-semibold"
+                    class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-sans text-[11px] font-semibold"
                   >
                     Harga Disinkron
                   </span>
@@ -383,14 +385,14 @@
               <td class="py-2 px-2.5 text-center align-top whitespace-nowrap">
                 <div class="inline-flex flex-col items-center gap-1">
                   <span
-                    class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold"
                     :class="itemBadgeClass(row.match_status)"
                   >
                     {{ itemStatusLabel(row.match_status) }}
                   </span>
                   <button
                     type="button"
-                    class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                    class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
                     @click="openTraceModal(row)"
                   >
                     Trace Histori
@@ -406,7 +408,7 @@
                   {{ formatQuantity(row.pdf_adjustment_qty) }} /
                   <strong class="text-gray-950">{{ formatQuantity(row.pdf_closing_qty) }}</strong>
                 </div>
-                <div class="text-[10px] text-gray-500 mt-0.5">
+                <div class="text-[11px] text-gray-500 mt-0.5">
                   Akhir: <strong>{{ formatRupiah(row.pdf_closing_rp) }}</strong> &bull; Avg @{{ formatRupiah(row.pdf_unit_price) }}
                 </div>
               </td>
@@ -419,7 +421,7 @@
                   {{ formatQuantity(row.sys_adjustment_qty) }} /
                   <strong class="text-gray-950">{{ formatQuantity(row.sys_closing_qty) }}</strong>
                 </div>
-                <div class="text-[10px] text-gray-500 mt-0.5">
+                <div class="text-[11px] text-gray-500 mt-0.5">
                   Akhir: <strong>{{ formatRupiah(row.sys_closing_rp) }}</strong> &bull; Master @{{ formatRupiah(row.sys_unit_price) }}
                 </div>
               </td>
@@ -486,6 +488,7 @@ import { ref, computed, watch } from 'vue';
 import { monthEndApi } from '../api/month_end_api';
 import { formatRupiah, formatQuantity, formatTimestamp } from '@/shared/utils/formatters';
 import BaseTableEmpty from '@/shared/components/BaseTableEmpty.vue';
+import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 import BrItemTraceModal from './BrItemTraceModal.vue';
 import {
   extractCsvFilename,
@@ -493,6 +496,16 @@ import {
   normalizeCsvExportError,
   validateCsvExportResponse,
 } from '@/features/reporting/utils/reportCsvDownload';
+import {
+  RECONCILIATION_STATUS_TABS as statusTabs,
+  reconciliationStatusLabel,
+  reconciliationStatusBadgeClass,
+  itemStatusLabel,
+  itemBadgeClass,
+  isRowPriceSyncable as checkRowPriceSyncable,
+  formatSignedQty,
+  formatSignedRupiah,
+} from '../utils/reconciliation_formatters';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -507,6 +520,10 @@ const detailLoading = ref(false);
 const uploading = ref(false);
 const exportLoading = ref(false);
 const syncingPrices = ref(false);
+
+useEscapeKey(() => props.show, () => {
+  if (!uploading.value && !syncingPrices.value) emit('close');
+});
 
 const historyList = ref([]);
 const selectedReconciliationId = ref('');
@@ -529,16 +546,6 @@ const modalFeedback = ref('');
 const modalFeedbackType = ref('success');
 const showTraceModal = ref(false);
 const traceTargetItem = ref(null);
-
-const statusTabs = [
-  { value: 'ALL', label: 'Semua Aktif' },
-  { value: 'DISCREPANCY', label: 'Semua Selisih' },
-  { value: 'QTY_DIFF', label: 'Selisih Qty' },
-  { value: 'PRICE_DIFF_ONLY', label: 'Beda Harga Saja' },
-  { value: 'ONLY_IN_PDF', label: 'Hanya di PDF' },
-  { value: 'ONLY_IN_STOCKEDP', label: 'Hanya di StockEdp' },
-  { value: 'MATCH', label: 'Match' },
-];
 
 const summaryData = computed(() => activeReconciliation.value?.summary || {});
 const summaryCounts = computed(() => summaryData.value?.counts || {});
@@ -733,12 +740,7 @@ function debouncedFetchDetail() {
 }
 
 function isRowPriceSyncable(row) {
-  return Boolean(
-    row.product_id &&
-    Number(row.pdf_unit_price || 0) > 0 &&
-    Math.abs(Number(row.pdf_unit_price || 0) - Number(row.sys_unit_price || 0)) >= 0.01 &&
-    !activeReconciliation.value?.is_stale
-  );
+  return checkRowPriceSyncable(row, { isStale: Boolean(activeReconciliation.value?.is_stale) });
 }
 
 function toggleSelectAllOnPage(e) {
@@ -757,63 +759,5 @@ function openTraceModal(row) {
 function setModalFeedback(message, type = 'success') {
   modalFeedback.value = message;
   modalFeedbackType.value = type;
-}
-
-function reconciliationStatusLabel(rec) {
-  if (rec?.is_stale || rec?.status === 'STALE') return 'Perlu Rekonsil Ulang';
-  if (rec?.status === 'MATCHED') return 'Match';
-  return 'Ada Selisih';
-}
-
-function reconciliationStatusBadgeClass(rec) {
-  if (rec?.is_stale || rec?.status === 'STALE') return 'bg-gray-200 text-gray-700';
-  if (rec?.status === 'MATCHED') return 'bg-emerald-100 text-emerald-700';
-  return 'bg-amber-100 text-amber-800';
-}
-
-function itemStatusLabel(status) {
-  switch (status) {
-    case 'MATCH':
-      return 'Match';
-    case 'PRICE_DIFF_ONLY':
-      return 'Beda Harga';
-    case 'QTY_DIFF':
-      return 'Selisih Qty';
-    case 'ONLY_IN_PDF':
-      return 'Hanya di PDF';
-    case 'ONLY_IN_STOCKEDP':
-      return 'Hanya di StockEdp';
-    default:
-      return status;
-  }
-}
-
-function itemBadgeClass(status) {
-  switch (status) {
-    case 'MATCH':
-      return 'bg-emerald-100 text-emerald-700';
-    case 'PRICE_DIFF_ONLY':
-      return 'bg-amber-100 text-amber-800';
-    case 'QTY_DIFF':
-      return 'bg-rose-100 text-rose-700';
-    case 'ONLY_IN_PDF':
-      return 'bg-orange-100 text-orange-800';
-    case 'ONLY_IN_STOCKEDP':
-      return 'bg-purple-100 text-purple-800';
-    default:
-      return 'bg-gray-100 text-gray-700';
-  }
-}
-
-function formatSignedQty(val) {
-  const num = Number(val || 0);
-  if (num > 0) return `+${formatQuantity(num)}`;
-  return formatQuantity(num);
-}
-
-function formatSignedRupiah(val) {
-  const num = Number(val || 0);
-  if (num > 0) return `+${formatRupiah(num)}`;
-  return formatRupiah(num);
 }
 </script>

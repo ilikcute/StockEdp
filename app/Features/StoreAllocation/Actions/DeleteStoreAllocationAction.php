@@ -46,7 +46,7 @@ class DeleteStoreAllocationAction
             $lockedAllocation->loadMissing(['items', 'store', 'location', 'technician']);
             $allocation = $lockedAllocation;
 
-            // 1. Rollback Stock Balances & Product Serials for each item in deterministic product order
+            // Rollback Stock Balances & Product Serials for each item in deterministic product order
             foreach ($allocation->items->sortBy('product_id') as $item) {
                 // A. Revert installed GOOD units: add quantity back to technician location
                 if (bccomp((string) $item->quantity, '0', 4) > 0) {
@@ -131,12 +131,10 @@ class DeleteStoreAllocationAction
                 }
             }
 
-            // 2. Delete Stock Movements
             StockMovement::where('reference_type', StoreAllocation::class)
                 ->where('reference_id', $allocation->id)
                 ->delete();
 
-            // 3. Log Audit
             try {
                 app(ActivityLogger::class)->record(
                     module: 'store_allocations',
@@ -155,7 +153,6 @@ class DeleteStoreAllocationAction
                 report($e);
             }
 
-            // 4. Delete items and document
             $allocation->items()->delete();
             $allocation->delete();
         });

@@ -5,10 +5,8 @@
  */
 
 export const KNOWN_SUBGROUP_LABELS = {
-    // 1. Menu Utama
     dashboard: 'Dashboard Operasional',
 
-    // 2. Master Data
     products: 'Master Produk',
     categories: 'Master Kategori',
     units: 'Master Satuan',
@@ -17,7 +15,6 @@ export const KNOWN_SUBGROUP_LABELS = {
     stores: 'Master Toko',
     departments: 'Master Departemen',
 
-    // 3. Transaksi Persediaan
     inventory: 'Saldo & Riwayat Pergerakan',
     store_allocations: 'Alokasi Penggantian Toko',
     product_serials: 'Pelacakan Serial Number',
@@ -30,10 +27,8 @@ export const KNOWN_SUBGROUP_LABELS = {
     daily_reconciliation: 'Rekonsiliasi Harian & LPP Sementara',
     month_end: 'Tutup Buku Bulanan (Month-End)',
 
-    // 4. Laporan
     reports: 'Laporan & Ekspor Persediaan',
 
-    // 5. Pengaturan
     users: 'Pengelolaan Pengguna & Hak Akses',
     audit_logs: 'Log Aktivitas Sistem (Audit Trail)',
 };
@@ -133,7 +128,6 @@ export function buildGroupedMenuSections(allPermissionsGrouped, searchQuery = ''
     const mappedGroupKeys = new Set();
     const resultSections = [];
 
-    // 1. Proses Section Standar yang telah terdefinisi sesuai Sidebar
     for (const sectionDef of SIDEBAR_MENU_SECTIONS) {
         const sectionSubgroups = [];
 
@@ -172,7 +166,7 @@ export function buildGroupedMenuSections(allPermissionsGrouped, searchQuery = ''
         }
     }
 
-    // 2. Dynamic Catch-All: Otomatis tangkap jika ada Fitur / Halaman Baru yang kodenya belum dipetakan
+    // Dynamic Catch-All: Otomatis tangkap jika ada Fitur / Halaman Baru yang kodenya belum dipetakan
     const unmappedKeys = Object.keys(allPermissionsGrouped).filter(
         (key) => !mappedGroupKeys.has(key)
     );

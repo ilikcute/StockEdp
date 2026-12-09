@@ -84,7 +84,7 @@
             />
           </svg>
           <span>{{ isSubmitting ? 'Menyimpan...' : 'Simpan Alokasi Toko' }}</span>
-          <kbd class="hidden sm:inline-block font-mono text-[9px] bg-indigo-700/90 text-indigo-100 px-1 py-0.2 rounded border border-indigo-400 font-bold">F9</kbd>
+          <kbd class="hidden sm:inline-block font-mono text-[10px] bg-indigo-700/90 text-indigo-100 px-1 py-0.2 rounded border border-indigo-400 font-bold">F9</kbd>
         </button>
       </div>
     </div>
@@ -348,7 +348,7 @@
                 </span>
                 <span
                   v-if="row.has_pull"
-                  class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200"
+                  class="px-1.5 py-0.2 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200"
                 >
                   + Tarik Rusak
                 </span>
@@ -378,7 +378,7 @@
                   >
                     <span class="text-gray-400">Saldo Teknisi:</span>
                     <span
-                      class="font-mono font-bold px-1 rounded text-[9px]"
+                      class="font-mono font-bold px-1 rounded text-[11px]"
                       :class="getTechnicianStockNumber(row.product_id) > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
                     >
                       {{ formatQuantity(getTechnicianStock(row.product_id)) }}

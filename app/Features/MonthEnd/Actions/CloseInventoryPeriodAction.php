@@ -83,7 +83,6 @@ class CloseInventoryPeriodAction
                     }
                 }
 
-                // 1. Buat atau update record InventoryPeriod
                 $period = $existingPeriod ?? new InventoryPeriod();
                 $period->period_key = $periodKey;
                 $period->year = $year;
@@ -96,7 +95,6 @@ class CloseInventoryPeriodAction
                 $period->notes = $notes;
                 $period->save();
 
-                // 2. Kumpulkan snapshot per produk, lokasi, dan kondisi
                 $this->generateSnapshots($period, $startDate, $endDate);
 
                 InventoryPeriodReconciliation::query()

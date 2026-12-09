@@ -152,7 +152,6 @@
               >-</span>
             </td>
 
-            <!-- 1. Produk -->
             <td class="py-1.5 px-2 text-[11px]">
               <div class="font-medium text-gray-900">
                 {{ item.product_name }}
@@ -168,34 +167,28 @@
               </div>
             </td>
 
-            <!-- 2. Stok Saat Ini -->
             <td class="py-1.5 px-2 text-right font-mono font-medium text-[11px] whitespace-nowrap">
               <span :class="item.priority === 'CRITICAL' ? 'text-rose-600 font-bold' : 'text-gray-900'">
                 {{ formatQuantity(item.on_hand_quantity) }}
               </span>
             </td>
 
-            <!-- 3. Stok Minimum -->
             <td class="py-1.5 px-2 text-right font-mono text-gray-500 text-[11px] whitespace-nowrap">
               {{ formatQuantity(item.minimum_stock) }}
             </td>
 
-            <!-- 4. Kekurangan Kotor (Gross Shortage) -->
             <td class="py-1.5 px-2 text-right font-mono font-medium text-amber-600 text-[11px] whitespace-nowrap">
               {{ formatQuantity(item.gross_shortage_quantity) }}
             </td>
 
-            <!-- 5. Inbound IN_TRANSIT -->
             <td class="py-1.5 px-2 text-right font-mono text-blue-600 text-[11px] whitespace-nowrap">
               {{ formatQuantity(item.pending_inbound_quantity) }}
             </td>
 
-            <!-- 6. Net Kebutuhan -->
             <td class="py-1.5 px-2 text-right font-mono font-bold text-indigo-600 text-[11px] whitespace-nowrap">
               {{ formatQuantity(item.net_replenishment_need) }}
             </td>
 
-            <!-- 7. Rekomendasi & Prioritas -->
             <td class="py-1.5 px-2 text-center whitespace-nowrap">
               <div class="flex flex-col items-center gap-0.5">
                 <ReplenishmentStatusBadge :type="item.recommendation_type" />
@@ -203,7 +196,6 @@
               </div>
             </td>
 
-            <!-- 8. Alokasi Sumber & Tindakan -->
             <td class="py-1.5 px-2 max-w-xs sm:max-w-sm text-[11px]">
               <!-- Inbound Covered -->
               <div
@@ -371,20 +363,3 @@ const handleBatchReview = () => {
   emit('review-transfer-items', reviewPayload);
 };
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

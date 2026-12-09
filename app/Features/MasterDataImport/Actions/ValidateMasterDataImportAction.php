@@ -39,7 +39,6 @@ class ValidateMasterDataImportAction
 
         $parsed = $this->reader->read($realPath);
 
-        // 1. Header validation
         $headerErrors = $this->validationService->validateHeaders($type, $parsed['headers']);
         if (! empty($headerErrors)) {
             return [
@@ -54,7 +53,6 @@ class ValidateMasterDataImportAction
             ];
         }
 
-        // 2. Row data validation
         $result = $this->validationService->validate($type, $parsed['rows']);
 
         return [

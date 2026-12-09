@@ -89,13 +89,12 @@
             :key="user.id"
             class="hover:bg-gray-50/80 transition-colors align-top"
           >
-            <!-- 1. Pengguna (Nama, Username, Email) -->
             <td class="py-1.5 px-2 whitespace-nowrap">
               <div class="font-medium text-gray-900 flex items-center gap-1.5 text-[11px] leading-tight">
                 <span>{{ user.name }}</span>
                 <span
                   v-if="currentUserId === user.id"
-                  class="inline-flex items-center px-1 py-0.2 rounded text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                  class="inline-flex items-center px-1 py-0.2 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"
                 >
                   Anda
                 </span>
@@ -108,13 +107,12 @@
               </div>
             </td>
 
-            <!-- 2. Peran (Role) -->
             <td class="py-1.5 px-2 whitespace-nowrap">
               <div class="flex flex-wrap gap-1">
                 <span
                   v-for="role in user.roles"
                   :key="role.id"
-                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                   :class="[
                     role.code === 'ADMIN'
                       ? 'bg-purple-50 text-purple-700 border border-purple-200'
@@ -134,7 +132,6 @@
               </div>
             </td>
 
-            <!-- 3. Akses Lokasi Gudang -->
             <td class="py-1.5 px-2 whitespace-nowrap">
               <div
                 v-if="user.locations && user.locations.length > 0"
@@ -143,7 +140,7 @@
                 <span
                   v-for="loc in user.locations"
                   :key="loc.id"
-                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] bg-gray-100 text-gray-700 font-mono border border-gray-200"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] bg-gray-100 text-gray-700 font-mono border border-gray-200"
                 >
                   {{ loc.code }}
                 </span>
@@ -156,7 +153,6 @@
               </span>
             </td>
 
-            <!-- 4. Terakhir Login -->
             <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
               <div v-if="user.last_login_at">
                 {{ formatDateTime(user.last_login_at) }}
@@ -169,10 +165,9 @@
               </span>
             </td>
 
-            <!-- 5. Status Aktif -->
             <td class="py-1.5 px-2 text-center whitespace-nowrap">
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="user.is_active
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                   : 'bg-gray-100 text-gray-600 border border-gray-200'"
@@ -181,7 +176,6 @@
               </span>
             </td>
 
-            <!-- 6. Tindakan -->
             <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px]">
               <div class="flex items-center justify-end gap-1.5">
                 <button
@@ -256,20 +250,3 @@ const formatDateTime = (isoString) => {
   }
 };
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

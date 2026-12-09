@@ -85,7 +85,6 @@
 
       <!-- Navigation Content (Scrollable) -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 text-xs font-medium custom-scrollbar">
-        <!-- 1. Main Menu Section -->
         <div>
           <div
             v-if="!isCollapsed"
@@ -122,7 +121,6 @@
           </div>
         </div>
 
-        <!-- 2. Persediaan Section (Accordion) -->
         <div v-if="hasInventoryPermission">
           <button
             v-if="!isCollapsed"
@@ -300,7 +298,6 @@
           </div>
         </div>
 
-        <!-- 3. Laporan Section (Accordion) -->
         <div v-if="hasReportPermission">
           <button
             v-if="!isCollapsed"
@@ -340,7 +337,7 @@
                 v-if="!isCollapsed"
                 type="button"
                 :aria-expanded="openReportSubgroup === 'inventory'"
-                class="flex items-center justify-between w-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+                class="flex items-center justify-between w-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-300/60 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
                 @click="toggleReportSubgroup('inventory')"
               >
                 <span class="group-hover:text-white transition-colors">Saldo &amp; Analisis</span>
@@ -408,7 +405,7 @@
                 v-if="!isCollapsed"
                 type="button"
                 :aria-expanded="openReportSubgroup === 'transaction'"
-                class="flex items-center justify-between w-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-indigo-300/60 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
+                class="flex items-center justify-between w-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-300/60 cursor-pointer select-none group rounded-lg hover:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400"
                 @click="toggleReportSubgroup('transaction')"
               >
                 <span class="group-hover:text-white transition-colors">Laporan Transaksi</span>
@@ -469,7 +466,6 @@
           </div>
         </div>
 
-        <!-- 4. Master Data Section (Accordion) -->
         <div v-if="hasMasterPermission">
           <button
             v-if="!isCollapsed"
@@ -611,7 +607,6 @@
           </div>
         </div>
 
-        <!-- 5. Administrasi & Sistem Section (Accordion) -->
         <div v-if="hasAdminPermission">
           <button
             v-if="!isCollapsed"
@@ -732,7 +727,6 @@
           </div>
         </div>
 
-        <!-- 6. User Account Section -->
         <div>
           <div
             v-if="!isCollapsed"
@@ -777,12 +771,12 @@
         >
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-[9px] font-bold uppercase tracking-wider text-indigo-300/80">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300/80">
                 LOGIN SEBAGAI
               </span>
               <button
                 type="button"
-                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[9px] font-medium text-indigo-100 cursor-pointer transition-colors"
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium text-indigo-100 cursor-pointer transition-colors"
                 :title="healthTitle"
                 @click="$emit('checkHealth')"
               >
