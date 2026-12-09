@@ -568,6 +568,7 @@ import { useStockTransferStore } from '../stores/useStockTransferStore';
 import { locationApi } from '@features/location/api/location_api.js';
 import { productApi } from '@features/product/api/product_api.js';
 import { showToast } from '@/shared/utils/use_toast';
+import { useAuthStore } from '@features/auth/stores/use_auth_store';
 import { fetchWithRefCache } from '@/shared/offline/refCache';
 import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import BarcodeScannerPanel from '../scanner/components/BarcodeScannerPanel.vue';
@@ -741,11 +742,16 @@ const removeItemRow = (index) => {
   }
 };
 
+const authStore = useAuthStore();
+const syncStore = useOfflineSyncStore();
+const editingOfflineId = ref(null);
+
 const loadMasterData = async () => {
   try {
+    const userKey = authStore.user?.id || 'anon';
     const [userLocCache, allLocCache, prodCache] = await Promise.all([
-      fetchWithRefCache('ref_locations_assigned', async () => {
-        const res = await locationApi.getAll({ is_active: true, assigned_only: 1, per_page: 1000 });
+      fetchWithRefCache(`ref_transfer_origins_u${userKey}`, async () => {
+        const res = await locationApi.getAll({ is_active: true, transfer_origin_only: 1, per_page: 1000 });
         return res.data?.data?.data || res.data?.data || [];
       }),
       fetchWithRefCache('ref_locations_all', async () => {
@@ -760,13 +766,14 @@ const loadMasterData = async () => {
     userLocations.value = userLocCache.data || [];
     allLocations.value = allLocCache.data || [];
     products.value = prodCache.data || [];
+
+    if (!isEdit.value && !form.origin_location_id && userLocations.value.length === 1) {
+      form.origin_location_id = userLocations.value[0].id;
+    }
   } catch {
     store.error = 'Gagal memuat data master lokasi atau produk.';
   }
 };
-
-const syncStore = useOfflineSyncStore();
-const editingOfflineId = ref(null);
 
 const submitForm = async () => {
   validateLocations();

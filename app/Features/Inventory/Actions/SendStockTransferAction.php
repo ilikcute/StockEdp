@@ -9,6 +9,7 @@ use App\Features\Inventory\Enums\TransferStatus;
 use App\Features\Inventory\Models\StockTransfer;
 use App\Features\Inventory\Services\StockMovementService;
 use App\Features\Location\Models\Location;
+use App\Features\MonthEnd\Services\PeriodLockService;
 use App\Features\Product\Models\Product;
 use App\Shared\Exceptions\DomainException;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class SendStockTransferAction
                 throw new DomainException('Only DRAFT transfers can be sent.', 409);
             }
 
-            app(\App\Features\MonthEnd\Services\PeriodLockService::class)->ensureDateIsOpen(
+            app(PeriodLockService::class)->ensureDateIsOpen(
                 $lockedTransfer->transfer_date,
                 'mengirim Transfer Antar Gudang'
             );
@@ -41,8 +42,8 @@ class SendStockTransferAction
             // Authorization: User must have access to origin location
             if ($userId) {
                 $user = User::find($userId);
-                if ($user && ! in_array($lockedTransfer->origin_location_id, $user->getAllowedLocationIds())) {
-                    throw new DomainException('User is not authorized for the origin location.', 403);
+                if ($user && ! $user->canTransferFromLocation((int) $lockedTransfer->origin_location_id)) {
+                    throw new DomainException('Anda tidak memiliki hak akses untuk mengirim transfer dari lokasi asal tersebut.', 403);
                 }
             }
 

@@ -362,4 +362,147 @@ class StockTransferTest extends TestCase
         $locResponse->assertStatus(200);
         $this->assertCount(1, $locResponse->json('data.data'));
     }
+
+    public function test_transfer_origin_only_locations_returns_only_logged_in_users_locations(): void
+    {
+        $userA = User::factory()->create();
+        $userA->assignRole(RoleCode::FIELD_TECHNICIAN->value);
+        $userB = User::factory()->create();
+        $userB->assignRole(RoleCode::FIELD_TECHNICIAN->value);
+
+        $locA = Location::factory()->create([
+            'type' => LocationType::FIELD_PERSONNEL->value,
+            'user_id' => $userA->id,
+            'is_active' => true,
+        ]);
+        $locB = Location::factory()->create([
+            'type' => LocationType::FIELD_PERSONNEL->value,
+            'user_id' => $userB->id,
+            'is_active' => true,
+        ]);
+        $mainWarehouse = Location::factory()->create([
+            'type' => LocationType::MAIN_WAREHOUSE->value,
+            'user_id' => null,
+            'is_active' => true,
+        ]);
+
+        // Technician A only gets personal location A (not B, not Main Warehouse)
+        $resA = $this->actingAs($userA, 'sanctum')
+            ->getJson('/api/v1/locations?is_active=1&transfer_origin_only=1&per_page=100');
+        $resA->assertStatus(200);
+        $idsA = collect($resA->json('data'))->pluck('id')->all();
+        $this->assertSame([$locA->id], $idsA);
+
+        // Admin assigned to mainWarehouse only gets mainWarehouse (never personal locations of User A/B)
+        $admin = User::factory()->create();
+        $admin->assignRole(RoleCode::ADMIN->value);
+        $admin->locations()->attach($mainWarehouse->id);
+
+        $resAdmin = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/locations?is_active=1&transfer_origin_only=1&per_page=100');
+        $resAdmin->assertStatus(200);
+        $idsAdmin = collect($resAdmin->json('data'))->pluck('id')->all();
+        $this->assertSame([$mainWarehouse->id], $idsAdmin);
+        $this->assertNotContains($locA->id, $idsAdmin);
+        $this->assertNotContains($locB->id, $idsAdmin);
+    }
+
+    public function test_user_cannot_create_update_or_send_transfer_from_another_users_location(): void
+    {
+        $userA = User::factory()->create();
+        $userA->assignRole(RoleCode::WAREHOUSE_OFFICER->value);
+        $userB = User::factory()->create();
+        $userB->assignRole(RoleCode::FIELD_TECHNICIAN->value);
+
+        $locA = Location::factory()->create([
+            'type' => LocationType::FIELD_PERSONNEL->value,
+            'user_id' => $userA->id,
+            'is_active' => true,
+        ]);
+        $locB = Location::factory()->create([
+            'type' => LocationType::FIELD_PERSONNEL->value,
+            'user_id' => $userB->id,
+            'is_active' => true,
+        ]);
+        // Even if locB is mistakenly attached in user_locations, personal owner check must still block userA
+        $userA->locations()->attach([$locA->id, $locB->id]);
+
+        $payloadFromB = [
+            'origin_location_id' => $locB->id,
+            'destination_location_id' => $locA->id,
+            'transfer_date' => now()->format('Y-m-d'),
+            'items' => [
+                ['product_id' => $this->product->id, 'quantity' => 2],
+            ],
+        ];
+
+        $this->actingAs($userA, 'sanctum')
+            ->postJson('/api/v1/stock-transfers', $payloadFromB)
+            ->assertStatus(403);
+
+        // Even an ADMIN cannot create or send a transfer originating from User B's personal location
+        $this->actingAs($this->user, 'sanctum')
+            ->postJson('/api/v1/stock-transfers', $payloadFromB)
+            ->assertStatus(403);
+
+        $transferOfB = StockTransfer::create([
+            'transfer_number' => 'TRF-OWN-001',
+            'status' => TransferStatus::DRAFT,
+            'transfer_type' => TransferType::TRANSFER,
+            'origin_location_id' => $locB->id,
+            'destination_location_id' => $locA->id,
+            'transfer_date' => now()->format('Y-m-d'),
+            'created_by' => $userB->id,
+        ]);
+        StockTransferItem::create([
+            'stock_transfer_id' => $transferOfB->id,
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+        ]);
+
+        $this->actingAs($userA, 'sanctum')
+            ->patchJson("/api/v1/stock-transfers/{$transferOfB->id}", $payloadFromB)
+            ->assertStatus(403);
+
+        $this->actingAs($userA, 'sanctum')
+            ->postJson("/api/v1/stock-transfers/{$transferOfB->id}/send")
+            ->assertStatus(403);
+    }
+
+    public function test_technician_without_warehouse_assignment_cannot_transfer_out_of_main_warehouse(): void
+    {
+        $tech = User::factory()->create();
+        $tech->assignRole(RoleCode::FIELD_TECHNICIAN->value);
+
+        $techLoc = Location::factory()->create([
+            'type' => LocationType::FIELD_PERSONNEL->value,
+            'user_id' => $tech->id,
+            'is_active' => true,
+        ]);
+        $mainWarehouse = Location::factory()->create([
+            'type' => LocationType::MAIN_WAREHOUSE->value,
+            'user_id' => null,
+            'is_active' => true,
+        ]);
+
+        // Blocked: transferring OUT of Main Warehouse
+        $this->actingAs($tech, 'sanctum')
+            ->postJson('/api/v1/stock-transfers', [
+                'origin_location_id' => $mainWarehouse->id,
+                'destination_location_id' => $techLoc->id,
+                'transfer_date' => now()->format('Y-m-d'),
+                'items' => [['product_id' => $this->product->id, 'quantity' => 1]],
+            ])
+            ->assertStatus(403);
+
+        // Allowed: transferring OUT of own personal location to Main Warehouse
+        $this->actingAs($tech, 'sanctum')
+            ->postJson('/api/v1/stock-transfers', [
+                'origin_location_id' => $techLoc->id,
+                'destination_location_id' => $mainWarehouse->id,
+                'transfer_date' => now()->format('Y-m-d'),
+                'items' => [['product_id' => $this->product->id, 'quantity' => 1]],
+            ])
+            ->assertStatus(201);
+    }
 }

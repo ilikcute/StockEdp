@@ -38,7 +38,7 @@ class StockTransferPolicy
             return false;
         }
 
-        return in_array($transfer->origin_location_id, $user->getAllowedLocationIds());
+        return $user->canTransferFromLocation((int) $transfer->origin_location_id);
     }
 
     public function send(User $user, StockTransfer $transfer): bool
@@ -47,7 +47,7 @@ class StockTransferPolicy
             return false;
         }
 
-        return in_array($transfer->origin_location_id, $user->getAllowedLocationIds());
+        return $user->canTransferFromLocation((int) $transfer->origin_location_id);
     }
 
     public function receive(User $user, StockTransfer $transfer): bool
@@ -65,6 +65,6 @@ class StockTransferPolicy
             return false;
         }
 
-        return in_array($transfer->origin_location_id, $user->getAllowedLocationIds());
+        return $user->canTransferFromLocation((int) $transfer->origin_location_id);
     }
 }

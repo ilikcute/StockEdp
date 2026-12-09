@@ -285,6 +285,7 @@ import { locationApi } from '@/features/location/api/location_api';
 import { productApi } from '@/features/product/api/product_api';
 import { showToast } from '@/shared/utils/use_toast.js';
 import { formatQuantity } from '@/shared/utils/formatters.js';
+import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { fetchWithRefCache } from '@/shared/offline/refCache';
 import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import BaseAlert from '@/shared/components/BaseAlert.vue';
@@ -364,6 +365,7 @@ const submitForm = async () => {
     }
 };
 
+const authStore = useAuthStore();
 const syncStore = useOfflineSyncStore();
 const editingOfflineId = ref(null);
 
@@ -372,7 +374,7 @@ onMounted(async () => {
     store.validationErrors = {};
     const [supRes, locRes, prodRes] = await Promise.allSettled([
         fetchWithRefCache('ref_suppliers_active', async () => extractCollection(await supplierApi.getAll({ is_active: true, per_page: 500 }))),
-        fetchWithRefCache('ref_locations_assigned', async () => extractCollection(await locationApi.getAll({ is_active: 1, assigned_only: true, per_page: 500 }))),
+        fetchWithRefCache(`ref_locations_assigned_u${authStore.user?.id || 'anon'}`, async () => extractCollection(await locationApi.getAll({ is_active: 1, assigned_only: true, per_page: 500 }))),
         fetchWithRefCache('ref_products_active', async () => extractCollection(await productApi.getAll({ is_active: true, per_page: 1000 }))),
     ]);
 

@@ -28,7 +28,12 @@ class LocationController extends Controller
         $this->authorize('locations.view');
 
         $filters = $request->only(['search', 'is_active', 'sort_by', 'sort_order']);
-        if ($request->has('assigned_only')) {
+        if ($request->boolean('transfer_origin_only')) {
+            $filters['assigned_only'] = true;
+            $filters['allowed_location_ids'] = $request->user()
+                ? $request->user()->getTransferOriginLocationIds()
+                : [];
+        } elseif ($request->has('assigned_only')) {
             $filters['assigned_only'] = filter_var($request->get('assigned_only'), FILTER_VALIDATE_BOOLEAN);
             if ($request->user() && ! $request->user()->hasGlobalLocationAccess()) {
                 $filters['allowed_location_ids'] = $request->user()->getAllowedLocationIds();

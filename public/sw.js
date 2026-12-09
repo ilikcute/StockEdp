@@ -1,4 +1,4 @@
-const BUILD_VERSION = '9dee487d55a5';
+const BUILD_VERSION = '4c9841a214d1';
 const SHELL_CACHE = `stockedp-shell-${BUILD_VERSION}`;
 const ASSET_CACHE = `stockedp-assets-${BUILD_VERSION}`;
 

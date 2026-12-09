@@ -560,6 +560,7 @@ import { useStockAdjustmentStore } from '../stores/useStockAdjustmentStore';
 import { locationApi } from '@features/location/api/location_api.js';
 import { productApi } from '@features/product/api/product_api.js';
 import { showToast } from '@/shared/utils/use_toast';
+import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { fetchWithRefCache } from '@/shared/offline/refCache';
 import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import { formatRupiah, formatQuantity } from '@/shared/utils/formatters';
@@ -676,7 +677,7 @@ const removeItemRow = (index) => {
 const loadMasterData = async () => {
   try {
     const [locCache, prodCache] = await Promise.all([
-      fetchWithRefCache('ref_locations_assigned', async () => {
+      fetchWithRefCache(`ref_locations_assigned_u${authStore.user?.id || 'anon'}`, async () => {
         const res = await locationApi.getAll({ is_active: true, assigned_only: 1, per_page: 1000 });
         let locs = res.data?.data?.data || res.data?.data || [];
         if (locs.length === 0) {
@@ -715,6 +716,7 @@ const loadMasterData = async () => {
   }
 };
 
+const authStore = useAuthStore();
 const syncStore = useOfflineSyncStore();
 const editingOfflineId = ref(null);
 

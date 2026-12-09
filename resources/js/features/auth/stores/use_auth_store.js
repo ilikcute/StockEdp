@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { authApi } from '../api/auth_api.js';
 import { normalizeApiError } from '@shared/api/api_client.js';
+import { clearRefCache } from '@/shared/offline/offlineDb';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -83,6 +84,7 @@ export const useAuthStore = defineStore('auth', {
                 const response = await authApi.login(credentials);
 
                 if (response.data?.success) {
+                    clearRefCache().catch(() => {});
                     this.setUser(response.data.data.user);
                     return true;
                 }
@@ -170,6 +172,7 @@ export const useAuthStore = defineStore('auth', {
             } catch {
                 // Abaikan error jaringan saat logout, tetap bersihkan state
             } finally {
+                clearRefCache().catch(() => {});
                 this.setUser(null);
                 this.isLoading = false;
             }

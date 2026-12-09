@@ -14,9 +14,7 @@ class CreateStockTransferRequest extends FormRequest
             return true;
         }
 
-        $allowedLocations = $this->user()->getAllowedLocationIds();
-
-        return in_array($originLocationId, $allowedLocations);
+        return $this->user()->canTransferFromLocation((int) $originLocationId);
     }
 
     public function rules(): array

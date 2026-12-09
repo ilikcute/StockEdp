@@ -104,7 +104,7 @@
       <div class="border-t border-gray-100 pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           <select
-            v-if="locations.length > 0"
+            v-if="originLocations.length > 0"
             v-model="originFilter"
             aria-label="Filter Lokasi Asal"
             class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-7 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700 max-w-[185px]"
@@ -113,7 +113,7 @@
               Semua Lokasi Asal
             </option>
             <option
-              v-for="loc in locations"
+              v-for="loc in originLocations"
               :key="`orig-${loc.id}`"
               :value="String(loc.id)"
             >
@@ -122,7 +122,7 @@
           </select>
 
           <select
-            v-if="locations.length > 0"
+            v-if="destinationLocations.length > 0"
             v-model="destinationFilter"
             aria-label="Filter Lokasi Tujuan"
             class="rounded-lg border border-gray-300 bg-white py-1 pl-2 pr-7 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-gray-700 max-w-[185px]"
@@ -131,7 +131,7 @@
               Semua Lokasi Tujuan
             </option>
             <option
-              v-for="loc in locations"
+              v-for="loc in destinationLocations"
               :key="`dest-${loc.id}`"
               :value="String(loc.id)"
             >
@@ -482,7 +482,8 @@ const store = useStockTransferStore();
 const authStore = useAuthStore();
 const route = useRoute();
 
-const locations = ref([]);
+const originLocations = ref([]);
+const destinationLocations = ref([]);
 const originFilter = ref(route.query.origin_location_id ? String(route.query.origin_location_id) : '');
 const destinationFilter = ref(route.query.destination_location_id ? String(route.query.destination_location_id) : '');
 const perPage = ref(route.query.per_page ? String(route.query.per_page) : '15');
@@ -595,9 +596,14 @@ const resetFilters = () => {
 onMounted(async () => {
     if (hasPermission('locations.view')) {
         try {
-            const res = await locationApi.getAll({ is_active: true, per_page: 200 });
-            const raw = res.data?.data;
-            locations.value = Array.isArray(raw) ? raw : (raw?.data || []);
+            const [originRes, destRes] = await Promise.all([
+                locationApi.getAll({ is_active: true, transfer_origin_only: 1, per_page: 200 }),
+                locationApi.getAll({ is_active: true, per_page: 200 }),
+            ]);
+            const rawOrigin = originRes.data?.data;
+            const rawDest = destRes.data?.data;
+            originLocations.value = Array.isArray(rawOrigin) ? rawOrigin : (rawOrigin?.data || []);
+            destinationLocations.value = Array.isArray(rawDest) ? rawDest : (rawDest?.data || []);
         } catch {
             // ignore
         }

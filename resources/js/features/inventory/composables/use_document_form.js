@@ -5,6 +5,7 @@ import { productApi } from '@/features/product/api/product_api.js';
 import { locationApi } from '@/features/location/api/location_api.js';
 import { inventoryApi } from '../api/inventoryApi.js';
 import { showToast } from '@/shared/utils/use_toast.js';
+import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { fetchWithRefCache } from '@/shared/offline/refCache';
 import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import {
@@ -34,6 +35,7 @@ export function useDocumentForm(config) {
 
     const route = useRoute();
     const router = useRouter();
+    const authStore = useAuthStore();
     const syncStore = useOfflineSyncStore();
 
     const isSubmitting = ref(false);
@@ -62,7 +64,7 @@ export function useDocumentForm(config) {
                     const res = await productApi.getAll({ is_active: 1, per_page: 1000 });
                     return res.data?.data?.data || res.data?.data || [];
                 }),
-                fetchWithRefCache('ref_locations_assigned', async () => {
+                fetchWithRefCache(`ref_locations_assigned_u${authStore.user?.id || 'anon'}`, async () => {
                     const res = await locationApi.getAll({ is_active: 1, assigned_only: 1, per_page: 1000, sort_by: 'id', sort_order: 'asc' });
                     let locs = res.data?.data?.data || res.data?.data || [];
                     if (locs.length === 0) {
