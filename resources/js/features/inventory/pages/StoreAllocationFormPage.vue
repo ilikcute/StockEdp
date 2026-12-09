@@ -535,6 +535,28 @@
           </div>
         </div>
       </div>
+
+      <!-- Sticky Mobile Action Bar -->
+      <div class="lg:hidden sticky bottom-[4.25rem] z-20 -mx-3 px-3 py-2.5 bg-white/95 backdrop-blur-xs border-t border-gray-200 shadow-lg flex items-center justify-between gap-2">
+        <div class="text-[11px] text-gray-600 leading-tight">
+          <div class="font-bold text-gray-900">
+            {{ form.items.length }} baris &bull; {{ totalInstallQty }} pasang
+          </div>
+          <div
+            v-if="totalPullQty > 0"
+            class="text-amber-700 font-semibold"
+          >
+            {{ totalPullQty }} unit rusak ditarik
+          </div>
+        </div>
+        <button
+          type="submit"
+          :disabled="isSubmitting || form.items.length === 0"
+          class="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          {{ isSubmitting ? 'Menyimpan...' : 'Simpan Alokasi' }}
+        </button>
+      </div>
     </form>
   </div>
 </template>
@@ -542,7 +564,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { storeAllocationApi } from '../api/store_allocation_api';
+import { useStoreAllocationStore } from '../stores/useStoreAllocationStore';
 import { storeApi } from '@/features/store/api/store_api';
 import { locationApi } from '@/features/location/api/location_api';
 import { productApi } from '@/features/product/api/product_api';
@@ -550,16 +572,21 @@ import { inventoryApi } from '@/features/inventory/api/inventoryApi';
 import { useAuthStore } from '@/features/auth/stores/use_auth_store';
 import { showToast } from '@/shared/utils/use_toast';
 import { formatQuantity } from '@/shared/utils/formatters';
+import { fetchWithRefCache } from '@/shared/offline/refCache';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 import BarcodeScannerPanel from '../scanner/components/BarcodeScannerPanel.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const allocationStore = useStoreAllocationStore();
+const syncStore = useOfflineSyncStore();
 
 const isSubmitting = ref(false);
 const isLoadingBalances = ref(false);
 const errorMsg = ref('');
 const scannerPanelRef = ref(null);
+const editingOfflineId = ref(null);
 
 const canCreateForOthers = computed(() => {
     if (authStore.isAdmin) return true;
@@ -652,14 +679,16 @@ const fetchTechnicianBalances = async (locationId) => {
     }
     isLoadingBalances.value = true;
     try {
-        const res = await inventoryApi.getBalances({
-            location_id: locationId,
-            condition: 'GOOD',
-            per_page: 500,
+        const { data: list } = await fetchWithRefCache(`ref_balances_loc_${locationId}`, async () => {
+            const res = await inventoryApi.getBalances({
+                location_id: locationId,
+                condition: 'GOOD',
+                per_page: 500,
+            });
+            return res.data?.data?.data || res.data?.data || [];
         });
-        const list = res.data?.data?.data || res.data?.data || [];
         const map = {};
-        list.forEach((item) => {
+        (list || []).forEach((item) => {
             map[item.product_id] = String(item.quantity);
         });
         balancesMap.value = map;
@@ -672,17 +701,25 @@ const fetchTechnicianBalances = async (locationId) => {
 
 const loadDependencies = async () => {
     try {
-        const [storeRes, locRes, prodRes] = await Promise.all([
-            storeApi.getAll({ is_active: 1, per_page: 1000 }),
-            locationApi.getAll({ is_active: 1, per_page: 500 }),
-            productApi.getAll({ is_active: 1, per_page: 1000 }),
+        const [storeCache, locCache, prodCache] = await Promise.all([
+            fetchWithRefCache('ref_stores_active', async () => {
+                const res = await storeApi.getAll({ is_active: 1, per_page: 1000 });
+                return res.data?.data?.data || res.data?.data || [];
+            }),
+            fetchWithRefCache('ref_locations_all', async () => {
+                const res = await locationApi.getAll({ is_active: 1, per_page: 500 });
+                return res.data?.data?.data || res.data?.data || [];
+            }),
+            fetchWithRefCache('ref_products_active', async () => {
+                const res = await productApi.getAll({ is_active: 1, per_page: 1000 });
+                return res.data?.data?.data || res.data?.data || [];
+            }),
         ]);
 
-        stores.value = storeRes.data?.data?.data || storeRes.data?.data || [];
-        const allLocs = locRes.data?.data?.data || locRes.data?.data || [];
+        stores.value = storeCache.data || [];
+        const allLocs = locCache.data || [];
 
         if (!canCreateForOthers.value) {
-            // Field technician can only select their own personal location or main warehouse
             fieldLocations.value = allLocs.filter(
                 (l) => (l.type === 'FIELD_PERSONNEL' && l.user_id === authStore.user?.id) || l.type === 'MAIN_WAREHOUSE'
             );
@@ -694,10 +731,26 @@ const loadDependencies = async () => {
             fieldLocations.value = allLocs;
         }
 
-        products.value = prodRes.data?.data?.data || prodRes.data?.data || [];
+        products.value = prodCache.data || [];
 
-        // Auto-select if current user has an assigned field location
-        if (fieldLocations.value.length > 0) {
+        const offlineDraft = syncStore.consumeEditingDraft(OFFLINE_TX_TYPES.STORE_ALLOCATION);
+        if (offlineDraft?.payload) {
+            editingOfflineId.value = offlineDraft.id;
+            form.value.store_id = offlineDraft.payload.store_id || '';
+            form.value.technician_location_id = offlineDraft.payload.technician_location_id || '';
+            form.value.technician_user_id = offlineDraft.payload.technician_user_id || authStore.user?.id;
+            form.value.notes = offlineDraft.payload.notes || '';
+            form.value.items = (offlineDraft.payload.items || []).map((i) => ({
+                product_id: i.product_id || '',
+                quantity: i.quantity || 1,
+                serial_number: i.serial_number || '',
+                has_pull: Boolean(i.pulled_product_id),
+                pulled_product_id: i.pulled_product_id || '',
+                pulled_quantity: i.pulled_quantity || 1,
+                pulled_serial_number: i.pulled_serial_number || '',
+                defective_reason: i.defective_reason || '',
+            }));
+        } else if (fieldLocations.value.length > 0) {
             const userLoc = fieldLocations.value.find((l) => l.user_id === authStore.user?.id);
             if (userLoc) {
                 form.value.technician_location_id = userLoc.id;
@@ -848,16 +901,26 @@ const submitAllocation = async () => {
 
     isSubmitting.value = true;
     try {
-        const res = await storeAllocationApi.create(payload);
+        const selectedStore = stores.value.find((s) => Number(s.id) === Number(form.value.store_id));
+        const res = await allocationStore.createAllocation(payload, {
+            replaceQueueId: editingOfflineId.value,
+            storeLabel: selectedStore ? `${selectedStore.code} - ${selectedStore.name}` : '',
+        });
+        editingOfflineId.value = null;
+        if (res?.queued) {
+            showToast('Alokasi toko disimpan ke Antrean Offline.', { type: 'info' });
+            router.push('/inventory/store-allocations');
+            return;
+        }
         showToast('Alokasi toko berhasil disimpan.', { type: 'success' });
-        const newId = res.data?.data?.id || res.data?.id;
+        const newId = res.data?.id || res.id;
         if (newId) {
             router.push(`/inventory/store-allocations/${newId}`);
         } else {
             router.push('/inventory/store-allocations');
         }
     } catch (err) {
-        errorMsg.value = err.response?.data?.message || 'Gagal menyimpan alokasi toko.';
+        errorMsg.value = allocationStore.error || err.response?.data?.message || 'Gagal menyimpan alokasi toko.';
     } finally {
         isSubmitting.value = false;
     }

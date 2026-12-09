@@ -5,6 +5,8 @@ import { productApi } from '@/features/product/api/product_api.js';
 import { locationApi } from '@/features/location/api/location_api.js';
 import { inventoryApi } from '../api/inventoryApi.js';
 import { showToast } from '@/shared/utils/use_toast.js';
+import { fetchWithRefCache } from '@/shared/offline/refCache';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import {
     addDecimal4Strings,
     tryNormalizeDecimal4String,
@@ -32,11 +34,14 @@ export function useDocumentForm(config) {
 
     const route = useRoute();
     const router = useRouter();
+    const syncStore = useOfflineSyncStore();
 
     const isSubmitting = ref(false);
     const errorMsg = ref('');
     const scanLocationId = ref('');
     const scannerPanelRef = ref(null);
+    const editingOfflineId = ref(null);
+    const offlineTxType = headerKey === 'supplier_id' ? OFFLINE_TX_TYPES.STOCK_RECEIPT : OFFLINE_TX_TYPES.STOCK_ISSUE;
 
     const form = ref({
         [headerKey]: '',
@@ -52,35 +57,40 @@ export function useDocumentForm(config) {
 
     const fetchDependencies = async () => {
         try {
-            const promises = [
-                productApi.getAll({ is_active: 1, per_page: 1000 }),
-                locationApi.getAll({ is_active: 1, assigned_only: 1, per_page: 1000, sort_by: 'id', sort_order: 'asc' }),
+            const tasks = [
+                fetchWithRefCache('ref_products_active', async () => {
+                    const res = await productApi.getAll({ is_active: 1, per_page: 1000 });
+                    return res.data?.data?.data || res.data?.data || [];
+                }),
+                fetchWithRefCache('ref_locations_assigned', async () => {
+                    const res = await locationApi.getAll({ is_active: 1, assigned_only: 1, per_page: 1000, sort_by: 'id', sort_order: 'asc' });
+                    let locs = res.data?.data?.data || res.data?.data || [];
+                    if (locs.length === 0) {
+                        const allLocRes = await locationApi.getAll({ is_active: 1, per_page: 1000, sort_by: 'id', sort_order: 'asc' });
+                        locs = allLocRes.data?.data?.data || allLocRes.data?.data || [];
+                    }
+                    return locs;
+                }),
             ];
             if (headerKey === 'supplier_id') {
-                promises.push(supplierApi.getAll({ is_active: 1, per_page: 500 }));
+                tasks.push(
+                    fetchWithRefCache('ref_suppliers_active', async () => {
+                        const res = await supplierApi.getAll({ is_active: 1, per_page: 500 });
+                        return res.data?.data?.data || res.data?.data || [];
+                    })
+                );
             }
 
-            const results = await Promise.all(promises);
-            const prodRes = results[0];
-            const locRes = results[1];
-            const supRes = headerKey === 'supplier_id' ? results[2] : null;
-
-            products.value = prodRes.data?.data?.data || prodRes.data?.data || [];
-            let loadedLocs = locRes.data?.data?.data || locRes.data?.data || [];
-            if (loadedLocs.length === 0) {
-                const allLocRes = await locationApi.getAll({ is_active: 1, per_page: 1000, sort_by: 'id', sort_order: 'asc' });
-                loadedLocs = allLocRes.data?.data?.data || allLocRes.data?.data || [];
-            }
-            locations.value = loadedLocs;
-
-            if (supRes) {
-                suppliers.value = supRes.data?.data?.data || supRes.data?.data || [];
+            const results = await Promise.all(tasks);
+            products.value = results[0].data || [];
+            locations.value = results[1].data || [];
+            if (headerKey === 'supplier_id' && results[2]) {
+                suppliers.value = results[2].data || [];
             }
 
             if (locations.value.length > 0) {
                 const mainWarehouse = locations.value.find((l) => l.type === 'MAIN_WAREHOUSE' || l.code === 'ADM');
                 scanLocationId.value = mainWarehouse ? mainWarehouse.id : locations.value[0].id;
-                // Jika form items baru di-inisialisasi tanpa location_id, set ke Gudang Induk
                 form.value.items.forEach((item) => {
                     if (!item.location_id) {
                         item.location_id = scanLocationId.value;
@@ -346,7 +356,14 @@ export function useDocumentForm(config) {
                     router.push(`${basePath}/${route.params.id}`);
                 }
             } else {
-                const data = await store.create(payload);
+                const data = await store.create(payload, { replaceQueueId: editingOfflineId.value });
+                if (data?.queued) {
+                    editingOfflineId.value = null;
+                    showToast(`${docTitle} disimpan ke Antrean Offline.`, { type: 'info' });
+                    router.push(basePath);
+                    return;
+                }
+                editingOfflineId.value = null;
                 showToast(`${docTitle} berhasil disimpan.`, { type: 'success' });
                 if (redirectToList || redirectToListOnCreate) {
                     router.push(basePath);
@@ -378,8 +395,19 @@ export function useDocumentForm(config) {
         await fetchDependencies();
         if (isEdit) {
             await loadDocument();
-        } else if (form.value.items.length === 0) {
-            addItem();
+        } else {
+            const draft = syncStore.consumeEditingDraft(offlineTxType);
+            if (draft?.payload) {
+                editingOfflineId.value = draft.id;
+                form.value = {
+                    ...form.value,
+                    ...draft.payload,
+                    items: Array.isArray(draft.payload.items) ? draft.payload.items : [],
+                };
+            }
+            if (form.value.items.length === 0) {
+                addItem();
+            }
         }
     });
 

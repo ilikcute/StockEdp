@@ -180,7 +180,7 @@
         </div>
       </div>
 
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10 text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
           <tr>
             <th
@@ -250,11 +250,17 @@
             @keydown.enter.self="openDetail(item)"
             @keydown.space.self.prevent="openDetail(item)"
           >
-            <td class="py-2 px-2 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-2 px-2 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.serials?.meta, index) }}
             </td>
 
-            <td class="py-2 px-3 text-[11px] whitespace-nowrap">
+            <td
+              class="py-2 px-3 text-[11px] whitespace-nowrap"
+              data-label="Serial Number"
+            >
               <div class="flex items-center gap-1.5">
                 <span class="font-mono font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
                   {{ item.serial_number }}
@@ -282,7 +288,10 @@
               </div>
             </td>
 
-            <td class="py-2 px-3 text-[11px] whitespace-nowrap">
+            <td
+              class="py-2 px-3 text-[11px] whitespace-nowrap"
+              data-label="Produk & SKU"
+            >
               <div class="font-medium text-gray-900">
                 {{ item.product?.name || '—' }}
               </div>
@@ -291,7 +300,10 @@
               </div>
             </td>
 
-            <td class="py-2 px-2.5 text-[11px] text-center whitespace-nowrap">
+            <td
+              class="py-2 px-2.5 text-[11px] text-center whitespace-nowrap"
+              data-label="Status Unit"
+            >
               <span
                 class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold"
                 :class="statusBadgeClass(item.status)"
@@ -300,7 +312,10 @@
               </span>
             </td>
 
-            <td class="py-2 px-2.5 text-[11px] text-center whitespace-nowrap">
+            <td
+              class="py-2 px-2.5 text-[11px] text-center whitespace-nowrap"
+              data-label="Kondisi"
+            >
               <span
                 class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center"
                 :class="item.current_condition === 'DEFECTIVE' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'"
@@ -309,7 +324,10 @@
               </span>
             </td>
 
-            <td class="py-2 px-3 text-[11px] whitespace-nowrap">
+            <td
+              class="py-2 px-3 text-[11px] whitespace-nowrap"
+              data-label="Posisi Saat Ini"
+            >
               <template v-if="item.current_store">
                 <div class="font-medium text-blue-700 flex items-center gap-1">
                   <svg
@@ -351,12 +369,16 @@
               </template>
             </td>
 
-            <td class="py-2 px-3 text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-2 px-3 text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Terakhir Diperbarui"
+            >
               {{ formatDateTime(item.updated_at) }}
             </td>
 
             <td
               class="py-2 px-2.5 text-center whitespace-nowrap"
+              data-label="Aksi"
               @click.stop
             >
               <button

@@ -4,7 +4,7 @@
       {{ heading }}
     </h3>
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -51,10 +51,16 @@
             :key="item.id"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ index + 1 }}
             </td>
-            <td class="py-1.5 px-2 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap text-[11px]"
+              data-label="Produk"
+            >
               <div class="font-medium text-gray-900 leading-tight">
                 {{ item.product?.name }}
               </div>
@@ -62,16 +68,28 @@
                 {{ item.product?.sku }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Lokasi Gudang"
+            >
               {{ item.location?.name }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-900 text-right font-mono whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-900 text-right font-mono whitespace-nowrap"
+              data-label="Harga Satuan"
+            >
               {{ formatRupiah(item.unit_price ?? item.product?.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-900 text-right font-mono font-medium whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-900 text-right font-mono font-medium whitespace-nowrap"
+              data-label="Kuantitas"
+            >
               {{ formatQuantity(item.quantity, false) }} {{ item.product?.unit?.symbol || item.product?.unit?.name }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-900 text-right font-mono font-medium whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-900 text-right font-mono font-medium whitespace-nowrap"
+              data-label="Subtotal"
+            >
               {{ formatRupiah(item.subtotal ?? (Number(item.quantity) * Number(item.unit_price ?? item.product?.unit_price ?? 0))) }}
             </td>
           </tr>

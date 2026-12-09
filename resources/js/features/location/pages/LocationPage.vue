@@ -124,7 +124,7 @@
     />
 
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -213,16 +213,28 @@
             class="hover:bg-gray-50/80 transition-colors"
             :class="{'bg-gray-50/50': !location.is_active}"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.pagination, index) }}
             </td>
-            <td class="py-1.5 px-2 font-mono font-medium text-gray-900 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-mono font-medium text-gray-900 text-[11px] whitespace-nowrap"
+              data-label="Kode"
+            >
               {{ location.code }}
             </td>
-            <td class="py-1.5 px-2 font-medium text-gray-900 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-medium text-gray-900 text-[11px] whitespace-nowrap"
+              data-label="Nama Lokasi"
+            >
               {{ location.name }}
             </td>
-            <td class="py-1.5 px-2 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap text-[11px]"
+              data-label="Tipe Lokasi"
+            >
               <span
                 v-if="location.type === 'FIELD_PERSONNEL'"
                 class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200"
@@ -242,10 +254,16 @@
                 Gudang Induk
               </span>
             </td>
-            <td class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Alamat & Telp"
+            >
               {{ location.address || '-' }} <span v-if="location.phone">({{ location.phone }})</span>
             </td>
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Status"
+            >
               <span
                 class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider" 
                 :class="location.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
@@ -253,7 +271,10 @@
                 {{ location.is_active ? 'Aktif' : 'Nonaktif' }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2"
+              data-label="Aksi"
+            >
               <button 
                 v-if="hasPermission('locations.update')"
                 class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer"

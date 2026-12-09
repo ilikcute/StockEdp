@@ -399,7 +399,7 @@
       </div>
 
       <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-        <table class="w-full text-left text-xs border-collapse">
+        <table class="w-full text-left text-xs border-collapse mobile-stack-table">
           <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
             <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
               <th
@@ -472,7 +472,10 @@
               class="hover:bg-indigo-50/30 transition-colors"
             >
               <!-- Checkbox -->
-              <td class="py-2 px-2 text-center">
+              <td
+                class="py-2 px-2 text-center"
+                data-label="No."
+              >
                 <input
                   type="checkbox"
                   :checked="isItemSelected(item)"
@@ -482,17 +485,26 @@
               </td>
 
               <!-- Location -->
-              <td class="py-2 px-3 font-medium text-gray-900 whitespace-nowrap">
+              <td
+                class="py-2 px-3 font-medium text-gray-900 whitespace-nowrap"
+                data-label="Lokasi / Gudang"
+              >
                 {{ item.location_name }}
               </td>
 
               <!-- SKU -->
-              <td class="py-2 px-3 font-mono font-semibold text-gray-800 whitespace-nowrap">
+              <td
+                class="py-2 px-3 font-mono font-semibold text-gray-800 whitespace-nowrap"
+                data-label="SKU"
+              >
                 {{ item.product_sku }}
               </td>
 
               <!-- Product Name -->
-              <td class="py-2 px-3 text-gray-900">
+              <td
+                class="py-2 px-3 text-gray-900"
+                data-label="Nama Produk"
+              >
                 <div class="font-medium leading-snug">
                   {{ item.product_name }}
                 </div>
@@ -502,24 +514,36 @@
               </td>
 
               <!-- Condition -->
-              <td class="py-2 px-2.5 text-center whitespace-nowrap">
+              <td
+                class="py-2 px-2.5 text-center whitespace-nowrap"
+                data-label="Kondisi"
+              >
                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-700">
                   {{ item.condition }}
                 </span>
               </td>
 
               <!-- Current Balance Qty -->
-              <td class="py-2 px-3 text-right font-mono font-semibold text-rose-600 bg-rose-50/20 whitespace-nowrap">
+              <td
+                class="py-2 px-3 text-right font-mono font-semibold text-rose-600 bg-rose-50/20 whitespace-nowrap"
+                data-label="Saldo Tercatat (Current)"
+              >
                 {{ formatQuantity(item.current_quantity) }}
               </td>
 
               <!-- Expected Balance Qty -->
-              <td class="py-2 px-3 text-right font-mono font-semibold text-emerald-700 bg-emerald-50/20 whitespace-nowrap">
+              <td
+                class="py-2 px-3 text-right font-mono font-semibold text-emerald-700 bg-emerald-50/20 whitespace-nowrap"
+                data-label="Saldo Harusnya (Ledger)"
+              >
                 {{ formatQuantity(item.expected_quantity) }}
               </td>
 
               <!-- Delta Badge -->
-              <td class="py-2 px-3 text-center whitespace-nowrap">
+              <td
+                class="py-2 px-3 text-center whitespace-nowrap"
+                data-label="Selisih (Delta)"
+              >
                 <span
                   class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold font-mono"
                   :class="Number(item.difference) > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'"
@@ -529,7 +553,10 @@
               </td>
 
               <!-- Action Button -->
-              <td class="py-2 px-3 text-center whitespace-nowrap">
+              <td
+                class="py-2 px-3 text-center whitespace-nowrap"
+                data-label="Aksi"
+              >
                 <button
                   type="button"
                   :disabled="store.loadingApply"

@@ -3,9 +3,9 @@
     v-if="show"
     role="dialog"
     aria-modal="true"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-gray-950/65 backdrop-blur-xs"
+    class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-950/65 backdrop-blur-xs"
   >
-    <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-2xl border border-gray-200 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <!-- Header -->
       <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between gap-3 bg-slate-50 shrink-0">
         <div>
@@ -92,7 +92,7 @@
                 Snapshot Periode {{ traceData.target_period_key }} per Lokasi & Kondisi
               </div>
               <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-[11px]">
+                <table class="min-w-full divide-y divide-gray-200 text-[11px] mobile-stack-table">
                   <thead class="bg-gray-50/70 text-gray-600 font-semibold">
                     <tr>
                       <th class="py-1.5 px-2.5 text-left">
@@ -126,7 +126,10 @@
                       v-else
                       :key="idx"
                     >
-                      <td class="py-1.5 px-2.5">
+                      <td
+                        class="py-1.5 px-2.5"
+                        data-label="Lokasi"
+                      >
                         <div class="font-medium text-gray-900">
                           {{ row.location_name }}
                         </div>
@@ -134,7 +137,10 @@
                           {{ row.location_code }}
                         </div>
                       </td>
-                      <td class="py-1.5 px-2 text-center">
+                      <td
+                        class="py-1.5 px-2 text-center"
+                        data-label="Kondisi"
+                      >
                         <span
                           class="px-1.5 py-0.5 rounded text-[10px] font-bold"
                           :class="row.condition === 'DEFECTIVE' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'"
@@ -142,13 +148,22 @@
                           {{ row.condition }}
                         </span>
                       </td>
-                      <td class="py-1.5 px-2 text-right font-mono">
+                      <td
+                        class="py-1.5 px-2 text-right font-mono"
+                        data-label="Awal"
+                      >
                         {{ formatQuantity(row.opening_qty) }}
                       </td>
-                      <td class="py-1.5 px-2 text-right font-mono text-gray-600">
+                      <td
+                        class="py-1.5 px-2 text-right font-mono text-gray-600"
+                        data-label="In / Out / Adj"
+                      >
                         +{{ formatQuantity(row.in_qty) }} / -{{ formatQuantity(row.out_qty) }} / {{ formatQuantity(row.adjustment_qty) }}
                       </td>
-                      <td class="py-1.5 px-2.5 text-right font-mono font-bold">
+                      <td
+                        class="py-1.5 px-2.5 text-right font-mono font-bold"
+                        data-label="Akhir"
+                      >
                         {{ formatQuantity(row.closing_qty) }}
                       </td>
                     </tr>
@@ -162,7 +177,7 @@
                 Saldo Berjalan Saat Ini (Inventory Balance Live)
               </div>
               <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-[11px]">
+                <table class="min-w-full divide-y divide-gray-200 text-[11px] mobile-stack-table">
                   <thead class="bg-gray-50/70 text-gray-600 font-semibold">
                     <tr>
                       <th class="py-1.5 px-2.5 text-left">
@@ -190,10 +205,16 @@
                       v-else
                       :key="idx"
                     >
-                      <td class="py-1.5 px-2.5">
+                      <td
+                        class="py-1.5 px-2.5"
+                        data-label="Lokasi"
+                      >
                         {{ bal.location_name }} <span class="text-gray-400 font-mono">({{ bal.location_code }})</span>
                       </td>
-                      <td class="py-1.5 px-2 text-center">
+                      <td
+                        class="py-1.5 px-2 text-center"
+                        data-label="Kondisi"
+                      >
                         <span
                           class="px-1.5 py-0.5 rounded text-[10px] font-bold"
                           :class="bal.condition === 'DEFECTIVE' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'"
@@ -201,7 +222,10 @@
                           {{ bal.condition }}
                         </span>
                       </td>
-                      <td class="py-1.5 px-2.5 text-right font-mono font-bold">
+                      <td
+                        class="py-1.5 px-2.5 text-right font-mono font-bold"
+                        data-label="Qty Tersedia"
+                      >
                         {{ formatQuantity(bal.quantity) }}
                       </td>
                     </tr>
@@ -216,7 +240,7 @@
               Timeline Lintas Bulan (Snapshot vs Mutasi Ledger vs PDF BR Cabang)
             </div>
             <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-200 text-[11px]">
+              <table class="min-w-full divide-y divide-gray-200 text-[11px] mobile-stack-table">
                 <thead class="bg-gray-50 text-gray-600 font-semibold">
                   <tr>
                     <th class="py-2 px-2.5 text-left">
@@ -254,7 +278,10 @@
                     :key="row.period_id"
                     :class="row.period_key === traceData.target_period_key ? 'bg-indigo-50/30 font-medium' : ''"
                   >
-                    <td class="py-2 px-2.5 whitespace-nowrap font-mono">
+                    <td
+                      class="py-2 px-2.5 whitespace-nowrap font-mono"
+                      data-label="Periode"
+                    >
                       <span>{{ row.period_key }}</span>
                       <span
                         class="ml-1.5 px-1.5 py-0.5 rounded text-[11px] font-sans font-bold"
@@ -263,16 +290,28 @@
                         {{ row.period_status }}
                       </span>
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono"
+                      data-label="Snapshot GOOD (Awal -> Akhir)"
+                    >
                       {{ formatQuantity(row.sys_good_opening_qty) }} &rarr; <strong>{{ formatQuantity(row.sys_good_closing_qty) }}</strong>
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-rose-700">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-rose-700"
+                      data-label="Defective Akhir"
+                    >
                       {{ formatQuantity(row.sys_defective_closing_qty) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-gray-600">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-gray-600"
+                      data-label="Mutasi Ledger (In / Out / Adj)"
+                    >
                       +{{ formatQuantity(row.ledger_ext_in_qty) }} / -{{ formatQuantity(row.ledger_ext_out_qty) }} / {{ formatQuantity(row.ledger_adj_qty) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono"
+                      data-label="PDF BR Cabang (Awal -> Akhir)"
+                    >
                       <template v-if="row.pdf_reconcil">
                         {{ formatQuantity(row.pdf_reconcil.pdf_opening_qty) }} &rarr; <strong>{{ formatQuantity(row.pdf_reconcil.pdf_closing_qty) }}</strong>
                         <span class="block text-[10px] text-amber-700">
@@ -284,7 +323,10 @@
                         class="text-gray-400 font-sans italic"
                       >Belum diupload</span>
                     </td>
-                    <td class="py-2 px-2.5 text-center space-y-1">
+                    <td
+                      class="py-2 px-2.5 text-center space-y-1"
+                      data-label="Kontinuitas & Peringatan"
+                    >
                       <span
                         v-if="row.continuity_gap_qty !== null && Math.abs(Number(row.continuity_gap_qty)) > 0.0001"
                         class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold text-[10px]"
@@ -313,7 +355,7 @@
               Riwayat Transaksi Ledger (Maks. 100 Mutasi Terbaru)
             </div>
             <div class="overflow-x-auto max-h-64">
-              <table class="min-w-full divide-y divide-gray-200 text-[11px]">
+              <table class="min-w-full divide-y divide-gray-200 text-[11px] mobile-stack-table">
                 <thead class="bg-gray-50 text-gray-600 font-semibold sticky top-0">
                   <tr>
                     <th class="py-1.5 px-2.5 text-left">
@@ -348,10 +390,16 @@
                     :key="mov.id"
                     :class="mov.is_backdated || mov.is_after_period_close ? 'bg-amber-50/40' : ''"
                   >
-                    <td class="py-1.5 px-2.5 whitespace-nowrap font-mono">
+                    <td
+                      class="py-1.5 px-2.5 whitespace-nowrap font-mono"
+                      data-label="Tgl Dokumen (occurred_at)"
+                    >
                       {{ formatTimestamp(mov.occurred_at) }}
                     </td>
-                    <td class="py-1.5 px-2.5 whitespace-nowrap font-mono">
+                    <td
+                      class="py-1.5 px-2.5 whitespace-nowrap font-mono"
+                      data-label="Tgl Input (created_at)"
+                    >
                       <div>{{ formatTimestamp(mov.created_at) }}</div>
                       <div class="flex gap-1 mt-0.5">
                         <span
@@ -364,14 +412,20 @@
                         >POST-CLOSE</span>
                       </div>
                     </td>
-                    <td class="py-1.5 px-2.5">
+                    <td
+                      class="py-1.5 px-2.5"
+                      data-label="Lokasi & Kondisi"
+                    >
                       <span>{{ mov.location_name }}</span>
                       <span
                         class="ml-1 px-1 rounded text-[11px] font-bold"
                         :class="mov.condition === 'DEFECTIVE' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'"
                       >{{ mov.condition }}</span>
                     </td>
-                    <td class="py-1.5 px-2.5 font-mono">
+                    <td
+                      class="py-1.5 px-2.5 font-mono"
+                      data-label="Tipe & Ref"
+                    >
                       <div class="font-semibold text-gray-800">
                         {{ mov.movement_type }}
                       </div>
@@ -379,7 +433,10 @@
                         {{ mov.reference_number || '-' }}
                       </div>
                     </td>
-                    <td class="py-1.5 px-2.5 text-right font-mono whitespace-nowrap">
+                    <td
+                      class="py-1.5 px-2.5 text-right font-mono whitespace-nowrap"
+                      data-label="Qty (Before After)"
+                    >
                       <span class="font-bold">{{ formatQuantity(mov.quantity) }}</span>
                       <span class="block text-[10px] text-gray-500">
                         {{ formatQuantity(mov.quantity_before) }} &rarr; {{ formatQuantity(mov.quantity_after) }}

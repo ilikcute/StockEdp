@@ -19,10 +19,10 @@
           aria-hidden="true"
           @click="onCancel"
         />
-        <div class="flex min-h-screen items-center justify-center px-4 py-8">
+        <div class="flex min-h-screen items-end sm:items-center justify-center p-0 sm:px-4 sm:py-8">
           <div
             ref="panelRef"
-            class="relative w-full max-w-md rounded-lg bg-white shadow-xl"
+            class="relative w-full max-w-md rounded-t-2xl sm:rounded-lg pb-safe bg-white shadow-xl"
           >
             <div class="px-6 pt-6 pb-4">
               <div class="flex items-start gap-4">

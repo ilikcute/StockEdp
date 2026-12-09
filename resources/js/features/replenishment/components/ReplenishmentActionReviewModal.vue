@@ -3,10 +3,10 @@
     v-if="isOpen"
     role="dialog"
     aria-modal="true"
-    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     @click.self="$emit('close')"
   >
-    <div class="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-xl bg-white shadow-xl border border-gray-200 overflow-hidden">
+    <div class="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-xl pb-safe bg-white shadow-xl border border-gray-200 overflow-hidden">
       <!-- Modal Header -->
       <div class="px-6 py-4 border-b border-gray-100 flex items-start justify-between bg-white shrink-0">
         <div>
@@ -104,7 +104,7 @@
       <!-- Table of Items to Review -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4">
         <div class="rounded-xl border border-gray-200 overflow-x-auto shadow-2xs custom-scrollbar">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
               <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                 <th
@@ -151,7 +151,10 @@
                 class="hover:bg-gray-50/80 transition-colors"
               >
                 <!-- Produk -->
-                <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                  data-label="Produk & SKU"
+                >
                   <div class="font-medium text-gray-900">
                     {{ item.product_name }}
                   </div>
@@ -164,7 +167,10 @@
                 </td>
 
                 <!-- Rute Transfer -->
-                <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                  data-label="Rute Transfer"
+                >
                   <div class="flex items-center gap-1.5">
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                       {{ item.source_location_name }}
@@ -189,17 +195,26 @@
                 </td>
 
                 <!-- Kebutuhan Bersih -->
-                <td class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap"
+                  data-label="Kebutuhan Bersih"
+                >
                   {{ formatQuantity(item.target_net_need) }}
                 </td>
 
                 <!-- Surplus Sumber -->
-                <td class="py-1.5 px-2 text-right font-mono text-emerald-700 font-medium text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono text-emerald-700 font-medium text-[11px] whitespace-nowrap"
+                  data-label="Surplus Sumber"
+                >
                   {{ formatQuantity(item.source_available_surplus) }}
                 </td>
 
                 <!-- Input Kuantitas Transfer -->
-                <td class="py-1.5 px-2 text-right whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right whitespace-nowrap"
+                  data-label="Kuantitas Transfer"
+                >
                   <div class="space-y-0.5">
                     <input
                       v-model="item.requested_quantity"

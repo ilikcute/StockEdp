@@ -2,12 +2,12 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       @click.self="onCancel"
     >
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden flex flex-col">
+      <div class="bg-white rounded-t-2xl sm:rounded-xl pb-safe shadow-2xl w-full max-w-md mx-4 overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-gray-100 flex-shrink-0">
           <h2 class="text-lg font-semibold text-gray-900">
             {{ isActive ? 'Nonaktifkan Produk' : 'Aktifkan Produk' }}

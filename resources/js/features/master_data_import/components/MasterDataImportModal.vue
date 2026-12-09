@@ -3,10 +3,10 @@
     v-if="show"
     role="dialog"
     aria-modal="true"
-    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     @click.self="handleClose"
   >
-    <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-2xl border border-gray-100 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
       <!-- Modal Header -->
       <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
         <div>

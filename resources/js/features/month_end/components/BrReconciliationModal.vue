@@ -3,9 +3,9 @@
     v-if="show"
     role="dialog"
     aria-modal="true"
-    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-gray-900/60 backdrop-blur-xs"
+    class="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-5 bg-gray-900/60 backdrop-blur-xs"
   >
-    <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-7xl w-full h-[92vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-none md:rounded-2xl shadow-2xl border border-gray-200 max-w-7xl w-full h-[100dvh] md:h-[92vh] flex flex-col overflow-hidden pb-safe">
       <!-- Header -->
       <div class="px-5 py-3.5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-indigo-50/40 shrink-0">
         <div>
@@ -82,7 +82,7 @@
             <label class="font-semibold text-gray-700">Riwayat Tersimpan:</label>
             <select
               v-model="selectedReconciliationId"
-              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-w-64"
+              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-auto sm:min-w-64"
               :disabled="historyLoading || historyList.length === 0"
               @change="fetchDetail(1)"
             >
@@ -127,7 +127,7 @@
               v-model="uploadNotes"
               type="text"
               placeholder="Catatan (opsional)..."
-              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-40"
+              class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-40"
             >
             <button
               type="button"
@@ -262,7 +262,7 @@
               v-model="searchTerm"
               type="text"
               placeholder="Cari PLU / SKU / Nama..."
-              class="rounded-lg border border-gray-200 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-52"
+              class="rounded-lg border border-gray-200 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-52"
               @input="debouncedFetchDetail"
             >
 
@@ -293,9 +293,117 @@
           </p>
         </div>
 
-        <table
+        <!-- Mobile Card Ringkas + Expand (< md) -->
+        <div
           v-else
-          class="min-w-full divide-y divide-gray-200 text-xs"
+          class="md:hidden space-y-2.5"
+        >
+          <div
+            v-if="detailLoading"
+            class="py-8 text-center text-xs text-gray-400"
+          >
+            Memuat detail item rekonsiliasi...
+          </div>
+          <div
+            v-else-if="itemsList.length === 0"
+            class="py-8 text-center text-xs text-gray-400"
+          >
+            Tidak ada baris yang cocok dengan filter aktif.
+          </div>
+          <div
+            v-for="row in itemsList"
+            v-else
+            :key="`mbr-${row.id}`"
+            class="rounded-xl border border-gray-200 bg-white p-3 space-y-2 shadow-2xs"
+          >
+            <div class="flex items-start gap-2.5">
+              <input
+                v-if="canSyncPrices"
+                v-model="selectedItemIds"
+                type="checkbox"
+                :value="row.id"
+                :disabled="!isRowPriceSyncable(row)"
+                class="mt-1 shrink-0"
+              >
+              <button
+                type="button"
+                class="flex-1 min-w-0 text-left flex items-start justify-between gap-2 cursor-pointer"
+                @click="toggleRowExpand(row.id)"
+              >
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-gray-900 leading-snug">
+                    {{ row.item_name }}
+                  </div>
+                  <div class="text-[11px] font-mono text-gray-500 mt-0.5">
+                    <span v-if="row.plu">PLU: {{ row.plu }}</span>
+                    <span v-if="row.sku && row.sku !== row.plu"> &bull; SKU: {{ row.sku }}</span>
+                  </div>
+                  <span
+                    class="mt-1 inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold"
+                    :class="itemBadgeClass(row.match_status)"
+                  >
+                    {{ itemStatusLabel(row.match_status) }}
+                  </span>
+                </div>
+                <div class="text-right shrink-0 font-mono">
+                  <div
+                    class="text-xs font-bold"
+                    :class="Math.abs(Number(row.diff_closing_qty || 0)) > 0.0001 ? 'text-rose-600' : 'text-gray-500'"
+                  >
+                    {{ formatSignedQty(row.diff_closing_qty) }}
+                  </div>
+                  <div
+                    class="text-[11px] font-semibold"
+                    :class="Math.abs(Number(row.diff_closing_rp || 0)) > 1 ? 'text-amber-700' : 'text-gray-400'"
+                  >
+                    {{ formatSignedRupiah(row.diff_closing_rp) }}
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <div
+              v-if="expandedRowIds.has(row.id)"
+              class="pt-2 border-t border-dashed border-gray-200 space-y-2 text-[11px]"
+            >
+              <div class="rounded-lg bg-slate-50 p-2 font-mono space-y-0.5">
+                <div class="font-sans font-semibold text-gray-600">
+                  PDF BR Cabang
+                </div>
+                <div>
+                  {{ formatQuantity(row.pdf_opening_qty) }} / +{{ formatQuantity(row.pdf_in_qty) }} / -{{ formatQuantity(row.pdf_out_qty) }} / {{ formatQuantity(row.pdf_adjustment_qty) }} / <strong>{{ formatQuantity(row.pdf_closing_qty) }}</strong>
+                </div>
+                <div class="text-gray-500">
+                  Akhir: <strong>{{ formatRupiah(row.pdf_closing_rp) }}</strong> &bull; @{{ formatRupiah(row.pdf_unit_price) }}
+                </div>
+              </div>
+              <div class="rounded-lg bg-indigo-50/50 p-2 font-mono space-y-0.5">
+                <div class="font-sans font-semibold text-indigo-700">
+                  StockEdp GOOD
+                </div>
+                <div>
+                  {{ formatQuantity(row.sys_opening_qty) }} / +{{ formatQuantity(row.sys_in_qty) }} / -{{ formatQuantity(row.sys_out_qty) }} / {{ formatQuantity(row.sys_adjustment_qty) }} / <strong>{{ formatQuantity(row.sys_closing_qty) }}</strong>
+                </div>
+                <div class="text-gray-600">
+                  Akhir: <strong>{{ formatRupiah(row.sys_closing_rp) }}</strong> &bull; @{{ formatRupiah(row.sys_unit_price) }}
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  class="min-h-[36px] px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold text-xs cursor-pointer"
+                  @click="openTraceModal(row)"
+                >
+                  Trace Histori
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <table
+          v-if="activeReconciliation || historyLoading"
+          class="hidden md:table min-w-full divide-y divide-gray-200 text-xs"
         >
           <thead class="bg-gray-50 text-gray-600 font-semibold sticky top-0 z-10 shadow-2xs">
             <tr>
@@ -546,6 +654,14 @@ const modalFeedback = ref('');
 const modalFeedbackType = ref('success');
 const showTraceModal = ref(false);
 const traceTargetItem = ref(null);
+const expandedRowIds = ref(new Set());
+
+function toggleRowExpand(id) {
+  const next = new Set(expandedRowIds.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  expandedRowIds.value = next;
+}
 
 const summaryData = computed(() => activeReconciliation.value?.summary || {});
 const summaryCounts = computed(() => summaryData.value?.counts || {});

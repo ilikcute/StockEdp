@@ -294,7 +294,7 @@
 
       <!-- Table Body -->
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 text-xs">
+        <table class="min-w-full divide-y divide-gray-200 text-xs mobile-stack-table">
           <thead class="bg-gray-50 text-gray-600 font-semibold">
             <tr>
               <th
@@ -394,7 +394,10 @@
               class="hover:bg-gray-50/80 transition-colors"
             >
               <!-- Periode -->
-              <td class="py-2.5 px-3 whitespace-nowrap font-bold text-gray-900">
+              <td
+                class="py-2.5 px-3 whitespace-nowrap font-bold text-gray-900"
+                data-label="Periode"
+              >
                 <div class="flex items-center gap-1.5">
                   <span class="text-gray-900">{{ item.month_name }}</span>
                   <span class="text-[11px] text-gray-400 font-mono">({{ item.period_key }})</span>
@@ -402,12 +405,18 @@
               </td>
 
               <!-- Rentang Tanggal -->
-              <td class="py-2.5 px-3 whitespace-nowrap text-gray-500 font-mono text-[11px]">
+              <td
+                class="py-2.5 px-3 whitespace-nowrap text-gray-500 font-mono text-[11px]"
+                data-label="Rentang Tanggal"
+              >
                 {{ formatDateIndo(item.start_date) }} - {{ formatDateIndo(item.end_date) }}
               </td>
 
               <!-- Status Badge -->
-              <td class="py-2.5 px-3 whitespace-nowrap text-center">
+              <td
+                class="py-2.5 px-3 whitespace-nowrap text-center"
+                data-label="Status"
+              >
                 <div class="inline-flex flex-col items-center gap-1">
                   <span
                     class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold"
@@ -454,7 +463,10 @@
               </td>
 
               <!-- Ditutup Pada & Oleh -->
-              <td class="py-2.5 px-3 whitespace-nowrap text-gray-600">
+              <td
+                class="py-2.5 px-3 whitespace-nowrap text-gray-600"
+                data-label="Ditutup Pada & Oleh"
+              >
                 <template v-if="item.closed_at">
                   <div class="font-medium text-gray-800">
                     {{ item.closed_by?.name || 'Sistem' }}
@@ -470,7 +482,10 @@
               </td>
 
               <!-- Jejak Buka Kembali -->
-              <td class="py-2.5 px-3 max-w-xs truncate text-gray-600">
+              <td
+                class="py-2.5 px-3 max-w-xs truncate text-gray-600"
+                data-label="Audit Buka Kembali"
+              >
                 <template v-if="item.reopened_at">
                   <div class="text-[11px] font-semibold text-amber-700 flex items-center gap-1">
                     <span>Re-open oleh {{ item.reopened_by?.name || 'User' }}</span>
@@ -489,7 +504,10 @@
               </td>
 
               <!-- Saldo Fisik -->
-              <td class="py-2.5 px-3 whitespace-nowrap text-right font-medium text-gray-700">
+              <td
+                class="py-2.5 px-3 whitespace-nowrap text-right font-medium text-gray-700"
+                data-label="Saldo Fisik"
+              >
                 {{ item.snapshots_count > 0 ? `${formatQuantity(item.total_closing_qty)} unit` : '-' }}
               </td>
 
@@ -497,12 +515,16 @@
               <td
                 class="py-2.5 px-3 whitespace-nowrap text-right font-bold"
                 :class="item.total_valuation > 0 ? 'text-emerald-700' : 'text-gray-400'"
+                data-label="Valuasi Persediaan"
               >
                 {{ item.snapshots_count > 0 ? formatRupiah(item.total_valuation) : '-' }}
               </td>
 
               <!-- Aksi -->
-              <td class="py-2.5 px-3 whitespace-nowrap text-center">
+              <td
+                class="py-2.5 px-3 whitespace-nowrap text-center"
+                data-label="Aksi"
+              >
                 <div class="flex items-center justify-center gap-1.5">
                   <!-- Lihat Snapshot -->
                   <button
@@ -613,9 +635,9 @@
       v-if="showCloseModal"
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
     >
-      <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-lg w-full overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-xl border border-gray-200 max-w-lg w-full overflow-hidden animate-in fade-in zoom-in duration-150">
         <!-- Modal Header -->
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-rose-50/50">
           <div class="flex items-center gap-2 text-rose-700 font-bold text-sm">
@@ -796,9 +818,9 @@
       v-if="showReopenModal"
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
     >
-      <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-md w-full overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-xl border border-gray-200 max-w-md w-full overflow-hidden animate-in fade-in zoom-in duration-150">
         <!-- Header -->
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-amber-50/50">
           <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
@@ -895,9 +917,9 @@
       v-if="showSnapshotModal"
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
     >
-      <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-2xl border border-gray-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
         <!-- Header -->
         <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-gray-50">
           <div>
@@ -1092,7 +1114,7 @@
 
           <!-- Search & Filter Controls -->
           <div class="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 pt-1 border-t border-gray-100">
-            <div class="flex-1 min-w-44 w-full">
+            <div class="flex-1 w-full sm:w-auto sm:min-w-44 w-full">
               <input
                 v-model="snapshotFilter.search"
                 type="text"
@@ -1213,7 +1235,7 @@
 
         <!-- Snapshot Table Content (Scrollable) -->
         <div class="flex-1 overflow-y-auto overflow-x-auto p-4 custom-scrollbar">
-          <table class="min-w-full divide-y divide-gray-200 text-xs">
+          <table class="min-w-full divide-y divide-gray-200 text-xs mobile-stack-table">
             <thead class="bg-gray-50 text-gray-600 font-semibold sticky top-0 z-10 shadow-2xs">
               <tr>
                 <th
@@ -1361,10 +1383,16 @@
                     :key="row.id"
                     class="hover:bg-gray-50/80 transition-colors"
                   >
-                    <td class="py-2 px-2.5 text-gray-400 font-mono text-[11px]">
+                    <td
+                      class="py-2 px-2.5 text-gray-400 font-mono text-[11px]"
+                      data-label="No."
+                    >
                       {{ (snapshotPagination.current_page - 1) * snapshotPagination.per_page + idx + 1 }}
                     </td>
-                    <td class="py-2 px-2.5">
+                    <td
+                      class="py-2 px-2.5"
+                      data-label="Produk / SKU"
+                    >
                       <div class="font-bold text-gray-900">
                         {{ row.product?.name || 'Item' }}
                       </div>
@@ -1376,7 +1404,10 @@
                         </span>
                       </div>
                     </td>
-                    <td class="py-2 px-2.5 text-gray-700">
+                    <td
+                      class="py-2 px-2.5 text-gray-700"
+                      data-label="Lokasi Stok"
+                    >
                       <div class="font-medium">
                         {{ row.location?.name }}
                       </div>
@@ -1384,7 +1415,10 @@
                         {{ row.location?.type }}
                       </div>
                     </td>
-                    <td class="py-2 px-2.5 text-center whitespace-nowrap">
+                    <td
+                      class="py-2 px-2.5 text-center whitespace-nowrap"
+                      data-label="Kondisi"
+                    >
                       <span
                         class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
                         :class="row.condition === 'GOOD' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
@@ -1392,28 +1426,47 @@
                         {{ row.condition === 'GOOD' ? 'BAIK' : 'RUSAK' }}
                       </span>
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-gray-600">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-gray-600"
+                      data-label="Saldo Awal"
+                    >
                       {{ formatQuantity(row.opening_balance) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-emerald-600">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-emerald-600"
+                      data-label="Masuk"
+                    >
                       +{{ formatQuantity(row.total_in) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-rose-600">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-rose-600"
+                      data-label="Keluar"
+                    >
                       -{{ formatQuantity(row.total_out) }}
                     </td>
                     <td
                       class="py-2 px-2.5 text-right font-mono"
                       :class="row.total_adjustment >= 0 ? 'text-gray-600' : 'text-amber-600'"
+                      data-label="Penyesuaian"
                     >
                       {{ row.total_adjustment > 0 ? '+' : '' }}{{ formatQuantity(row.total_adjustment) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono font-bold text-gray-900 bg-gray-50/50">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono font-bold text-gray-900 bg-gray-50/50"
+                      data-label="Saldo Akhir"
+                    >
                       {{ formatQuantity(row.closing_balance) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right text-gray-600">
+                    <td
+                      class="py-2 px-2.5 text-right text-gray-600"
+                      data-label="Harga Satuan"
+                    >
                       {{ formatRupiah(row.unit_price) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-bold text-emerald-700">
+                    <td
+                      class="py-2 px-2.5 text-right font-bold text-emerald-700"
+                      data-label="Total Nilai"
+                    >
                       {{ formatRupiah(row.total_value) }}
                     </td>
                   </tr>
@@ -1426,25 +1479,46 @@
                     >
                       Subtotal {{ group.category_name }}:
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-gray-400">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-gray-400"
+                      data-label="No."
+                    >
                       -
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-emerald-600">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-emerald-600"
+                      data-label="Produk / SKU"
+                    >
                       +{{ formatQuantity(group.total_in) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-rose-600">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-rose-600"
+                      data-label="Lokasi Stok"
+                    >
                       -{{ formatQuantity(group.total_out) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono text-gray-400">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono text-gray-400"
+                      data-label="Kondisi"
+                    >
                       -
                     </td>
-                    <td class="py-2 px-2.5 text-right font-mono font-bold text-gray-900 bg-gray-100/60">
+                    <td
+                      class="py-2 px-2.5 text-right font-mono font-bold text-gray-900 bg-gray-100/60"
+                      data-label="Saldo Awal"
+                    >
                       {{ formatQuantity(group.total_closing_qty) }}
                     </td>
-                    <td class="py-2 px-2.5 text-right text-gray-400">
+                    <td
+                      class="py-2 px-2.5 text-right text-gray-400"
+                      data-label="Masuk"
+                    >
                       -
                     </td>
-                    <td class="py-2 px-2.5 text-right font-bold text-emerald-700">
+                    <td
+                      class="py-2 px-2.5 text-right font-bold text-emerald-700"
+                      data-label="Keluar"
+                    >
                       {{ formatRupiah(group.total_value) }}
                     </td>
                   </tr>
@@ -1458,10 +1532,16 @@
                   :key="row.id"
                   class="hover:bg-gray-50/80 transition-colors"
                 >
-                  <td class="py-2 px-2.5 text-gray-400 font-mono text-[11px]">
+                  <td
+                    class="py-2 px-2.5 text-gray-400 font-mono text-[11px]"
+                    data-label="No."
+                  >
                     {{ (snapshotPagination.current_page - 1) * snapshotPagination.per_page + idx + 1 }}
                   </td>
-                  <td class="py-2 px-2.5">
+                  <td
+                    class="py-2 px-2.5"
+                    data-label="Produk / SKU"
+                  >
                     <div class="font-bold text-gray-900">
                       {{ row.product?.name || 'Item' }}
                     </div>
@@ -1473,7 +1553,10 @@
                       </span>
                     </div>
                   </td>
-                  <td class="py-2 px-2.5 text-gray-700">
+                  <td
+                    class="py-2 px-2.5 text-gray-700"
+                    data-label="Lokasi Stok"
+                  >
                     <div class="font-medium">
                       {{ row.location?.name }}
                     </div>
@@ -1481,7 +1564,10 @@
                       {{ row.location?.type }}
                     </div>
                   </td>
-                  <td class="py-2 px-2.5 text-center whitespace-nowrap">
+                  <td
+                    class="py-2 px-2.5 text-center whitespace-nowrap"
+                    data-label="Kondisi"
+                  >
                     <span
                       class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
                       :class="row.condition === 'GOOD' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
@@ -1489,28 +1575,47 @@
                       {{ row.condition === 'GOOD' ? 'BAIK' : 'RUSAK' }}
                     </span>
                   </td>
-                  <td class="py-2 px-2.5 text-right font-mono text-gray-600">
+                  <td
+                    class="py-2 px-2.5 text-right font-mono text-gray-600"
+                    data-label="Saldo Awal"
+                  >
                     {{ formatQuantity(row.opening_balance) }}
                   </td>
-                  <td class="py-2 px-2.5 text-right font-mono text-emerald-600">
+                  <td
+                    class="py-2 px-2.5 text-right font-mono text-emerald-600"
+                    data-label="Masuk"
+                  >
                     +{{ formatQuantity(row.total_in) }}
                   </td>
-                  <td class="py-2 px-2.5 text-right font-mono text-rose-600">
+                  <td
+                    class="py-2 px-2.5 text-right font-mono text-rose-600"
+                    data-label="Keluar"
+                  >
                     -{{ formatQuantity(row.total_out) }}
                   </td>
                   <td
                     class="py-2 px-2.5 text-right font-mono"
                     :class="row.total_adjustment >= 0 ? 'text-gray-600' : 'text-amber-600'"
+                    data-label="Penyesuaian"
                   >
                     {{ row.total_adjustment > 0 ? '+' : '' }}{{ formatQuantity(row.total_adjustment) }}
                   </td>
-                  <td class="py-2 px-2.5 text-right font-mono font-bold text-gray-900 bg-gray-50/50">
+                  <td
+                    class="py-2 px-2.5 text-right font-mono font-bold text-gray-900 bg-gray-50/50"
+                    data-label="Saldo Akhir"
+                  >
                     {{ formatQuantity(row.closing_balance) }}
                   </td>
-                  <td class="py-2 px-2.5 text-right text-gray-600">
+                  <td
+                    class="py-2 px-2.5 text-right text-gray-600"
+                    data-label="Harga Satuan"
+                  >
                     {{ formatRupiah(row.unit_price) }}
                   </td>
-                  <td class="py-2 px-2.5 text-right font-bold text-emerald-700">
+                  <td
+                    class="py-2 px-2.5 text-right font-bold text-emerald-700"
+                    data-label="Total Nilai"
+                  >
                     {{ formatRupiah(row.total_value) }}
                   </td>
                 </tr>

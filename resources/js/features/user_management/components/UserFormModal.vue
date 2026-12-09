@@ -3,10 +3,10 @@
     v-if="isOpen"
     role="dialog"
     aria-modal="true"
-    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     @click.self="$emit('close')"
   >
-    <div class="relative w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl border border-gray-200 space-y-5">
+    <div class="relative w-full max-w-2xl rounded-t-2xl sm:rounded-xl pb-safe bg-white p-6 shadow-xl border border-gray-200 space-y-5">
       <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-gray-100 pb-4">
         <div>

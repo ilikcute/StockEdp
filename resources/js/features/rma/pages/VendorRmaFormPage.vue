@@ -146,7 +146,7 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse">
+        <table class="w-full text-left text-xs border-collapse mobile-stack-table mobile-form-table">
           <thead class="bg-gray-50 border-b border-gray-200 text-[11px] text-gray-600">
             <tr>
               <th class="py-2 px-2.5 w-10 text-center">
@@ -175,10 +175,16 @@
               :key="index"
               class="align-top"
             >
-              <td class="py-2 px-2.5 text-center font-mono text-gray-400">
+              <td
+                class="py-2 px-2.5 text-center font-mono text-gray-400"
+                data-label="No."
+              >
                 {{ index + 1 }}
               </td>
-              <td class="py-2 px-2.5">
+              <td
+                class="py-2 px-2.5"
+                data-label="Produk *"
+              >
                 <BaseCombobox
                   v-model="item.product_id"
                   :options="products"
@@ -192,7 +198,10 @@
                   {{ store.validationErrors[`items.${index}.product_id`][0] }}
                 </p>
               </td>
-              <td class="py-2 px-2.5">
+              <td
+                class="py-2 px-2.5"
+                data-label="Serial Number (Opsional)"
+              >
                 <input
                   v-model="item.serial_number"
                   type="text"
@@ -206,7 +215,10 @@
                   {{ store.validationErrors[`items.${index}.serial_number`][0] }}
                 </p>
               </td>
-              <td class="py-2 px-2.5">
+              <td
+                class="py-2 px-2.5"
+                data-label="Qty *"
+              >
                 <input
                   v-model.number="item.quantity"
                   type="number"
@@ -215,7 +227,10 @@
                   class="block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-right font-mono shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
               </td>
-              <td class="py-2 px-2.5">
+              <td
+                class="py-2 px-2.5"
+                data-label="Deskripsi Kerusakan"
+              >
                 <input
                   v-model="item.fault_description"
                   type="text"
@@ -223,7 +238,10 @@
                   class="block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
               </td>
-              <td class="py-2 px-2.5 text-center">
+              <td
+                class="py-2 px-2.5 text-center"
+                data-label="Aksi"
+              >
                 <button
                   type="button"
                   :disabled="form.items.length <= 1"
@@ -238,6 +256,23 @@
         </table>
       </div>
     </div>
+
+    <!-- Sticky Mobile Action Bar -->
+    <div class="lg:hidden sticky bottom-[4.25rem] z-20 -mx-3 px-3 py-2.5 bg-white/95 backdrop-blur-xs border-t border-gray-200 shadow-lg flex items-center justify-between gap-2">
+      <div class="text-[11px] text-gray-600 leading-tight">
+        <div class="font-bold text-gray-900">
+          {{ form.items.length }} baris klaim RMA
+        </div>
+      </div>
+      <button
+        type="button"
+        :disabled="store.loadingAction || form.items.length === 0"
+        class="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer shrink-0"
+        @click="handleSubmit"
+      >
+        {{ store.loadingAction ? 'Menyimpan...' : 'Simpan Draft RMA' }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -250,6 +285,8 @@ import { locationApi } from '@/features/location/api/location_api';
 import { productApi } from '@/features/product/api/product_api';
 import { showToast } from '@/shared/utils/use_toast.js';
 import { formatQuantity } from '@/shared/utils/formatters.js';
+import { fetchWithRefCache } from '@/shared/offline/refCache';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import BaseAlert from '@/shared/components/BaseAlert.vue';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 
@@ -313,7 +350,13 @@ const submitForm = async () => {
                 quantity: parseInt(i.quantity, 10),
                 fault_description: i.fault_description?.trim() || null,
             })),
-        });
+        }, { replaceQueueId: editingOfflineId.value });
+        editingOfflineId.value = null;
+        if (res?.queued) {
+            showToast('Draft klaim RMA vendor disimpan ke Antrean Offline.', { type: 'info' });
+            router.push('/inventory/vendor-rmas');
+            return;
+        }
         showToast(res.message || 'Draft klaim RMA vendor berhasil dibuat.', { type: 'success' });
         router.push(`/inventory/vendor-rmas/${res.data.id}`);
     } catch {
@@ -321,17 +364,34 @@ const submitForm = async () => {
     }
 };
 
+const syncStore = useOfflineSyncStore();
+const editingOfflineId = ref(null);
+
 onMounted(async () => {
     store.error = null;
     store.validationErrors = {};
     const [supRes, locRes, prodRes] = await Promise.allSettled([
-        supplierApi.getAll({ is_active: true, per_page: 100 }),
-        locationApi.getAll({ is_active: 1, assigned_only: true, per_page: 200 }),
-        productApi.getAll({ is_active: true, per_page: 100 }),
+        fetchWithRefCache('ref_suppliers_active', async () => extractCollection(await supplierApi.getAll({ is_active: true, per_page: 500 }))),
+        fetchWithRefCache('ref_locations_assigned', async () => extractCollection(await locationApi.getAll({ is_active: 1, assigned_only: true, per_page: 500 }))),
+        fetchWithRefCache('ref_products_active', async () => extractCollection(await productApi.getAll({ is_active: true, per_page: 1000 }))),
     ]);
 
-    if (supRes.status === 'fulfilled') suppliers.value = extractCollection(supRes.value);
-    if (locRes.status === 'fulfilled') locations.value = extractCollection(locRes.value);
-    if (prodRes.status === 'fulfilled') products.value = extractCollection(prodRes.value);
+    if (supRes.status === 'fulfilled') suppliers.value = supRes.value.data || [];
+    if (locRes.status === 'fulfilled') locations.value = locRes.value.data || [];
+    if (prodRes.status === 'fulfilled') products.value = prodRes.value.data || [];
+
+    const offlineDraft = syncStore.consumeEditingDraft(OFFLINE_TX_TYPES.VENDOR_RMA);
+    if (offlineDraft?.payload) {
+        editingOfflineId.value = offlineDraft.id;
+        form.supplier_id = offlineDraft.payload.supplier_id || '';
+        form.origin_location_id = offlineDraft.payload.origin_location_id || '';
+        form.notes = offlineDraft.payload.notes || '';
+        form.items = (offlineDraft.payload.items || []).map((i) => ({
+            product_id: i.product_id || '',
+            serial_number: i.serial_number || '',
+            quantity: i.quantity || 1,
+            fault_description: i.fault_description || '',
+        }));
+    }
 });
 </script>

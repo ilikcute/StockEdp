@@ -313,7 +313,7 @@
 
         <!-- Scrollable Table Container -->
         <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] min-h-[200px]">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table mobile-form-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs text-gray-600 font-semibold border-b border-gray-200 z-10">
               <tr class="text-[11px] text-gray-500">
                 <th class="py-2 px-2.5 w-10 text-center">
@@ -349,12 +349,18 @@
                 class="hover:bg-slate-50/60 transition-colors"
               >
                 <!-- Nomor Urut -->
-                <td class="py-1.5 px-2.5 text-center text-gray-400 font-mono text-[11px]">
+                <td
+                  class="py-1.5 px-2.5 text-center text-gray-400 font-mono text-[11px]"
+                  data-label="No."
+                >
                   {{ index + 1 }}
                 </td>
 
                 <!-- SKU Input Cepat -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="SKU / Barcode"
+                >
                   <input
                     type="text"
                     :value="getProductSku(item.product_id)"
@@ -366,7 +372,10 @@
                 </td>
 
                 <!-- Pilih Produk -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="Produk *"
+                >
                   <BaseCombobox
                     v-model="item.product_id"
                     :options="products"
@@ -376,7 +385,10 @@
                 </td>
 
                 <!-- Gudang Tujuan Masuk -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="Gudang Tujuan Masuk *"
+                >
                   <BaseCombobox
                     v-model="item.location_id"
                     :options="warehouseLocations"
@@ -386,12 +398,18 @@
                 </td>
 
                 <!-- Harga Satuan -->
-                <td class="py-1.5 px-2.5 text-right font-mono text-xs text-gray-600">
+                <td
+                  class="py-1.5 px-2.5 text-right font-mono text-xs text-gray-600"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(getProductPrice(item.product_id)) }}
                 </td>
 
                 <!-- Jumlah / Qty -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="Jumlah (Qty) *"
+                >
                   <input
                     v-model="item.quantity"
                     type="text"
@@ -404,12 +422,18 @@
                 </td>
 
                 <!-- Subtotal -->
-                <td class="py-1.5 px-2.5 text-right font-mono text-xs font-bold text-gray-900">
+                <td
+                  class="py-1.5 px-2.5 text-right font-mono text-xs font-bold text-gray-900"
+                  data-label="Subtotal"
+                >
                   {{ formatRupiah(getItemSubtotal(item)) }}
                 </td>
 
                 <!-- Aksi Hapus -->
-                <td class="py-1.5 px-2 text-center">
+                <td
+                  class="py-1.5 px-2 text-center"
+                  data-label="Aksi"
+                >
                   <button
                     type="button"
                     class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition-colors cursor-pointer"
@@ -475,6 +499,25 @@
             </tfoot>
           </table>
         </div>
+      </div>
+
+      <!-- Sticky Mobile Action Bar -->
+      <div class="lg:hidden sticky bottom-[4.25rem] z-20 -mx-3 px-3 py-2.5 bg-white/95 backdrop-blur-xs border-t border-gray-200 shadow-lg flex items-center justify-between gap-2">
+        <div class="text-[11px] text-gray-600 leading-tight">
+          <div class="font-bold text-gray-900">
+            {{ form.items.length }} baris &bull; {{ formatQuantity(totalItemsQty) }} qty
+          </div>
+          <div class="font-mono font-semibold text-indigo-700">
+            {{ formatRupiah(grandTotalAmount) }}
+          </div>
+        </div>
+        <button
+          type="submit"
+          :disabled="isSubmitting || form.items.length === 0"
+          class="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          {{ isSubmitting ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Draft') }}
+        </button>
       </div>
     </form>
   </div>

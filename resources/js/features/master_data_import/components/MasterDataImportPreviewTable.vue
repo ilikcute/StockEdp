@@ -7,7 +7,7 @@
       <span class="text-[11px] text-gray-400">Menampilkan maksimal 20 baris</span>
     </div>
     <div class="max-h-60 overflow-x-auto overflow-y-auto border border-gray-200 rounded-xl shadow-2xs custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse min-w-[500px]">
+      <table class="w-full text-left text-xs border-collapse min-w-[500px] mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th class="py-1.5 px-1.5 w-10 text-center whitespace-nowrap">
@@ -39,10 +39,16 @@
             :key="row.row_number"
             :class="row.is_valid ? 'hover:bg-gray-50/80 transition-colors' : 'bg-red-50/30 hover:bg-red-50/60 transition-colors'"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ row.row_number }}
             </td>
-            <td class="py-1.5 px-2 text-center whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-center whitespace-nowrap"
+              data-label="Status"
+            >
               <span
                 class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center"
                 :class="row.is_valid ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-600/20'"
@@ -55,6 +61,7 @@
               :key="col"
               class="py-1.5 px-2 text-gray-800 truncate max-w-xs font-mono text-[11px] whitespace-nowrap"
               :class="col === 'unit_price' ? 'text-right font-semibold text-emerald-700' : ''"
+              data-label=""
             >
               {{ formatCellValue(row, col) }}
             </td>

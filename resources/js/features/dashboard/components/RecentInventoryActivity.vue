@@ -28,7 +28,7 @@
 
     <!-- Table with No. Sequence Column -->
     <div class="overflow-x-auto custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="bg-gray-50">
           <tr class="text-gray-600 font-semibold border-b border-gray-200">
             <th class="py-1.5 px-1.5 w-8 text-center">
@@ -76,21 +76,36 @@
             :key="item.id || index"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono tabular-nums text-[11px]">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono tabular-nums text-[11px]"
+              data-label="No."
+            >
               {{ index + 1 }}
             </td>
-            <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px] tabular-nums">
+            <td
+              class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px] tabular-nums"
+              data-label="Waktu"
+            >
               {{ formatTimestamp(item.occurred_at) }}
             </td>
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Tipe"
+            >
               <span :class="['px-1.5 py-0.5 rounded text-[10px] font-bold uppercase', typeBadgeClass(item.type)]">
                 {{ formatTypeLabel(item.type) }}
               </span>
             </td>
-            <td class="py-1.5 px-2 font-mono text-gray-800 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 font-mono text-gray-800 whitespace-nowrap text-[11px]"
+              data-label="No. Dokumen"
+            >
               {{ item.reference_number || '-' }}
             </td>
-            <td class="py-1.5 px-2">
+            <td
+              class="py-1.5 px-2"
+              data-label="SKU Produk"
+            >
               <div class="font-medium text-gray-900 leading-tight">
                 {{ item.product_name }}
               </div>
@@ -98,19 +113,34 @@
                 {{ item.product_sku }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]"
+              data-label="Lokasi"
+            >
               <span class="font-semibold">{{ item.location_code }}</span> — {{ item.location_name }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono tabular-nums text-gray-600 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right font-mono tabular-nums text-gray-600 whitespace-nowrap text-[11px]"
+              data-label="Harga"
+            >
               {{ formatRupiah(item.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]"
+              data-label="Jumlah"
+            >
               {{ formatQuantity(item.quantity, true) }} {{ item.unit_symbol }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]"
+              data-label="Total Gross"
+            >
               {{ formatRupiah(calculateGross(item)) }}
             </td>
-            <td class="py-1.5 px-2 text-gray-500 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-gray-500 whitespace-nowrap text-[11px]"
+              data-label="Petugas"
+            >
               {{ item.performed_by || 'System' }}
             </td>
           </tr>

@@ -177,7 +177,7 @@
 
     <!-- High-Density Table (Styled like RecentInventoryActivity.vue) -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -295,29 +295,44 @@
             class="hover:bg-gray-50/80 transition-colors"
           >
             <!-- No. -->
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(inventoryStore.movements?.meta, index) }}
             </td>
 
             <!-- Waktu -->
-            <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]"
+              data-label="Waktu"
+            >
               {{ formatTimestamp(item.occurred_at) }}
             </td>
 
             <!-- Jenis / Tipe Mutasi -->
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Jenis"
+            >
               <span :class="['px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider', getBadgeClass(item.movement_type)]">
                 {{ formatMovementType(item.movement_type) }}
               </span>
             </td>
 
             <!-- No. Referensi -->
-            <td class="py-1.5 px-2 font-mono text-gray-800 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 font-mono text-gray-800 whitespace-nowrap text-[11px]"
+              data-label="No. Dokumen / Ref"
+            >
               {{ item.reference_number || '-' }}
             </td>
 
             <!-- SKU & Produk -->
-            <td class="py-1.5 px-2">
+            <td
+              class="py-1.5 px-2"
+              data-label="SKU & Produk"
+            >
               <div class="font-medium text-gray-900 leading-tight text-[11px]">
                 {{ item.product?.name }}
               </div>
@@ -327,34 +342,52 @@
             </td>
 
             <!-- Lokasi -->
-            <td class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-gray-600 whitespace-nowrap text-[11px]"
+              data-label="Lokasi"
+            >
               <span class="font-semibold text-gray-700">{{ item.location?.code }}</span> — {{ item.location?.name }}
             </td>
 
             <!-- Harga Satuan -->
-            <td class="py-1.5 px-2 text-right font-mono text-gray-600 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right font-mono text-gray-600 whitespace-nowrap text-[11px]"
+              data-label="Harga Satuan"
+            >
               {{ item.product?.unit_price ? formatRupiah(item.product.unit_price) : '-' }}
             </td>
 
             <!-- Jumlah Mutasi -->
-            <td class="py-1.5 px-2 text-right font-mono font-bold whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold whitespace-nowrap text-[11px]"
+              data-label="Mutasi (Qty)"
+            >
               <span :class="isPositiveMovement(item.movement_type) ? 'text-emerald-700' : 'text-amber-800'">
                 {{ isPositiveMovement(item.movement_type) ? '+' : '-' }}{{ formatQuantity(item.quantity) }}
               </span>
             </td>
 
             <!-- Saldo Akhir -->
-            <td class="py-1.5 px-2 text-right font-mono text-gray-600 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right font-mono text-gray-600 whitespace-nowrap text-[11px]"
+              data-label="Saldo Akhir"
+            >
               {{ formatQuantity(item.quantity_after) }}
             </td>
 
             <!-- Petugas -->
-            <td class="py-1.5 px-2 text-gray-500 whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-gray-500 whitespace-nowrap text-[11px]"
+              data-label="Petugas"
+            >
               {{ item.creator?.name || 'System' }}
             </td>
 
             <!-- Aksi Detail -->
-            <td class="py-1.5 px-2 text-center whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-center whitespace-nowrap"
+              data-label="Aksi"
+            >
               <button
                 type="button"
                 class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer"

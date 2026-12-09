@@ -12,11 +12,114 @@
 html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
+    overflow-x: clip;
+}
+
+body {
+    overflow-x: clip;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls while keeping desktop compact */
+@media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
 }
 
 .touch-scroll {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
+}
+
+/* Mobile-first stacked card fallback for dense tables marked with .mobile-stack-table */
+@media (max-width: 767px) {
+    table.mobile-stack-table {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+    }
+    table.mobile-stack-table thead {
+        display: none;
+    }
+    table.mobile-stack-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: 0.625rem;
+    }
+    table.mobile-stack-table tbody tr {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.875rem;
+        padding: 0.75rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    table.mobile-stack-table tbody td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.3rem 0 !important;
+        border: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        text-align: right !important;
+        white-space: normal !important;
+    }
+    table.mobile-stack-table tbody td + td {
+        border-top: 1px dashed #f1f5f9 !important;
+    }
+    table.mobile-stack-table tbody td[data-label]::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        text-align: left;
+        flex-shrink: 0;
+        max-width: 44%;
+    }
+    table.mobile-stack-table tbody td[data-label='']::before {
+        display: none;
+    }
+    table.mobile-stack-table tbody td[colspan] {
+        display: block;
+        text-align: left !important;
+        padding: 0.25rem 0 !important;
+    }
+    table.mobile-stack-table tbody td[colspan]::before {
+        display: none;
+    }
+    table.mobile-stack-table.mobile-form-table tbody td {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left !important;
+        gap: 0.25rem;
+    }
+    table.mobile-stack-table.mobile-form-table tbody td[data-label]::before {
+        max-width: 100%;
+    }
+    table.mobile-stack-table tfoot {
+        display: block;
+        padding: 0 0.625rem 0.625rem;
+    }
+    table.mobile-stack-table tfoot tr {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.625rem 0.75rem;
+    }
+    table.mobile-stack-table tfoot td {
+        display: inline-flex;
+        padding: 0.125rem 0 !important;
+        border: 0 !important;
+    }
 }
 
 /* Safe Area Inset Helpers for Notched Screens & iOS PWA */

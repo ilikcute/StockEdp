@@ -379,7 +379,7 @@
         </div>
       </div>
 
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -452,10 +452,16 @@
             :key="item.id"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.meta, index) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="SKU / Produk"
+            >
               <div class="font-medium text-gray-900">
                 {{ item.product_name }}
               </div>
@@ -463,25 +469,43 @@
                 {{ item.sku }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap"
+              data-label="Kategori / Unit"
+            >
               <div>{{ item.category_name || '-' }}</div>
               <div class="text-[10px] text-gray-400">
                 {{ item.unit_name || '-' }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap"
+              data-label="Harga Satuan"
+            >
               {{ formatRupiah(item.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-900 font-semibold whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-900 font-semibold whitespace-nowrap"
+              data-label="On-Hand"
+            >
               {{ formatQuantity(item.on_hand_quantity) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-500 whitespace-nowrap"
+              data-label="Min Stock"
+            >
               {{ formatQuantity(item.minimum_stock) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-rose-600 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-rose-600 whitespace-nowrap"
+              data-label="Shortage"
+            >
               -{{ formatQuantity(item.shortage_quantity) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-rose-700 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-rose-700 whitespace-nowrap"
+              data-label="Estimasi Defisit"
+            >
               {{ formatRupiah(item.deficit_estimated_cost || (Number(item.shortage_quantity || 0) * (item.unit_price || 0))) }}
             </td>
           </tr>

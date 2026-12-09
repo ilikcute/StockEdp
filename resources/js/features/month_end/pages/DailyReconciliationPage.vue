@@ -211,7 +211,7 @@
               v-model="lppSearch"
               type="text"
               placeholder="Cari SKU / Barcode / Nama produk..."
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs w-60 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs w-full sm:w-60 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               @input="debouncedLoadLpp"
             >
             <label class="inline-flex items-center gap-1.5 text-[11px] text-gray-700 cursor-pointer select-none">
@@ -245,7 +245,81 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto custom-scrollbar">
+        <!-- Mobile Card Ringkas + Expand LPP Sementara (< md) -->
+        <div class="md:hidden divide-y divide-gray-100">
+          <div
+            v-if="lppLoading"
+            class="py-10 text-center text-xs text-gray-400"
+          >
+            Menghitung LPP Sementara s/d tanggal cut-off...
+          </div>
+          <div
+            v-else-if="lppRows.length === 0"
+            class="py-10 px-4 text-center text-xs text-gray-400"
+          >
+            Tidak ada data LPP Sementara pada filter dan rentang tanggal ini.
+          </div>
+          <div
+            v-for="row in lppRows"
+            v-else
+            :key="`mlpp-${row.product_id}`"
+            class="p-3.5 bg-white"
+          >
+            <button
+              type="button"
+              class="w-full text-left flex items-start justify-between gap-2 cursor-pointer"
+              @click="toggleLppExpand(row.product_id)"
+            >
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-gray-900 leading-snug">
+                  {{ row.name }}
+                </div>
+                <div class="text-[11px] font-mono text-gray-500 mt-0.5">
+                  SKU: {{ row.sku }} &bull; {{ row.category_name }}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-mono font-bold text-indigo-700">
+                  {{ formatQuantity(row.closing_qty) }} <span class="text-[11px] font-normal text-gray-500">{{ row.unit_label || 'unit' }}</span>
+                </div>
+                <div class="text-[11px] font-mono font-semibold text-emerald-700">
+                  {{ formatRupiah(row.closing_rp) }}
+                </div>
+              </div>
+            </button>
+            <div
+              v-if="expandedLppIds.has(row.product_id)"
+              class="mt-2.5 pt-2.5 border-t border-dashed border-gray-200 grid grid-cols-2 gap-2 text-[11px]"
+            >
+              <div class="flex justify-between gap-1">
+                <span class="text-gray-500">Awal:</span>
+                <span class="font-mono font-semibold text-gray-800">{{ formatQuantity(row.opening_qty) }}</span>
+              </div>
+              <div class="flex justify-between gap-1">
+                <span class="text-gray-500">Masuk:</span>
+                <span class="font-mono font-semibold text-emerald-700">+{{ formatQuantity(row.in_qty) }}</span>
+              </div>
+              <div class="flex justify-between gap-1">
+                <span class="text-gray-500">Keluar:</span>
+                <span class="font-mono font-semibold text-rose-700">-{{ formatQuantity(row.out_qty) }}</span>
+              </div>
+              <div class="flex justify-between gap-1">
+                <span class="text-gray-500">Adjust:</span>
+                <span class="font-mono font-semibold text-gray-800">{{ formatSignedQty(row.adjustment_qty) }}</span>
+              </div>
+              <div class="flex justify-between gap-1">
+                <span class="text-gray-500">Live GOOD:</span>
+                <span class="font-mono font-semibold text-gray-800">{{ formatQuantity(row.live_good_qty) }}</span>
+              </div>
+              <div class="flex justify-between gap-1">
+                <span class="text-gray-500">Harga:</span>
+                <span class="font-mono font-semibold text-gray-800">{{ formatRupiah(row.unit_price) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden md:block overflow-x-auto custom-scrollbar">
           <table class="min-w-full divide-y divide-gray-200 text-xs">
             <thead class="bg-gray-50 text-gray-600 font-semibold text-[11px]">
               <tr>
@@ -362,7 +436,7 @@
             <label class="font-semibold text-gray-700">Riwayat Harian:</label>
             <select
               v-model="selectedReconciliationId"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-w-72"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-auto sm:min-w-72"
               :disabled="historyLoading || historyList.length === 0"
               @change="fetchDetail(1)"
             >
@@ -408,7 +482,7 @@
               v-model="uploadNotes"
               type="text"
               placeholder="Catatan (opsional)..."
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-40"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-40"
             >
             <button
               type="button"
@@ -542,7 +616,7 @@
                 v-model="searchTerm"
                 type="text"
                 placeholder="Cari PLU / SKU / Nama..."
-                class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-52"
+                class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-full sm:w-52"
                 @input="debouncedFetchDetail"
               >
               <button
@@ -557,7 +631,120 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto custom-scrollbar">
+          <!-- Mobile Card Ringkas + Expand Banding PDF (< md) -->
+          <div class="md:hidden divide-y divide-gray-100">
+            <div
+              v-if="detailLoading"
+              class="py-8 text-center text-xs text-gray-400"
+            >
+              Memuat detail item rekonsiliasi...
+            </div>
+            <div
+              v-else-if="itemsList.length === 0"
+              class="py-8 px-4 text-center text-xs text-gray-400"
+            >
+              Tidak ada baris yang cocok dengan filter aktif.
+            </div>
+            <div
+              v-for="row in itemsList"
+              v-else
+              :key="`mrec-${row.id}`"
+              class="p-3.5 bg-white space-y-2"
+            >
+              <div class="flex items-start gap-2.5">
+                <input
+                  v-if="canSyncPrices"
+                  v-model="selectedItemIds"
+                  type="checkbox"
+                  :value="row.id"
+                  :disabled="!isRowPriceSyncable(row)"
+                  class="mt-1 shrink-0"
+                >
+                <button
+                  type="button"
+                  class="flex-1 min-w-0 text-left flex items-start justify-between gap-2 cursor-pointer"
+                  @click="toggleRecExpand(row.id)"
+                >
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-gray-900 leading-snug">
+                      {{ row.item_name }}
+                    </div>
+                    <div class="text-[11px] font-mono text-gray-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <span v-if="row.plu">PLU: {{ row.plu }}</span>
+                      <span v-if="row.sku && row.sku !== row.plu">SKU: {{ row.sku }}</span>
+                    </div>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span
+                        class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold"
+                        :class="itemBadgeClass(row.match_status)"
+                      >
+                        {{ itemStatusLabel(row.match_status) }}
+                      </span>
+                      <span
+                        v-if="!row.product_exists_in_master"
+                        class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-semibold"
+                      >
+                        Belum di Master
+                      </span>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0 font-mono">
+                    <div
+                      class="text-xs font-bold"
+                      :class="Math.abs(Number(row.diff_closing_qty || 0)) > 0.0001 ? 'text-rose-600' : 'text-gray-500'"
+                    >
+                      {{ formatSignedQty(row.diff_closing_qty) }}
+                    </div>
+                    <div
+                      class="text-[11px] font-semibold"
+                      :class="Math.abs(Number(row.diff_closing_rp || 0)) > 1 ? 'text-amber-700' : 'text-gray-400'"
+                    >
+                      {{ formatSignedRupiah(row.diff_closing_rp) }}
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              <div
+                v-if="expandedRecIds.has(row.id)"
+                class="pt-2.5 border-t border-dashed border-gray-200 space-y-2 text-[11px]"
+              >
+                <div class="rounded-lg bg-slate-50 p-2 font-mono space-y-1">
+                  <div class="font-sans font-semibold text-gray-600">
+                    PDF BR Cabang
+                  </div>
+                  <div>
+                    {{ formatQuantity(row.pdf_opening_qty) }} / +{{ formatQuantity(row.pdf_in_qty) }} / -{{ formatQuantity(row.pdf_out_qty) }} / {{ formatQuantity(row.pdf_adjustment_qty) }} / <strong>{{ formatQuantity(row.pdf_closing_qty) }}</strong>
+                  </div>
+                  <div class="text-gray-500">
+                    Akhir: <strong>{{ formatRupiah(row.pdf_closing_rp) }}</strong> &bull; @{{ formatRupiah(row.pdf_unit_price) }}
+                  </div>
+                </div>
+                <div class="rounded-lg bg-indigo-50/50 p-2 font-mono space-y-1">
+                  <div class="font-sans font-semibold text-indigo-700">
+                    StockEdp GOOD
+                  </div>
+                  <div>
+                    {{ formatQuantity(row.sys_opening_qty) }} / +{{ formatQuantity(row.sys_in_qty) }} / -{{ formatQuantity(row.sys_out_qty) }} / {{ formatQuantity(row.sys_adjustment_qty) }} / <strong>{{ formatQuantity(row.sys_closing_qty) }}</strong>
+                  </div>
+                  <div class="text-gray-600">
+                    Akhir: <strong>{{ formatRupiah(row.sys_closing_rp) }}</strong> &bull; @{{ formatRupiah(row.sys_unit_price) }}
+                  </div>
+                </div>
+                <div class="flex justify-end">
+                  <button
+                    type="button"
+                    class="min-h-[36px] px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold text-xs cursor-pointer"
+                    @click="openTraceModal(row)"
+                  >
+                    Trace Histori
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden md:block overflow-x-auto custom-scrollbar">
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="bg-gray-50 text-gray-600 font-semibold">
                 <tr>
@@ -833,6 +1020,22 @@ const showMismatchForceOption = ref(false);
 
 const showTraceModal = ref(false);
 const traceTargetItem = ref(null);
+const expandedLppIds = ref(new Set());
+const expandedRecIds = ref(new Set());
+
+function toggleLppExpand(id) {
+  const next = new Set(expandedLppIds.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  expandedLppIds.value = next;
+}
+
+function toggleRecExpand(id) {
+  const next = new Set(expandedRecIds.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  expandedRecIds.value = next;
+}
 
 const summaryData = computed(() => activeReconciliation.value?.summary || {});
 const summaryCounts = computed(() => summaryData.value?.counts || {});

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { stockAdjustmentApi } from '../api/stockAdjustmentApi';
 import { normalizeApiError } from '@/shared/api/api_client';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 
 export const useStockAdjustmentStore = defineStore('stockAdjustment', {
     state: () => ({
@@ -80,14 +81,27 @@ export const useStockAdjustmentStore = defineStore('stockAdjustment', {
             }
         },
 
-        async createAdjustment(data) {
+        async createAdjustment(data, options = {}) {
             if (this.loadingAction) return;
             this.loadingAction = true;
             this.error = null;
             this.validationErrors = {};
             try {
-                const response = await stockAdjustmentApi.createAdjustment(data);
-                return response.data;
+                const syncStore = useOfflineSyncStore();
+                const result = await syncStore.submitOrQueue({
+                    type: OFFLINE_TX_TYPES.STOCK_ADJUSTMENT,
+                    label: 'Draft Penyesuaian Stok',
+                    method: 'POST',
+                    url: '/stock-adjustments',
+                    payload: data,
+                    routePath: '/inventory/adjustments/create',
+                    meta: { summary: `${data?.items?.length || 0} item` },
+                    replaceQueueId: options.replaceQueueId || null,
+                });
+                if (result.queued) {
+                    return { queued: true, queueItem: result.queueItem };
+                }
+                return result.response.data;
             } catch (error) {
                 const normalized = normalizeApiError(error);
                 this.error = normalized.message;

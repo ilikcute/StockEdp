@@ -359,7 +359,7 @@
 
         <!-- Scrollable Table Container -->
         <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] min-h-[200px]">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table mobile-form-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs text-gray-600 font-semibold border-b border-gray-200 z-10">
               <tr class="text-[11px] text-gray-500">
                 <th class="py-2 px-2.5 w-10 text-center">
@@ -392,12 +392,18 @@
                 class="hover:bg-blue-50/20 transition-colors"
               >
                 <!-- Nomor Urut -->
-                <td class="py-1.5 px-2.5 text-center text-gray-400 font-mono text-[11px]">
+                <td
+                  class="py-1.5 px-2.5 text-center text-gray-400 font-mono text-[11px]"
+                  data-label="No."
+                >
                   {{ index + 1 }}
                 </td>
 
                 <!-- SKU Input Cepat -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="SKU / Barcode"
+                >
                   <input
                     type="text"
                     :value="getProductSku(item.product_id)"
@@ -409,7 +415,10 @@
                 </td>
 
                 <!-- Produk Select (BaseCombobox) -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="Produk *"
+                >
                   <BaseCombobox
                     v-model="item.product_id"
                     :options="products"
@@ -419,12 +428,18 @@
                 </td>
 
                 <!-- Harga Satuan -->
-                <td class="py-1.5 px-2.5 text-right font-mono text-[11px] text-gray-600">
+                <td
+                  class="py-1.5 px-2.5 text-right font-mono text-[11px] text-gray-600"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(getItemUnitPrice(item.product_id)) }}
                 </td>
 
                 <!-- Kuantitas -->
-                <td class="py-1.5 px-2.5">
+                <td
+                  class="py-1.5 px-2.5"
+                  data-label="Kuantitas (Qty) *"
+                >
                   <input
                     v-model="item.quantity"
                     type="text"
@@ -437,12 +452,18 @@
                 </td>
 
                 <!-- Subtotal -->
-                <td class="py-1.5 px-2.5 text-right font-mono text-[11px] font-bold text-gray-900">
+                <td
+                  class="py-1.5 px-2.5 text-right font-mono text-[11px] font-bold text-gray-900"
+                  data-label="Subtotal"
+                >
                   {{ formatRupiah(getItemSubtotal(item)) }}
                 </td>
 
                 <!-- Hapus Baris -->
-                <td class="py-1.5 px-2 text-center">
+                <td
+                  class="py-1.5 px-2 text-center"
+                  data-label="Aksi"
+                >
                   <button
                     type="button"
                     class="p-1 rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
@@ -517,6 +538,25 @@
           </table>
         </div>
       </div>
+
+      <!-- Sticky Mobile Action Bar -->
+      <div class="lg:hidden sticky bottom-[4.25rem] z-20 -mx-3 px-3 py-2.5 bg-white/95 backdrop-blur-xs border-t border-gray-200 shadow-lg flex items-center justify-between gap-2">
+        <div class="text-[11px] text-gray-600 leading-tight">
+          <div class="font-bold text-gray-900">
+            {{ form.items.length }} baris &bull; {{ formatQuantity(totalTransferQty) }} qty
+          </div>
+          <div class="font-mono font-semibold text-indigo-700">
+            {{ formatRupiah(grandTotal) }}
+          </div>
+        </div>
+        <button
+          type="submit"
+          :disabled="store.loadingAction || form.items.length === 0"
+          class="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          {{ store.loadingAction ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Draft') }}
+        </button>
+      </div>
     </form>
   </div>
 </template>
@@ -527,6 +567,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStockTransferStore } from '../stores/useStockTransferStore';
 import { locationApi } from '@features/location/api/location_api.js';
 import { productApi } from '@features/product/api/product_api.js';
+import { showToast } from '@/shared/utils/use_toast';
+import { fetchWithRefCache } from '@/shared/offline/refCache';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 import BarcodeScannerPanel from '../scanner/components/BarcodeScannerPanel.vue';
 import BaseCombobox from '@/shared/components/BaseCombobox.vue';
 import { formatRupiah, formatQuantity } from '@/shared/utils/formatters';
@@ -700,18 +743,30 @@ const removeItemRow = (index) => {
 
 const loadMasterData = async () => {
   try {
-    const [userLocRes, allLocRes, prodRes] = await Promise.all([
-      locationApi.getAll({ is_active: true, assigned_only: 1, per_page: 1000 }),
-      locationApi.getAll({ is_active: true, per_page: 1000 }),
-      productApi.getAll({ is_active: true, per_page: 1000 }),
+    const [userLocCache, allLocCache, prodCache] = await Promise.all([
+      fetchWithRefCache('ref_locations_assigned', async () => {
+        const res = await locationApi.getAll({ is_active: true, assigned_only: 1, per_page: 1000 });
+        return res.data?.data?.data || res.data?.data || [];
+      }),
+      fetchWithRefCache('ref_locations_all', async () => {
+        const res = await locationApi.getAll({ is_active: true, per_page: 1000 });
+        return res.data?.data?.data || res.data?.data || [];
+      }),
+      fetchWithRefCache('ref_products_active', async () => {
+        const res = await productApi.getAll({ is_active: true, per_page: 1000 });
+        return res.data?.data?.data || res.data?.data || [];
+      }),
     ]);
-    userLocations.value = userLocRes.data?.data?.data || userLocRes.data?.data || [];
-    allLocations.value = allLocRes.data?.data?.data || allLocRes.data?.data || [];
-    products.value = prodRes.data?.data?.data || prodRes.data?.data || [];
+    userLocations.value = userLocCache.data || [];
+    allLocations.value = allLocCache.data || [];
+    products.value = prodCache.data || [];
   } catch {
     store.error = 'Gagal memuat data master lokasi atau produk.';
   }
 };
+
+const syncStore = useOfflineSyncStore();
+const editingOfflineId = ref(null);
 
 const submitForm = async () => {
   validateLocations();
@@ -744,7 +799,13 @@ const submitForm = async () => {
       await store.updateTransfer(route.params.id, payload);
       router.push(`/inventory/transfers/${route.params.id}`);
     } else {
-      const res = await store.createTransfer(payload);
+      const res = await store.createTransfer(payload, { replaceQueueId: editingOfflineId.value });
+      editingOfflineId.value = null;
+      if (res?.queued) {
+        showToast('Draft transfer stok disimpan ke Antrean Offline.', { type: 'info' });
+        router.push('/inventory/transfers');
+        return;
+      }
       router.push(`/inventory/transfers/${res.data.id}`);
     }
   } catch {
@@ -785,7 +846,24 @@ onMounted(async () => {
     } catch {
       // Handled by store
     }
-  } else if (route.query.source === 'replenishment') {
+  } else {
+    const offlineDraft = syncStore.consumeEditingDraft(OFFLINE_TX_TYPES.STOCK_TRANSFER);
+    if (offlineDraft?.payload) {
+      editingOfflineId.value = offlineDraft.id;
+      form.transfer_date = offlineDraft.payload.transfer_date || form.transfer_date;
+      form.origin_location_id = offlineDraft.payload.origin_location_id || '';
+      form.destination_location_id = offlineDraft.payload.destination_location_id || '';
+      form.notes = offlineDraft.payload.notes || '';
+      form.items = (offlineDraft.payload.items || []).map((i) => ({
+        product_id: i.product_id,
+        quantity: String(i.quantity || '1'),
+      }));
+      validateLocations();
+      return;
+    }
+  }
+
+  if (!isEdit.value && route.query.source === 'replenishment') {
     const originId = parseInt(route.query.origin_location_id, 10);
     const destId = parseInt(route.query.destination_location_id, 10);
     const prodId = parseInt(route.query.product_id, 10);

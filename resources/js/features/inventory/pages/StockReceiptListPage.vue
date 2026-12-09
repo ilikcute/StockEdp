@@ -179,7 +179,7 @@
 
     <!-- High-Density Expandable Table Container -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -279,7 +279,10 @@
               @keydown.enter.self="toggleExpand(item.id)"
               @keydown.space.self.prevent="toggleExpand(item.id)"
             >
-              <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                data-label="No."
+              >
                 <div class="inline-flex items-center gap-1">
                   <svg
                     class="w-3 h-3 text-gray-400 transition-transform duration-150"
@@ -298,7 +301,10 @@
                   <span>{{ rowNumber(store.receipts?.meta, index) }}</span>
                 </div>
               </td>
-              <td class="py-1.5 px-2 whitespace-nowrap font-mono">
+              <td
+                class="py-1.5 px-2 whitespace-nowrap font-mono"
+                data-label="Nomor Dokumen"
+              >
                 <div class="font-bold text-gray-900 text-[11px]">
                   {{ item.receipt_number }}
                 </div>
@@ -309,7 +315,10 @@
                   SPB: {{ item.memo_number }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 whitespace-nowrap text-gray-600 text-[11px]">
+              <td
+                class="py-1.5 px-2 whitespace-nowrap text-gray-600 text-[11px]"
+                data-label="Tanggal"
+              >
                 <div>{{ item.date }}</div>
                 <div
                   v-if="item.creator?.name"
@@ -318,13 +327,22 @@
                   Oleh: {{ item.creator.name }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-gray-800 text-[11px]">
+              <td
+                class="py-1.5 px-2 text-gray-800 text-[11px]"
+                data-label="Sumber / Supplier"
+              >
                 {{ item.supplier?.name || (item.source_type === 'GA_SERVICED' ? 'Hasil Servis GA' : 'Internal GA') }}
               </td>
-              <td class="py-1.5 px-2 text-gray-700 text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-gray-700 text-[11px] whitespace-nowrap"
+                data-label="Gudang Tujuan"
+              >
                 {{ summarizeLocations(item.items) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px]">
+              <td
+                class="py-1.5 px-2 text-[11px]"
+                data-label="Ringkasan Item Nilai"
+              >
                 <div class="font-medium text-gray-900 truncate max-w-[230px]">
                   {{ summarizeFirstProduct(item) }}
                 </div>
@@ -341,11 +359,15 @@
                   </span>
                 </div>
               </td>
-              <td class="py-1.5 px-2 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 whitespace-nowrap"
+                data-label="Status"
+              >
                 <DocumentStatusBadge :status="item.status" />
               </td>
               <td
                 class="py-1.5 px-2 text-center whitespace-nowrap space-x-2"
+                data-label="Aksi"
                 @click.stop
               >
                 <button

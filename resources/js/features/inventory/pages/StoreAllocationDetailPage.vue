@@ -135,7 +135,7 @@
         </h2>
 
         <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
               <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                 <th class="py-1.5 px-1.5 w-8 text-center whitespace-nowrap">
@@ -176,10 +176,16 @@
                 :key="item.id || index"
                 class="hover:bg-gray-50/80 transition-colors"
               >
-                <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                  data-label="No."
+                >
                   {{ index + 1 }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                  data-label="Unit Baru Dipasang (Kondisi: BAGUS)"
+                >
                   <div class="font-medium text-gray-900">
                     {{ item.product_name }}
                   </div>
@@ -187,19 +193,34 @@
                     SKU: {{ item.product_sku }}
                   </div>
                 </td>
-                <td class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(item.unit_price) }}
                 </td>
-                <td class="py-1.5 px-2 text-right font-mono font-bold text-emerald-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono font-bold text-emerald-700 text-[11px] whitespace-nowrap"
+                  data-label="Qty Pasang"
+                >
                   {{ formatQuantity(item.quantity) }}
                 </td>
-                <td class="py-1.5 px-2 text-right font-mono font-bold text-indigo-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono font-bold text-indigo-700 text-[11px] whitespace-nowrap"
+                  data-label="Total Nilai (Rp)"
+                >
                   {{ formatRupiah(item.total_value) }}
                 </td>
-                <td class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap"
+                  data-label="S/N Unit Baru"
+                >
                   {{ item.serial_number || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                  data-label="Unit Lama Ditarik (Kondisi: RUSAK)"
+                >
                   <div
                     v-if="item.pulled_product_id"
                     class="font-medium text-gray-900"
@@ -214,13 +235,22 @@
                     class="text-gray-400 italic text-[11px]"
                   >Tidak ada penarikan</span>
                 </td>
-                <td class="py-1.5 px-2 text-right font-mono font-bold text-amber-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono font-bold text-amber-700 text-[11px] whitespace-nowrap"
+                  data-label="Qty Tarik"
+                >
                   {{ item.pulled_quantity ? formatQuantity(item.pulled_quantity) : '-' }}
                 </td>
-                <td class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap"
+                  data-label="S/N Unit Rusak"
+                >
                   {{ item.pulled_serial_number || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-gray-600 text-[11px]">
+                <td
+                  class="py-1.5 px-2 text-gray-600 text-[11px]"
+                  data-label="Alasan Kerusakan"
+                >
                   {{ item.defective_reason || '-' }}
                 </td>
               </tr>

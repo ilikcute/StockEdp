@@ -131,7 +131,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead class="bg-gray-50 border-b border-gray-200 text-[11px] text-gray-600">
               <tr>
                 <th class="py-1.5 px-2 w-8 text-center">
@@ -160,10 +160,16 @@
                 :key="item.id"
                 class="hover:bg-gray-50/80"
               >
-                <td class="py-1.5 px-2 text-center font-mono text-gray-400 text-[11px]">
+                <td
+                  class="py-1.5 px-2 text-center font-mono text-gray-400 text-[11px]"
+                  data-label="No."
+                >
                   {{ idx + 1 }}
                 </td>
-                <td class="py-1.5 px-2">
+                <td
+                  class="py-1.5 px-2"
+                  data-label="SKU / Produk"
+                >
                   <div class="font-medium text-gray-900">
                     {{ item.product?.name || '-' }}
                   </div>
@@ -171,16 +177,28 @@
                     SKU: {{ item.product?.sku || '-' }}
                   </div>
                 </td>
-                <td class="py-1.5 px-2 font-mono text-[11px] text-gray-800">
+                <td
+                  class="py-1.5 px-2 font-mono text-[11px] text-gray-800"
+                  data-label="Serial Number"
+                >
                   {{ item.serial_number || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] text-gray-700">
+                <td
+                  class="py-1.5 px-2 text-[11px] text-gray-700"
+                  data-label="Deskripsi Kerusakan"
+                >
                   {{ item.fault_description || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-right font-mono font-bold text-gray-900">
+                <td
+                  class="py-1.5 px-2 text-right font-mono font-bold text-gray-900"
+                  data-label="Qty"
+                >
                   {{ formatQuantity(item.quantity) }} {{ item.product?.unit || '' }}
                 </td>
-                <td class="py-1.5 px-2">
+                <td
+                  class="py-1.5 px-2"
+                  data-label="Status Item"
+                >
                   <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-[10px] font-semibold">
                     {{ item.status_label || item.status }}
                   </span>

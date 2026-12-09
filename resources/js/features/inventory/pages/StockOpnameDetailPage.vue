@@ -196,7 +196,7 @@
           </span>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
               <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                 <th
@@ -275,10 +275,16 @@
                 :key="item.id"
                 class="hover:bg-gray-50/80 transition-colors"
               >
-                <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                  data-label="No."
+                >
                   {{ index + 1 }}
                 </td>
-                <td class="py-1.5 px-2 whitespace-nowrap text-[11px]">
+                <td
+                  class="py-1.5 px-2 whitespace-nowrap text-[11px]"
+                  data-label="Produk"
+                >
                   <span class="font-medium text-gray-900 leading-tight">{{ item.product?.name || item.product_name || '-' }}</span>
                   <span
                     v-if="item.is_unexpected"
@@ -287,18 +293,30 @@
                     Tak Terduga
                   </span>
                 </td>
-                <td class="py-1.5 px-2 text-[10px] text-gray-400 font-mono whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[10px] text-gray-400 font-mono whitespace-nowrap"
+                  data-label="SKU"
+                >
                   {{ item.product?.sku || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-right font-mono text-gray-900 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-right font-mono text-gray-900 text-[11px] whitespace-nowrap"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(item.product_unit_price || item.product?.unit_price || 0) }}
                 </td>
-                <td class="py-1.5 px-2 font-mono text-right text-gray-900 text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 font-mono text-right text-gray-900 text-[11px] whitespace-nowrap"
+                  data-label="Stok Sistem"
+                >
                   {{ formatQuantity(item.snapshot_quantity, false) }}
                 </td>
                 <!-- COUNTED / POSTED columns -->
                 <template v-if="opname.status === 'COUNTED' || opname.status === 'POSTED'">
-                  <td class="py-1.5 px-2 font-mono text-right text-gray-900 text-[11px] whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2 font-mono text-right text-gray-900 text-[11px] whitespace-nowrap"
+                    data-label="Hitung Fisik"
+                  >
                     {{ item.counted_quantity !== null && item.counted_quantity !== undefined ? formatQuantity(item.counted_quantity, false) : '-' }}
                   </td>
                   <td
@@ -308,18 +326,25 @@
                       'text-rose-700': item.variance_quantity && item.variance_quantity.startsWith('-'),
                       'text-gray-500': !item.variance_quantity || item.variance_quantity === '0.0000' || item.variance_quantity === '0',
                     }"
+                    data-label="Selisih"
                   >
                     {{ item.variance_quantity !== null && item.variance_quantity !== undefined
                       ? ((item.variance_quantity && !item.variance_quantity.startsWith('-') && item.variance_quantity !== '0.0000' && item.variance_quantity !== '0' ? '+' : '') + formatQuantity(item.variance_quantity, false))
                       : '-' }}
                   </td>
-                  <td class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-900 font-medium whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-900 font-medium whitespace-nowrap"
+                    data-label="Nilai Selisih"
+                  >
                     {{ formatRupiah(Math.abs(Number(item.variance_quantity || 0)) * (item.product_unit_price || item.product?.unit_price || 0)) }}
                   </td>
                 </template>
                 <!-- IN_PROGRESS: show counted badge -->
                 <template v-else-if="opname.status === 'IN_PROGRESS'">
-                  <td class="py-1.5 px-2 text-[11px] text-center whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2 text-[11px] text-center whitespace-nowrap"
+                    data-label="Status Hitung"
+                  >
                     <span
                       v-if="item.is_counted"
                       class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200"

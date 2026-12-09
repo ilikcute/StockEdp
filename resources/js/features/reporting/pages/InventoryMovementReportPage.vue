@@ -384,7 +384,7 @@
         <span class="text-indigo-600 font-medium bg-white px-3 py-1.5 rounded-lg shadow-sm text-xs">Memuat data...</span>
       </div>
 
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead
           v-if="filters.type === 'slow-moving'"
           class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10"
@@ -583,10 +583,16 @@
               :key="`${row.product_id}-${row.location_id}`"
               class="hover:bg-gray-50/80 transition-colors"
             >
-              <td class="py-1.5 px-2 text-center font-mono text-[11px] text-gray-400 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-center font-mono text-[11px] text-gray-400 whitespace-nowrap"
+                data-label="No."
+              >
                 {{ getRowNumber(idx) }}
               </td>
-              <td class="py-1.5 px-2 font-mono text-[11px] text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 font-mono text-[11px] text-gray-900 whitespace-nowrap"
+                data-label="SKU / Barcode"
+              >
                 <div class="font-semibold">
                   {{ row.sku }}
                 </div>
@@ -597,30 +603,54 @@
                   {{ row.barcode }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap"
+                data-label="Nama Produk"
+              >
                 {{ row.product_name }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap"
+                data-label="Kategori"
+              >
                 {{ row.category_name || '-' }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap"
+                data-label="Lokasi"
+              >
                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-800">
                   {{ row.location_code }}
                 </span>
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap"
+                data-label="Harga Satuan"
+              >
                 {{ formatRupiah(row.unit_price) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-medium text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-medium text-gray-900 whitespace-nowrap"
+                data-label="Stok Saat Ini"
+              >
                 {{ formatQuantity(row.current_stock) }} {{ row.unit_symbol }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-indigo-700 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-indigo-700 whitespace-nowrap"
+                data-label="Total Nilai (Rp)"
+              >
                 {{ formatRupiah(row.total_value ?? (Number(row.current_stock) * Number(row.unit_price || 0))) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap font-mono">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap font-mono"
+                data-label="Mutasi Terakhir"
+              >
                 {{ formatTimestamp(row.last_movement_at) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-semibold whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-semibold whitespace-nowrap"
+                data-label="Hari Tidak Bergerak"
+              >
                 <span
                   v-if="row.days_since_last_movement !== null"
                   class="text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 text-[10px]"
@@ -634,7 +664,10 @@
                   Tidak pernah
                 </span>
               </td>
-              <td class="py-1.5 px-2 text-center whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-center whitespace-nowrap"
+                data-label="Status"
+              >
                 <span class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center bg-slate-100 text-slate-700 border border-slate-300">
                   DORMAN
                 </span>
@@ -648,10 +681,16 @@
               :key="`${row.product_id}-${row.location_id}`"
               class="hover:bg-gray-50/80 transition-colors"
             >
-              <td class="py-1.5 px-2 text-center font-mono text-[11px] text-gray-400 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-center font-mono text-[11px] text-gray-400 whitespace-nowrap"
+                data-label="No."
+              >
                 {{ getRowNumber(idx) }}
               </td>
-              <td class="py-1.5 px-2 font-mono text-[11px] text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 font-mono text-[11px] text-gray-900 whitespace-nowrap"
+                data-label="SKU / Barcode"
+              >
                 <div class="font-semibold">
                   {{ row.sku }}
                 </div>
@@ -662,39 +701,72 @@
                   {{ row.barcode }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap"
+                data-label="Nama Produk"
+              >
                 {{ row.product_name }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap"
+                data-label="Kategori"
+              >
                 {{ row.category_name || '-' }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap"
+                data-label="Lokasi"
+              >
                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-800">
                   {{ row.location_code }}
                 </span>
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap"
+                data-label="Harga Satuan"
+              >
                 {{ formatRupiah(row.unit_price) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-700 whitespace-nowrap"
+                data-label="Stok Saat Ini"
+              >
                 {{ formatQuantity(row.current_stock) }} {{ row.unit_symbol }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-indigo-700 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-indigo-700 whitespace-nowrap"
+                data-label="Total Nilai (Rp)"
+              >
                 {{ formatRupiah(row.total_value ?? (Number(row.current_stock) * Number(row.unit_price || 0))) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-emerald-800 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-emerald-800 whitespace-nowrap"
+                data-label="Mutasi Terakhir"
+              >
                 {{ formatQuantity(row.total_outbound_quantity) }} {{ row.unit_symbol }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-semibold text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-semibold text-gray-900 whitespace-nowrap"
+                data-label="Hari Tidak Bergerak"
+              >
                 {{ row.outbound_movement_count }}x
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-emerald-700 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-emerald-700 whitespace-nowrap"
+                data-label="Status"
+              >
                 {{ Number(row.average_daily_outbound).toLocaleString('id-ID', { maximumFractionDigits: 2 }) }} / hari
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right text-gray-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right text-gray-600 whitespace-nowrap"
+                data-label=""
+              >
                 {{ row.movement_days }} hari
               </td>
-              <td class="py-1.5 px-2 text-center whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-center whitespace-nowrap"
+                data-label=""
+              >
                 <span class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20">
                   FAST
                 </span>

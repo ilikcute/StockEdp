@@ -203,7 +203,7 @@
 
     <!-- Table -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -303,19 +303,34 @@
             :key="item.id"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.adjustments?.meta, index) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap"
+              data-label="Nomor Adjustment"
+            >
               {{ item.adjustment_number }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Tanggal"
+            >
               {{ item.adjustment_date }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Lokasi"
+            >
               {{ item.location_name || '-' }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Arah"
+            >
               <span
                 class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="item.direction === 'INCREASE' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-orange-50 text-orange-700 border border-orange-200'"
@@ -323,10 +338,16 @@
                 {{ item.direction === 'INCREASE' ? '↑ Penambahan' : '↓ Pengurangan' }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Alasan"
+            >
               {{ item.reason_label || item.reason_code }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Status"
+            >
               <span
                 class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center"
                 :class="{
@@ -338,10 +359,16 @@
                 {{ item.status_label || item.status }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Pembuat"
+            >
               {{ item.created_by || '-' }}
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2"
+              data-label="Aksi"
+            >
               <router-link
                 v-if="hasPermission('stock_adjustments.view')"
                 :to="`/inventory/adjustments/${item.id}`"

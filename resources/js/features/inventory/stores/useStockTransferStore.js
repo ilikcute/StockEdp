@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { inventoryApi } from '../api/inventoryApi';
 import { normalizeApiError } from '@/shared/api/api_client';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 
 export const useStockTransferStore = defineStore('stockTransfer', {
     state: () => ({
@@ -80,13 +81,26 @@ export const useStockTransferStore = defineStore('stockTransfer', {
             }
         },
 
-        async createTransfer(data) {
+        async createTransfer(data, options = {}) {
             this.loadingAction = true;
             this.error = null;
             this.validationErrors = {};
             try {
-                const response = await inventoryApi.createTransfer(data);
-                return response.data;
+                const syncStore = useOfflineSyncStore();
+                const result = await syncStore.submitOrQueue({
+                    type: OFFLINE_TX_TYPES.STOCK_TRANSFER,
+                    label: 'Draft Transfer Stok',
+                    method: 'POST',
+                    url: '/stock-transfers',
+                    payload: data,
+                    routePath: '/inventory/transfers/create',
+                    meta: { summary: `${data?.items?.length || 0} item` },
+                    replaceQueueId: options.replaceQueueId || null,
+                });
+                if (result.queued) {
+                    return { queued: true, queueItem: result.queueItem };
+                }
+                return result.response.data;
             } catch (error) {
                 const normalized = normalizeApiError(error);
                 this.error = normalized.message;

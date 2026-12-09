@@ -27,8 +27,9 @@ apiClient.interceptors.response.use(
     (error) => {
         // Jika status 401 dan bukan request inisialisasi auth/me, alihkan ke login
         const isAuthMeRequest = error.config?.url?.endsWith('/auth/me');
+        const skipAuthRedirect = Boolean(error.config?.skipAuthRedirect);
         const isLoginPage = window.location.pathname === '/login';
-        if (error.response && error.response.status === 401 && !isAuthMeRequest && !isLoginPage) {
+        if (error.response && error.response.status === 401 && !isAuthMeRequest && !skipAuthRedirect && !isLoginPage) {
             // Pertahankan path + query + hash agar dapat kembali setelah login.
             const currentPath = window.location.pathname + window.location.search + window.location.hash;
             window.location.href = '/login?redirect=' + encodeURIComponent(currentPath);
@@ -66,6 +67,20 @@ export function normalizeApiError(error) {
         errors: {},
         status: 0,
     };
+}
+
+/**
+ * Deteksi apakah error Axios disebabkan oleh jaringan offline / timeout tanpa respons server.
+ *
+ * @param {any} error
+ * @returns {boolean}
+ */
+export function isNetworkOfflineError(error) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        return true;
+    }
+    if (!error) return false;
+    return !error.response && Boolean(error.request || error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED');
 }
 
 export default apiClient;

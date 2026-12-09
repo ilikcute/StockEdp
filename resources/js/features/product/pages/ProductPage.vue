@@ -209,7 +209,7 @@
     />
 
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -304,10 +304,16 @@
             class="hover:bg-gray-50/80 transition-colors"
             :class="{ 'bg-gray-50/50': !product.is_active }"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.pagination, index) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="SKU & Barcode"
+            >
               <div class="font-mono font-medium text-gray-900 leading-tight">
                 {{ product.sku }}
               </div>
@@ -318,7 +324,10 @@
                 {{ product.barcode }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px]">
+            <td
+              class="py-1.5 px-2 text-[11px]"
+              data-label="Produk"
+            >
               <div class="font-medium text-gray-900 leading-tight">
                 {{ product.name }}
               </div>
@@ -330,7 +339,10 @@
                 {{ product.description }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Kategori & Satuan"
+            >
               <div class="text-gray-900 font-medium leading-tight">
                 {{ product.category_name }}
               </div>
@@ -338,13 +350,22 @@
                 {{ product.unit_name }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap"
+              data-label="Harga Satuan"
+            >
               {{ formatRupiah(product.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Min Stock"
+            >
               {{ formatQuantity(product.minimum_stock) }} {{ product.unit_abbreviation }}
             </td>
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Status"
+            >
               <span
                 class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="product.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
@@ -352,7 +373,10 @@
                 {{ product.is_active ? 'Aktif' : 'Nonaktif' }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2"
+              data-label="Aksi"
+            >
               <button
                 v-if="hasPermission('products.update')"
                 class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer"

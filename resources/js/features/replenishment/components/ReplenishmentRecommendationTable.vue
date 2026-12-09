@@ -45,7 +45,7 @@
 
     <!-- Main Table Card -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <!-- Select All Checkbox -->
@@ -138,7 +138,10 @@
             ]"
           >
             <!-- Checkbox Item -->
-            <td class="py-1.5 px-1.5 text-center">
+            <td
+              class="py-1.5 px-1.5 text-center"
+              data-label=""
+            >
               <input
                 v-if="hasActionableAllocation(item)"
                 type="checkbox"
@@ -152,7 +155,10 @@
               >-</span>
             </td>
 
-            <td class="py-1.5 px-2 text-[11px]">
+            <td
+              class="py-1.5 px-2 text-[11px]"
+              data-label="Produk"
+            >
               <div class="font-medium text-gray-900">
                 {{ item.product_name }}
               </div>
@@ -167,36 +173,57 @@
               </div>
             </td>
 
-            <td class="py-1.5 px-2 text-right font-mono font-medium text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-medium text-[11px] whitespace-nowrap"
+              data-label="Stok Saat Ini"
+            >
               <span :class="item.priority === 'CRITICAL' ? 'text-rose-600 font-bold' : 'text-gray-900'">
                 {{ formatQuantity(item.on_hand_quantity) }}
               </span>
             </td>
 
-            <td class="py-1.5 px-2 text-right font-mono text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Stok Min"
+            >
               {{ formatQuantity(item.minimum_stock) }}
             </td>
 
-            <td class="py-1.5 px-2 text-right font-mono font-medium text-amber-600 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-medium text-amber-600 text-[11px] whitespace-nowrap"
+              data-label="Kekurangan"
+            >
               {{ formatQuantity(item.gross_shortage_quantity) }}
             </td>
 
-            <td class="py-1.5 px-2 text-right font-mono text-blue-600 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono text-blue-600 text-[11px] whitespace-nowrap"
+              data-label="Inbound IN_TRANSIT"
+            >
               {{ formatQuantity(item.pending_inbound_quantity) }}
             </td>
 
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-indigo-600 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold text-indigo-600 text-[11px] whitespace-nowrap"
+              data-label="Net Kebutuhan"
+            >
               {{ formatQuantity(item.net_replenishment_need) }}
             </td>
 
-            <td class="py-1.5 px-2 text-center whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-center whitespace-nowrap"
+              data-label="Rekomendasi"
+            >
               <div class="flex flex-col items-center gap-0.5">
                 <ReplenishmentStatusBadge :type="item.recommendation_type" />
                 <ReplenishmentStatusBadge :priority="item.priority" />
               </div>
             </td>
 
-            <td class="py-1.5 px-2 max-w-xs sm:max-w-sm text-[11px]">
+            <td
+              class="py-1.5 px-2 max-w-xs sm:max-w-sm text-[11px]"
+              data-label="Alokasi Sumber & Tindakan"
+            >
               <!-- Inbound Covered -->
               <div
                 v-if="item.recommendation_type === 'INBOUND_COVERED'"

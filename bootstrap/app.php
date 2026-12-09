@@ -2,11 +2,14 @@
 
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Http\Middleware\CheckPermission;
+use App\Shared\Http\Middleware\EnsureIdempotency;
 use App\Shared\Http\Middleware\EnsureUserIsActive;
 use App\Shared\Http\Responses\ApiResponse;
 use App\Shared\Providers\FeatureRouteServiceProvider;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -32,11 +35,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->appendToGroup('api', EnsureUserIsActive::class);
         $middleware->appendToPriorityList(
-            [\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \Illuminate\Auth\Middleware\Authenticate::class],
+            [AuthenticatesRequests::class, Authenticate::class],
             EnsureUserIsActive::class
         );
         $middleware->alias([
             'permission' => CheckPermission::class,
+            'idempotent' => EnsureIdempotency::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => null);
     })

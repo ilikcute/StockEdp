@@ -109,7 +109,7 @@
     />
 
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -198,16 +198,28 @@
             class="hover:bg-gray-50/80 transition-colors"
             :class="{ 'bg-gray-50/50': !supplier.is_active }"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.pagination, index) }}
             </td>
-            <td class="py-1.5 px-2 font-mono font-medium text-gray-900 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-mono font-medium text-gray-900 text-[11px] whitespace-nowrap"
+              data-label="Kode"
+            >
               {{ supplier.code }}
             </td>
-            <td class="py-1.5 px-2 font-medium text-gray-900 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-medium text-gray-900 text-[11px] whitespace-nowrap"
+              data-label="Nama Supplier"
+            >
               {{ supplier.name }}
             </td>
-            <td class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Kontak"
+            >
               <template v-if="supplier.contact_person !== undefined">
                 <div class="leading-tight">
                   {{ supplier.contact_person || '—' }}
@@ -222,14 +234,20 @@
                 class="text-gray-400 italic text-xs"
               >—</span>
             </td>
-            <td class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Email"
+            >
               <span v-if="supplier.email !== undefined">{{ supplier.email || '—' }}</span>
               <span
                 v-else
                 class="text-gray-400 italic text-xs"
               >—</span>
             </td>
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Status"
+            >
               <span
                 class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="supplier.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
@@ -237,7 +255,10 @@
                 {{ supplier.is_active ? 'Aktif' : 'Nonaktif' }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap text-[11px] space-x-2"
+              data-label="Aksi"
+            >
               <button
                 v-if="hasPermission('suppliers.update')"
                 class="font-semibold text-indigo-600 hover:text-indigo-900 hover:underline cursor-pointer"

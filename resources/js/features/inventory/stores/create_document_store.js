@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 
 function normalizeListPayload(raw, params) {
     let data = [];
@@ -33,7 +34,7 @@ function normalizeListPayload(raw, params) {
 }
 
 export function createDocumentStore(storeId, config) {
-    const { collectionKey, currentKey, api, messages } = config;
+    const { collectionKey, currentKey, api, messages, offlineCreate } = config;
 
     return defineStore(storeId, {
         state: () => ({
@@ -73,10 +74,27 @@ export function createDocumentStore(storeId, config) {
                 }
             },
 
-            async create(data) {
+            async create(data, options = {}) {
                 this.loading = true;
                 this.error = null;
                 try {
+                    if (offlineCreate) {
+                        const syncStore = useOfflineSyncStore();
+                        const result = await syncStore.submitOrQueue({
+                            type: offlineCreate.type,
+                            label: offlineCreate.label,
+                            method: 'POST',
+                            url: offlineCreate.url,
+                            payload: data,
+                            routePath: offlineCreate.routePath,
+                            meta: { summary: `${data?.items?.length || 0} item` },
+                            replaceQueueId: options.replaceQueueId || null,
+                        });
+                        if (result.queued) {
+                            return { queued: true, queueItem: result.queueItem };
+                        }
+                        return result.response.data;
+                    }
                     const response = await api.create(data);
                     return response.data;
                 } catch (error) {

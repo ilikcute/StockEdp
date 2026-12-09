@@ -127,8 +127,99 @@
         </button>
       </div>
 
-      <!-- Items counting table -->
-      <div class="bg-white shadow-2xs rounded-xl border border-gray-200 overflow-hidden">
+      <!-- Mobile Counting Cards (< md) -->
+      <div class="md:hidden space-y-2.5">
+        <div
+          v-if="filteredItems.length === 0"
+          class="bg-white rounded-xl border border-gray-200 p-8 text-center text-xs text-gray-400"
+        >
+          Tidak ada item sesuai pencarian atau filter.
+        </div>
+
+        <div
+          v-for="(item, index) in filteredItems"
+          :key="`m-${item.id}`"
+          class="rounded-xl border p-3.5 shadow-2xs space-y-3"
+          :class="item.pending_offline_sync ? 'bg-amber-50/40 border-amber-200' : item.is_counted && !store.countConflicts[item.id] ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-gray-200'"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-gray-900 leading-snug">
+                <span class="text-gray-400 font-mono mr-1">#{{ index + 1 }}</span>
+                {{ item.product?.name || item.product_name || '-' }}
+              </div>
+              <div class="text-[11px] text-gray-500 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
+                <span>{{ item.product?.sku || '-' }}</span>
+                <span>&bull; {{ item.product?.unit?.symbol || item.product?.unit?.name || '-' }}</span>
+                <span>&bull; {{ formatRupiah(item.product_unit_price || item.product?.unit_price || 0) }}</span>
+              </div>
+            </div>
+            <span
+              v-if="item.pending_offline_sync"
+              class="shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800"
+            >
+              Antrean Offline
+            </span>
+            <span
+              v-else-if="store.countConflicts[item.id]"
+              class="shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-700"
+            >
+              Konflik
+            </span>
+            <span
+              v-else-if="item.is_counted"
+              class="shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-700"
+            >
+              ✓ Sudah
+            </span>
+            <span
+              v-else
+              class="shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold bg-gray-100 text-gray-600"
+            >
+              Belum
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="min-w-[44px] min-h-[44px] rounded-xl border border-gray-300 bg-gray-50 text-gray-700 font-bold text-lg hover:bg-gray-100 active:scale-95 flex items-center justify-center cursor-pointer"
+              aria-label="Kurangi jumlah"
+              @click="stepCountInput(item.id, -1)"
+            >
+              &minus;
+            </button>
+            <input
+              v-model="countInputs[item.id]"
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              class="flex-1 min-w-0 min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-base font-mono font-bold text-center text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500"
+              :aria-label="`Jumlah hitung fisik mobile untuk ${item.product?.name || '-'}`"
+              @blur="handleCountBlur(item.id)"
+            >
+            <button
+              type="button"
+              class="min-w-[44px] min-h-[44px] rounded-xl border border-gray-300 bg-gray-50 text-gray-700 font-bold text-lg hover:bg-gray-100 active:scale-95 flex items-center justify-center cursor-pointer"
+              aria-label="Tambah jumlah"
+              @click="stepCountInput(item.id, 1)"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              :disabled="store.loadingItemCount[item.id] || !countInputs[item.id]"
+              class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs hover:bg-indigo-700 disabled:opacity-50 cursor-pointer shrink-0"
+              @click="saveCount(item)"
+            >
+              {{ store.loadingItemCount[item.id] ? '...' : 'Simpan' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items counting table (Desktop md+) -->
+      <div class="hidden md:block bg-white shadow-2xs rounded-xl border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-left text-xs border-collapse">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
@@ -317,8 +408,8 @@
         aria-hidden="true"
         @click="showAddUnexpected = false"
       />
-      <div class="flex min-h-screen items-center justify-center px-4 py-8">
-        <div class="relative w-full max-w-md rounded-xl bg-white shadow-xl p-6 space-y-4">
+      <div class="flex min-h-screen items-end sm:items-center justify-center p-0 sm:px-4 sm:py-8">
+        <div class="relative w-full max-w-md rounded-t-2xl sm:rounded-xl pb-safe bg-white shadow-xl p-6 space-y-4">
           <h3
             id="add-unexpected-title"
             class="text-base font-bold text-gray-900"
@@ -443,6 +534,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStockOpnameStore } from '../stores/useStockOpnameStore';
 import { productApi } from '@/features/product/api/product_api.js';
+import { fetchWithRefCache } from '@/shared/offline/refCache';
 import BaseConfirmation from '@/shared/components/BaseConfirmation.vue';
 import { useEscapeKey } from '@/shared/composables/useEscapeKey';
 import BarcodeScannerPanel from '../scanner/components/BarcodeScannerPanel.vue';
@@ -566,6 +658,13 @@ const handleCountBlur = (itemId) => {
   }
 };
 
+const stepCountInput = (itemId, delta) => {
+  const current = parseFloat(countInputs[itemId]);
+  const base = Number.isFinite(current) ? current : 0;
+  const next = Math.max(0, base + delta);
+  countInputs[itemId] = String(next);
+};
+
 const handleUnexpectedBlur = () => {
   if (unexpectedForm.counted_quantity) {
     const norm = tryNormalizeDecimal4String(unexpectedForm.counted_quantity);
@@ -627,8 +726,11 @@ async function doComplete() {
 
 async function loadProducts() {
   try {
-    const res = await productApi.getAll({ is_active: 1, per_page: 2000 });
-    products.value = res.data?.data?.data ?? res.data?.data ?? [];
+    const { data } = await fetchWithRefCache('ref_products_active', async () => {
+      const res = await productApi.getAll({ is_active: 1, per_page: 2000 });
+      return res.data?.data?.data ?? res.data?.data ?? [];
+    });
+    products.value = data || [];
   } catch {
     // non-critical
   }

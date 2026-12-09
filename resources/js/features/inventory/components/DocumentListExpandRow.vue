@@ -26,7 +26,7 @@
           </router-link>
         </div>
         <slot>
-          <table class="w-full text-left text-[11px] border-collapse">
+          <table class="w-full text-left text-[11px] border-collapse mobile-stack-table">
             <thead class="bg-gray-50/70 text-gray-500 border-b border-gray-100">
               <tr>
                 <th class="py-1 px-2.5 w-8 text-center">
@@ -54,20 +54,35 @@
                 v-for="(line, lineIdx) in (item.items || [])"
                 :key="line.id"
               >
-                <td class="py-1 px-2.5 text-center font-mono text-gray-400">
+                <td
+                  class="py-1 px-2.5 text-center font-mono text-gray-400"
+                  data-label="No."
+                >
                   {{ lineIdx + 1 }}
                 </td>
-                <td class="py-1 px-2.5">
+                <td
+                  class="py-1 px-2.5"
+                  data-label="SKU / Produk"
+                >
                   <span class="font-mono text-indigo-600 font-semibold mr-1.5">{{ line.product?.sku }}</span>
                   <span class="text-gray-900 font-medium">{{ line.product?.name }}</span>
                 </td>
-                <td class="py-1 px-2.5 text-gray-600">
+                <td
+                  class="py-1 px-2.5 text-gray-600"
+                  data-label=""
+                >
                   {{ line.location ? `${line.location.code ? `${line.location.code} — ` : ''}${line.location.name || '-'}` : (fallbackLocationText || '-') }}
                 </td>
-                <td class="py-1 px-2.5 text-right font-mono text-gray-700">
+                <td
+                  class="py-1 px-2.5 text-right font-mono text-gray-700"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(line.product?.unit_price || 0) }}
                 </td>
-                <td class="py-1 px-2.5 text-right font-mono font-semibold text-gray-900">
+                <td
+                  class="py-1 px-2.5 text-right font-mono font-semibold text-gray-900"
+                  data-label="Kuantitas"
+                >
                   <div>{{ formatQuantity(line.quantity, false) }} {{ line.product?.unit?.symbol || line.product?.unit?.name || '' }}</div>
                   <div
                     v-if="line.received_quantity !== null && line.received_quantity !== undefined"
@@ -76,7 +91,10 @@
                     Diterima: {{ formatQuantity(line.received_quantity, false) }}
                   </div>
                 </td>
-                <td class="py-1 px-2.5 text-right font-mono font-semibold text-indigo-700">
+                <td
+                  class="py-1 px-2.5 text-right font-mono font-semibold text-indigo-700"
+                  data-label="Subtotal"
+                >
                   {{ formatRupiah(line.subtotal ?? 0) }}
                 </td>
               </tr>

@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia';
 import { stockOpnameApi } from '../api/stockOpnameApi';
 import { normalizeApiError } from '@/shared/api/api_client';
+import { fetchWithRefCache } from '@/shared/offline/refCache';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 
 export const useStockOpnameStore = defineStore('stockOpname', {
     state: () => ({
@@ -97,8 +99,11 @@ export const useStockOpnameStore = defineStore('stockOpname', {
             this.loadingDetail = true;
             this.error = null;
             try {
-                const response = await stockOpnameApi.getOpname(id);
-                this.currentOpname = response.data.data;
+                const { data } = await fetchWithRefCache(`opname_${id}`, async () => {
+                    const response = await stockOpnameApi.getOpname(id);
+                    return response.data.data;
+                });
+                this.currentOpname = data;
                 return this.currentOpname;
             } catch (error) {
                 const normalized = normalizeApiError(error);
@@ -182,8 +187,38 @@ export const useStockOpnameStore = defineStore('stockOpname', {
             this.countConflicts = conflicts;
 
             try {
-                const response = await stockOpnameApi.saveItemCount(opnameId, itemId, payload);
-                const updatedItem = response.data.data;
+                const syncStore = useOfflineSyncStore();
+                const currentItem = this.currentOpname?.items?.find((i) => i.id === itemId);
+                const itemName = currentItem?.product?.name || `Item #${itemId}`;
+                const result = await syncStore.submitOrQueue({
+                    type: OFFLINE_TX_TYPES.OPNAME_COUNT,
+                    label: `Hitung Opname: ${itemName}`,
+                    method: 'PATCH',
+                    url: `/stock-opnames/${opnameId}/items/${itemId}/count`,
+                    payload,
+                    routePath: `/inventory/opnames/${opnameId}/count`,
+                    meta: {
+                        opnameId,
+                        itemId,
+                        summary: `Qty: ${payload.counted_quantity}`,
+                    },
+                });
+
+                if (result.queued) {
+                    if (this.currentOpname?.items) {
+                        this.currentOpname = {
+                            ...this.currentOpname,
+                            items: this.currentOpname.items.map((item) =>
+                                item.id === itemId
+                                    ? { ...item, counted_quantity: payload.counted_quantity, pending_offline_sync: true }
+                                    : item,
+                            ),
+                        };
+                    }
+                    return { queued: true, queueItem: result.queueItem };
+                }
+
+                const updatedItem = result.response.data.data;
 
                 // Update the item in currentOpname.items directly (no optimistic)
                 if (this.currentOpname?.items) {
@@ -235,9 +270,21 @@ export const useStockOpnameStore = defineStore('stockOpname', {
             this.error = null;
             this.validationErrors = {};
             try {
-                const response = await stockOpnameApi.addUnexpectedProduct(opnameId, payload);
+                const syncStore = useOfflineSyncStore();
+                const result = await syncStore.submitOrQueue({
+                    type: OFFLINE_TX_TYPES.OPNAME_UNEXPECTED,
+                    label: `Opname Item Tak Terduga (Produk #${payload.product_id})`,
+                    method: 'POST',
+                    url: `/stock-opnames/${opnameId}/items`,
+                    payload,
+                    routePath: `/inventory/opnames/${opnameId}/count`,
+                    meta: { opnameId, summary: `Qty: ${payload.counted_quantity ?? '-'}` },
+                });
+                if (result.queued) {
+                    return { queued: true, queueItem: result.queueItem };
+                }
                 await this.fetchOpname(opnameId);
-                return response.data;
+                return result.response.data;
             } catch (error) {
                 const normalized = normalizeApiError(error);
                 this.error = normalized.message;

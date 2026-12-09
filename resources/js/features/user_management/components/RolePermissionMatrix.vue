@@ -152,9 +152,13 @@
           :key="section.id"
           class="p-4 space-y-3"
         >
-          <!-- Major Section Header -->
-          <div class="flex items-center justify-between border-b border-gray-100 pb-2">
-            <div class="flex items-center gap-2">
+          <!-- Major Section Header (Collapsible on Mobile) -->
+          <button
+            type="button"
+            class="w-full text-left flex items-center justify-between border-b border-gray-100 pb-2 cursor-pointer"
+            @click="toggleSection(section.id)"
+          >
+            <div class="flex items-center gap-2 min-w-0">
               <span class="w-5 h-5 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                 <svg
                   v-if="section.icon === 'dashboard'"
@@ -249,10 +253,28 @@
                 ({{ section.subgroups.reduce((acc, sg) => acc + sg.permissions.length, 0) }} izin)
               </span>
             </div>
-          </div>
+            <svg
+              class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0"
+              :class="{ 'rotate-180': !collapsedSections.has(section.id) }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
 
           <!-- Subgroups inside Section -->
-          <div class="space-y-3.5 pl-2">
+          <div
+            v-show="!collapsedSections.has(section.id)"
+            class="space-y-3.5 pl-1 sm:pl-2"
+          >
             <div
               v-for="subgroup in section.subgroups"
               :key="subgroup.key"
@@ -363,6 +385,14 @@ const props = defineProps({
 defineEmits(['edit-role-permissions']);
 
 const searchQuery = ref('');
+const collapsedSections = ref(new Set());
+
+function toggleSection(sectionId) {
+  const next = new Set(collapsedSections.value);
+  if (next.has(sectionId)) next.delete(sectionId);
+  else next.add(sectionId);
+  collapsedSections.value = next;
+}
 
 const groupedSections = computed(() => {
   return buildGroupedMenuSections(props.allPermissions, searchQuery.value);

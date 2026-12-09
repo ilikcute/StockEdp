@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { rmaApi } from '../api/rma_api';
 import { normalizeApiError } from '@/shared/api/api_client';
+import { OFFLINE_TX_TYPES, useOfflineSyncStore } from '@/shared/offline/useOfflineSyncStore';
 
 export function getRmaStatusClass(status) {
     switch (status) {
@@ -114,8 +115,37 @@ export const useVendorRmaStore = defineStore('vendorRma', {
             }
         },
 
-        createRma(data) {
-            return this.runMutation(() => rmaApi.create(data));
+        async createRma(data, options = {}) {
+            this.loadingAction = true;
+            this.error = null;
+            this.validationErrors = {};
+            try {
+                const syncStore = useOfflineSyncStore();
+                const result = await syncStore.submitOrQueue({
+                    type: OFFLINE_TX_TYPES.VENDOR_RMA,
+                    label: 'Draft Klaim Vendor RMA',
+                    method: 'POST',
+                    url: '/vendor-rmas',
+                    payload: data,
+                    routePath: '/inventory/vendor-rmas/create',
+                    meta: { summary: `${data?.items?.length || 0} item` },
+                    replaceQueueId: options.replaceQueueId || null,
+                });
+                if (result.queued) {
+                    return { queued: true, queueItem: result.queueItem };
+                }
+                if (result.response.data?.data) {
+                    this.currentRma = result.response.data.data;
+                }
+                return result.response.data;
+            } catch (error) {
+                const normalized = normalizeApiError(error);
+                this.error = normalized.message;
+                this.validationErrors = normalized.errors || {};
+                throw error;
+            } finally {
+                this.loadingAction = false;
+            }
         },
 
         dispatchRma(id) {

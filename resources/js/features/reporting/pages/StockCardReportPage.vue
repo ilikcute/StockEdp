@@ -309,7 +309,7 @@
 
       <!-- High-Density Data Table -->
       <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-        <table class="w-full text-left text-xs border-collapse">
+        <table class="w-full text-left text-xs border-collapse mobile-stack-table">
           <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
             <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
               <th
@@ -386,16 +386,28 @@
               :key="item.id"
               class="hover:bg-gray-50/80 transition-colors"
             >
-              <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                data-label="No."
+              >
                 {{ rowNumber(store.pagination, index) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-600 font-mono whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-600 font-mono whitespace-nowrap"
+                data-label="Tanggal Dokumen"
+              >
                 {{ item.document_date || '-' }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-gray-500 font-mono whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-gray-500 font-mono whitespace-nowrap"
+                data-label="Tanggal Posting"
+              >
                 {{ item.movement_posted_at || item.occurred_at || '-' }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                data-label="Referensi / Tipe"
+              >
                 <div class="font-medium text-gray-900 font-mono">
                   {{ item.reference_number || item.movement_id }}
                 </div>
@@ -428,19 +440,34 @@
                   {{ item.direction === 'IN' ? 'Dari' : 'Ke' }}: {{ item.counterpart_location_name }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-500 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-500 whitespace-nowrap"
+                data-label="Saldo Sebelum"
+              >
                 {{ formatQuantity(item.quantity_before) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-emerald-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-emerald-600 whitespace-nowrap"
+                data-label="Masuk"
+              >
                 {{ item.quantity_in && item.quantity_in !== '0.0000' && item.quantity_in !== '0' ? '+' + formatQuantity(item.quantity_in) : '-' }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-rose-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-rose-600 whitespace-nowrap"
+                data-label="Keluar"
+              >
                 {{ item.quantity_out && item.quantity_out !== '0.0000' && item.quantity_out !== '0' ? '-' + formatQuantity(item.quantity_out) : '-' }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-gray-900 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono font-semibold text-gray-900 whitespace-nowrap"
+                data-label="Saldo Sesudah"
+              >
                 {{ formatQuantity(item.quantity_after) }}
               </td>
-              <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-600 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-600 whitespace-nowrap"
+                data-label="Harga Satuan"
+              >
                 {{ formatRupiah(item.unit_price) }}
               </td>
               <td
@@ -450,6 +477,7 @@
                   'text-rose-600': Number(item.quantity_out) > 0 || (item.direction === 'OUT' && Number(item.total_amount) > 0),
                   'text-gray-400': !Number(item.total_amount)
                 }"
+                data-label="Total Nilai"
               >
                 <span v-if="Number(item.quantity_in) > 0 || (item.direction === 'IN' && Number(item.total_amount) > 0)">
                   +{{ formatRupiah(item.total_amount) }}

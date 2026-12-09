@@ -479,7 +479,7 @@
         </div>
       </div>
 
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -555,11 +555,17 @@
             @keydown.enter.self="openLocationDetail(item)"
             @keydown.space.self.prevent="openLocationDetail(item)"
           >
-            <td class="py-2.5 px-2 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-2.5 px-2 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.meta, index) }}
             </td>
 
-            <td class="py-2.5 px-3 text-[11px] whitespace-nowrap">
+            <td
+              class="py-2.5 px-3 text-[11px] whitespace-nowrap"
+              data-label="SKU / Produk"
+            >
               <div class="font-bold text-gray-900 group-hover:text-indigo-600 transition-colors flex items-center gap-1.5">
                 <span>{{ item.product_name }}</span>
                 <svg
@@ -585,7 +591,10 @@
               </div>
             </td>
 
-            <td class="py-2.5 px-3 text-[11px] text-gray-700 whitespace-nowrap">
+            <td
+              class="py-2.5 px-3 text-[11px] text-gray-700 whitespace-nowrap"
+              data-label="Kategori & Satuan"
+            >
               <div class="font-medium text-gray-800">
                 {{ item.category_name || '-' }}
               </div>
@@ -594,7 +603,10 @@
               </div>
             </td>
 
-            <td class="py-2.5 px-2.5 text-[11px] text-center whitespace-nowrap">
+            <td
+              class="py-2.5 px-2.5 text-[11px] text-center whitespace-nowrap"
+              data-label="Kondisi"
+            >
               <span
                 class="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1"
                 :class="item.condition === 'DEFECTIVE' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'"
@@ -607,22 +619,34 @@
               </span>
             </td>
 
-            <td class="py-2.5 px-3 text-[11px] font-mono text-right text-gray-600 whitespace-nowrap">
+            <td
+              class="py-2.5 px-3 text-[11px] font-mono text-right text-gray-600 whitespace-nowrap"
+              data-label="Harga Satuan"
+            >
               {{ formatRupiah(item.unit_price || 0) }}
             </td>
 
-            <td class="py-2.5 px-3 text-[11px] font-mono text-right whitespace-nowrap">
+            <td
+              class="py-2.5 px-3 text-[11px] font-mono text-right whitespace-nowrap"
+              data-label="Total Stok Global"
+            >
               <span class="font-bold text-gray-900 text-xs">
                 {{ formatQuantity(item.total_quantity || item.on_hand_quantity) }}
               </span>
               <span class="text-[11px] text-gray-500 ml-1">{{ item.unit_name }}</span>
             </td>
 
-            <td class="py-2.5 px-3 text-[11px] font-mono text-right font-bold text-indigo-700 whitespace-nowrap">
+            <td
+              class="py-2.5 px-3 text-[11px] font-mono text-right font-bold text-indigo-700 whitespace-nowrap"
+              data-label="Total Nilai Global"
+            >
               {{ formatRupiah(item.total_value || 0) }}
             </td>
 
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <td
+              class="py-2.5 px-3 text-center whitespace-nowrap"
+              data-label="Sebaran Lokasi"
+            >
               <span
                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
                 :class="(item.locations_count || item.locations?.length || 0) > 0 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80 group-hover:bg-indigo-100' : 'bg-gray-100 text-gray-500'"
@@ -652,6 +676,7 @@
 
             <td
               class="py-2.5 px-2.5 text-center whitespace-nowrap"
+              data-label="Aksi"
               @click.stop
             >
               <button
@@ -699,10 +724,10 @@
       v-if="showDetailModal"
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
       @click.self="showDetailModal = false"
     >
-      <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-2xl border border-gray-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
         <!-- Modal Header -->
         <div class="px-5 py-3.5 border-b border-gray-200 flex items-start justify-between bg-gray-50">
           <div>
@@ -778,7 +803,7 @@
 
         <!-- Modal Table Content -->
         <div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
-          <table class="min-w-full divide-y divide-gray-200 text-xs">
+          <table class="min-w-full divide-y divide-gray-200 text-xs mobile-stack-table">
             <thead class="bg-gray-50 text-gray-600 font-semibold sticky top-0 shadow-2xs text-[11px]">
               <tr>
                 <th
@@ -838,12 +863,18 @@
                 class="hover:bg-gray-50 transition-colors"
               >
                 <!-- No -->
-                <td class="py-2 px-2.5 text-center text-gray-400 font-mono text-[11px]">
+                <td
+                  class="py-2 px-2.5 text-center text-gray-400 font-mono text-[11px]"
+                  data-label="No."
+                >
                   {{ lIdx + 1 }}
                 </td>
 
                 <!-- Lokasi -->
-                <td class="py-2 px-3">
+                <td
+                  class="py-2 px-3"
+                  data-label="Lokasi / Fasilitas"
+                >
                   <div class="font-bold text-gray-900 flex items-center gap-1.5">
                     <svg
                       v-if="loc.is_field_personnel"
@@ -881,7 +912,10 @@
                 </td>
 
                 <!-- Tipe Lokasi -->
-                <td class="py-2 px-3">
+                <td
+                  class="py-2 px-3"
+                  data-label="Tipe Lokasi"
+                >
                   <span
                     class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold"
                     :class="loc.is_field_personnel ? 'bg-amber-50 text-amber-800 border border-amber-200/80' : 'bg-gray-100 text-gray-700'"
@@ -891,7 +925,10 @@
                 </td>
 
                 <!-- Dibawa Oleh / Personel -->
-                <td class="py-2 px-3">
+                <td
+                  class="py-2 px-3"
+                  data-label="Dibawa Oleh / Personel"
+                >
                   <div
                     v-if="loc.personnel_name"
                     class="flex items-center gap-1.5"
@@ -913,7 +950,10 @@
                 </td>
 
                 <!-- Stok di Lokasi -->
-                <td class="py-2 px-3 text-right font-mono">
+                <td
+                  class="py-2 px-3 text-right font-mono"
+                  data-label="Stok di Lokasi"
+                >
                   <div class="font-bold text-gray-900 text-xs">
                     {{ formatQuantity(loc.quantity) }}
                     <span class="text-[11px] font-normal text-gray-500">{{ selectedItem?.unit_name }}</span>
@@ -927,12 +967,18 @@
                 </td>
 
                 <!-- Subtotal Nilai -->
-                <td class="py-2 px-3 text-right font-mono font-semibold text-gray-700">
+                <td
+                  class="py-2 px-3 text-right font-mono font-semibold text-gray-700"
+                  data-label="Subtotal Nilai"
+                >
                   {{ formatRupiah(loc.total_value || 0) }}
                 </td>
 
                 <!-- Kartu Stok Action -->
-                <td class="py-2 px-2 text-center whitespace-nowrap">
+                <td
+                  class="py-2 px-2 text-center whitespace-nowrap"
+                  data-label="Kartu Stok"
+                >
                   <router-link
                     :to="{
                       path: '/reports/stock-card',
@@ -988,10 +1034,10 @@
       v-if="showCategoryModal"
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
       @click.self="showCategoryModal = false"
     >
-      <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-2xl border border-gray-200 max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
         <!-- Modal Header -->
         <div class="px-5 py-3.5 border-b border-gray-200 flex items-start justify-between bg-gradient-to-r from-gray-50 to-indigo-50/40">
           <div>
@@ -1039,7 +1085,7 @@
 
         <!-- Modal Body (Table) -->
         <div class="overflow-y-auto p-4 custom-scrollbar">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead>
               <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px] bg-gray-50/80">
                 <th class="py-2 px-2.5 text-center w-10">
@@ -1068,19 +1114,31 @@
                 :key="cat.category_id || idx"
                 class="hover:bg-indigo-50/30 transition-colors"
               >
-                <td class="py-2.5 px-2.5 text-center font-mono text-gray-400 text-[11px]">
+                <td
+                  class="py-2.5 px-2.5 text-center font-mono text-gray-400 text-[11px]"
+                  data-label="No."
+                >
                   {{ idx + 1 }}
                 </td>
-                <td class="py-2.5 px-3 font-semibold text-gray-900">
+                <td
+                  class="py-2.5 px-3 font-semibold text-gray-900"
+                  data-label="Nama Kategori"
+                >
                   <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-indigo-500" />
                     <span>{{ cat.category_name }}</span>
                   </div>
                 </td>
-                <td class="py-2.5 px-3 text-center font-mono font-bold text-gray-800">
+                <td
+                  class="py-2.5 px-3 text-center font-mono font-bold text-gray-800"
+                  data-label="Jumlah Item (SKU)"
+                >
                   {{ cat.item_count }} SKU
                 </td>
-                <td class="py-2.5 px-3 text-right font-mono">
+                <td
+                  class="py-2.5 px-3 text-right font-mono"
+                  data-label="Total Kuantitas"
+                >
                   <div class="font-bold text-gray-900">
                     {{ formatQuantity(cat.good_quantity ?? 0) }}
                   </div>
@@ -1088,7 +1146,10 @@
                     {{ formatQuantity(cat.good_quantity ?? 0) }} Bagus &bull; {{ formatQuantity(cat.defective_quantity ?? 0) }} Rusak
                   </div>
                 </td>
-                <td class="py-2.5 px-3 text-right font-mono font-bold text-indigo-700">
+                <td
+                  class="py-2.5 px-3 text-right font-mono font-bold text-indigo-700"
+                  data-label="Total Nilai (Rp)"
+                >
                   {{ formatRupiah(cat.total_value) }}
                   <div
                     v-if="store.summary?.total_value > 0"
@@ -1097,7 +1158,10 @@
                     {{ ((cat.total_value / store.summary.total_value) * 100).toFixed(1) }}% aset
                   </div>
                 </td>
-                <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <td
+                  class="py-2.5 px-3 text-center whitespace-nowrap"
+                  data-label="Aksi"
+                >
                   <button
                     type="button"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white font-semibold text-[11px] transition-colors shadow-2xs border border-indigo-200/80 cursor-pointer"

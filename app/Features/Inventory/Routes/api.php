@@ -2,6 +2,7 @@
 
 use App\Features\Auth\Enums\PermissionCode;
 use App\Features\Inventory\Controllers\InventoryBalanceController;
+use App\Features\Inventory\Controllers\InventoryReconciliationController;
 use App\Features\Inventory\Controllers\StockAdjustmentController;
 use App\Features\Inventory\Controllers\StockIssueController;
 use App\Features\Inventory\Controllers\StockMovementController;
@@ -24,7 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stock-receipts', [StockReceiptController::class, 'index'])
         ->middleware('permission:'.PermissionCode::STOCK_RECEIPTS_VIEW->value);
     Route::post('/stock-receipts', [StockReceiptController::class, 'store'])
-        ->middleware('permission:'.PermissionCode::STOCK_RECEIPTS_CREATE->value);
+        ->middleware(['permission:'.PermissionCode::STOCK_RECEIPTS_CREATE->value, 'idempotent']);
     Route::get('/stock-receipts/{stockReceipt}', [StockReceiptController::class, 'show'])
         ->middleware('permission:'.PermissionCode::STOCK_RECEIPTS_VIEW->value);
     Route::patch('/stock-receipts/{stockReceipt}', [StockReceiptController::class, 'update'])
@@ -39,7 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stock-issues', [StockIssueController::class, 'index'])
         ->middleware('permission:'.PermissionCode::STOCK_ISSUES_VIEW->value);
     Route::post('/stock-issues', [StockIssueController::class, 'store'])
-        ->middleware('permission:'.PermissionCode::STOCK_ISSUES_CREATE->value);
+        ->middleware(['permission:'.PermissionCode::STOCK_ISSUES_CREATE->value, 'idempotent']);
     Route::get('/stock-issues/{stockIssue}', [StockIssueController::class, 'show'])
         ->middleware('permission:'.PermissionCode::STOCK_ISSUES_VIEW->value);
     Route::patch('/stock-issues/{stockIssue}', [StockIssueController::class, 'update'])
@@ -54,7 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stock-transfers', [StockTransferController::class, 'index'])
         ->middleware('permission:'.PermissionCode::STOCK_TRANSFERS_VIEW->value);
     Route::post('/stock-transfers', [StockTransferController::class, 'store'])
-        ->middleware('permission:'.PermissionCode::STOCK_TRANSFERS_CREATE->value);
+        ->middleware(['permission:'.PermissionCode::STOCK_TRANSFERS_CREATE->value, 'idempotent']);
     Route::get('/stock-transfers/{stockTransfer}', [StockTransferController::class, 'show'])
         ->middleware('permission:'.PermissionCode::STOCK_TRANSFERS_VIEW->value);
     Route::patch('/stock-transfers/{stockTransfer}', [StockTransferController::class, 'update'])
@@ -71,7 +72,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])
         ->middleware('permission:'.PermissionCode::STOCK_ADJUSTMENTS_VIEW->value);
     Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])
-        ->middleware('permission:'.PermissionCode::STOCK_ADJUSTMENTS_CREATE->value);
+        ->middleware(['permission:'.PermissionCode::STOCK_ADJUSTMENTS_CREATE->value, 'idempotent']);
     Route::get('/stock-adjustments/{stockAdjustment}', [StockAdjustmentController::class, 'show'])
         ->middleware('permission:'.PermissionCode::STOCK_ADJUSTMENTS_VIEW->value);
     Route::patch('/stock-adjustments/{stockAdjustment}', [StockAdjustmentController::class, 'update'])
@@ -94,9 +95,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/stock-opnames/{stockOpname}/start', [StockOpnameController::class, 'start'])
         ->middleware('permission:'.PermissionCode::STOCK_OPNAMES_START->value);
     Route::patch('/stock-opnames/{stockOpname}/items/{itemId}/count', [StockOpnameController::class, 'count'])
-        ->middleware('permission:'.PermissionCode::STOCK_OPNAMES_COUNT->value);
+        ->middleware(['permission:'.PermissionCode::STOCK_OPNAMES_COUNT->value, 'idempotent']);
     Route::post('/stock-opnames/{stockOpname}/items', [StockOpnameController::class, 'addUnexpected'])
-        ->middleware('permission:'.PermissionCode::STOCK_OPNAMES_COUNT->value);
+        ->middleware(['permission:'.PermissionCode::STOCK_OPNAMES_COUNT->value, 'idempotent']);
     Route::post('/stock-opnames/{stockOpname}/complete', [StockOpnameController::class, 'complete'])
         ->middleware('permission:'.PermissionCode::STOCK_OPNAMES_COMPLETE->value);
     Route::post('/stock-opnames/{stockOpname}/reopen', [StockOpnameController::class, 'reopen'])
@@ -107,8 +108,8 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('permission:'.PermissionCode::STOCK_OPNAMES_CANCEL->value);
 
     // Inventory Balance Reconciliation (Admin only)
-    Route::get('/inventory/reconciliation/scan', [\App\Features\Inventory\Controllers\InventoryReconciliationController::class, 'scan'])
+    Route::get('/inventory/reconciliation/scan', [InventoryReconciliationController::class, 'scan'])
         ->middleware('permission:'.PermissionCode::INVENTORY_RECONCILE->value);
-    Route::post('/inventory/reconciliation/apply', [\App\Features\Inventory\Controllers\InventoryReconciliationController::class, 'apply'])
+    Route::post('/inventory/reconciliation/apply', [InventoryReconciliationController::class, 'apply'])
         ->middleware('permission:'.PermissionCode::INVENTORY_RECONCILE->value);
 });

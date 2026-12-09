@@ -739,7 +739,7 @@
         </div>
       </div>
 
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th class="py-1.5 px-1.5 w-8 text-center whitespace-nowrap">
@@ -824,10 +824,16 @@
             :key="row.id"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(idx) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="No. Alokasi & Tanggal"
+            >
               <div class="font-mono font-medium text-indigo-600">
                 {{ row.allocation_number }}
               </div>
@@ -835,7 +841,10 @@
                 {{ row.allocated_at }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Toko"
+            >
               <button
                 type="button"
                 class="text-left font-medium text-gray-900 hover:text-indigo-600 hover:underline cursor-pointer block group"
@@ -848,7 +857,10 @@
                 </span>
               </button>
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Teknisi / Lokasi"
+            >
               <div class="font-medium text-gray-900">
                 {{ row.technician_name }}
               </div>
@@ -856,7 +868,10 @@
                 {{ row.technician_location_name }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Unit Dipasang (GOOD)"
+            >
               <button
                 type="button"
                 class="text-left font-medium text-emerald-900 hover:text-indigo-600 hover:underline cursor-pointer block group"
@@ -869,19 +884,34 @@
                 </span>
               </button>
             </td>
-            <td class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap"
+              data-label="Harga Satuan"
+            >
               {{ formatRupiah(row.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-emerald-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold text-emerald-700 text-[11px] whitespace-nowrap"
+              data-label="Qty"
+            >
               {{ formatQuantity(row.quantity) }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-indigo-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold text-indigo-700 text-[11px] whitespace-nowrap"
+              data-label="Total Nilai (Rp)"
+            >
               {{ formatRupiah(row.total_value) }}
             </td>
-            <td class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap"
+              data-label="S/N Baru"
+            >
               {{ row.serial_number || '-' }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Unit Ditarik (DEFECTIVE)"
+            >
               <div
                 v-if="row.pulled_product_name"
                 class="font-medium text-amber-900"
@@ -896,13 +926,22 @@
                 class="text-gray-400 italic text-[11px]"
               >-</span>
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-amber-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold text-amber-700 text-[11px] whitespace-nowrap"
+              data-label="Qty"
+            >
               {{ row.pulled_quantity ? formatQuantity(row.pulled_quantity) : '-' }}
             </td>
-            <td class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-mono text-gray-700 text-[11px] whitespace-nowrap"
+              data-label="S/N Rusak"
+            >
               {{ row.pulled_serial_number || '-' }}
             </td>
-            <td class="py-1.5 px-2 text-gray-700 text-[11px]">
+            <td
+              class="py-1.5 px-2 text-gray-700 text-[11px]"
+              data-label="Alasan Kerusakan"
+            >
               {{ row.defective_reason || '-' }}
             </td>
           </tr>
@@ -920,9 +959,9 @@
       v-if="showDetailModal"
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
     >
-      <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl pb-safe shadow-2xl border border-gray-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
         <!-- Modal Header -->
         <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-gray-50">
           <div class="flex items-center gap-2.5">
@@ -1035,7 +1074,7 @@
 
         <!-- Modal Detail Table Body -->
         <div class="flex-1 overflow-y-auto overflow-x-auto p-4 custom-scrollbar">
-          <table class="min-w-full divide-y divide-gray-200 text-xs">
+          <table class="min-w-full divide-y divide-gray-200 text-xs mobile-stack-table">
             <thead class="bg-gray-50 text-gray-600 font-semibold sticky top-0 z-10 shadow-2xs">
               <tr>
                 <th class="py-2 px-2 text-center w-8">
@@ -1125,10 +1164,16 @@
                 :key="row.id"
                 class="hover:bg-gray-50/80 transition-colors"
               >
-                <td class="py-2 px-2 text-center text-gray-400 font-mono text-[11px]">
+                <td
+                  class="py-2 px-2 text-center text-gray-400 font-mono text-[11px]"
+                  data-label="No."
+                >
                   {{ idx + 1 }}
                 </td>
-                <td class="py-2 px-2 whitespace-nowrap">
+                <td
+                  class="py-2 px-2 whitespace-nowrap"
+                  data-label="No. Alokasi & Tanggal"
+                >
                   <div class="font-mono font-bold text-indigo-600">
                     {{ row.allocation_number }}
                   </div>
@@ -1139,6 +1184,7 @@
                 <td
                   v-if="detailType === 'product'"
                   class="py-2 px-2 whitespace-nowrap"
+                  data-label="Toko Tujuan"
                 >
                   <div class="font-bold text-gray-900">
                     {{ row.store_name }}
@@ -1150,6 +1196,7 @@
                 <td
                   v-if="detailType === 'store'"
                   class="py-2 px-2 whitespace-nowrap"
+                  data-label="Produk Dipasang"
                 >
                   <div class="font-bold text-emerald-900">
                     {{ row.product_name }}
@@ -1158,7 +1205,10 @@
                     SKU: {{ row.product_sku }}
                   </div>
                 </td>
-                <td class="py-2 px-2 whitespace-nowrap">
+                <td
+                  class="py-2 px-2 whitespace-nowrap"
+                  data-label="Teknisi"
+                >
                   <div class="font-medium text-gray-800">
                     {{ row.technician_name }}
                   </div>
@@ -1166,16 +1216,28 @@
                     {{ row.technician_location_name }}
                   </div>
                 </td>
-                <td class="py-2 px-2 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">
+                <td
+                  class="py-2 px-2 text-right font-mono font-bold text-emerald-700 whitespace-nowrap"
+                  data-label="Qty"
+                >
                   {{ formatQuantity(row.quantity) }}
                 </td>
-                <td class="py-2 px-2 text-right font-mono font-bold text-indigo-700 whitespace-nowrap">
+                <td
+                  class="py-2 px-2 text-right font-mono font-bold text-indigo-700 whitespace-nowrap"
+                  data-label="Nilai (Rp)"
+                >
                   {{ formatRupiah(row.total_value) }}
                 </td>
-                <td class="py-2 px-2 font-mono text-gray-700 whitespace-nowrap">
+                <td
+                  class="py-2 px-2 font-mono text-gray-700 whitespace-nowrap"
+                  data-label="S/N Baru"
+                >
                   {{ row.serial_number || '-' }}
                 </td>
-                <td class="py-2 px-2 whitespace-nowrap">
+                <td
+                  class="py-2 px-2 whitespace-nowrap"
+                  data-label="Unit Ditarik (DEFECTIVE)"
+                >
                   <div
                     v-if="row.pulled_product_name"
                     class="font-medium text-amber-900"
@@ -1191,7 +1253,10 @@
                     class="text-gray-400 italic"
                   >-</span>
                 </td>
-                <td class="py-2 px-2 text-gray-700 max-w-xs truncate">
+                <td
+                  class="py-2 px-2 text-gray-700 max-w-xs truncate"
+                  data-label="Alasan Kerusakan"
+                >
                   {{ row.defective_reason || '-' }}
                 </td>
               </tr>

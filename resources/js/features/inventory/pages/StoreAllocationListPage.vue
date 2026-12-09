@@ -171,7 +171,7 @@
 
     <!-- High-Density Expandable Table Container -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -265,7 +265,10 @@
               @keydown.enter.self="toggleExpand(item.id)"
               @keydown.space.self.prevent="toggleExpand(item.id)"
             >
-              <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                data-label="No."
+              >
                 <div class="inline-flex items-center gap-1">
                   <svg
                     class="w-3 h-3 text-gray-400 transition-transform duration-150"
@@ -284,10 +287,16 @@
                   <span>{{ rowNumber(store.allocations?.meta, index) }}</span>
                 </div>
               </td>
-              <td class="py-1.5 px-2 font-mono font-bold text-gray-900 text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 font-mono font-bold text-gray-900 text-[11px] whitespace-nowrap"
+                data-label="No. Alokasi"
+              >
                 {{ item.allocation_number }}
               </td>
-              <td class="py-1.5 px-2 text-gray-600 text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-gray-600 text-[11px] whitespace-nowrap"
+                data-label="Tanggal"
+              >
                 <div>{{ item.allocated_at }}</div>
                 <div
                   v-if="item.creator_name"
@@ -296,7 +305,10 @@
                   Oleh: {{ item.creator_name }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                data-label="Toko"
+              >
                 <div class="font-medium text-gray-900 leading-tight">
                   {{ item.store_name }}
                 </div>
@@ -307,7 +319,10 @@
                   {{ item.store_code }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+                data-label="Teknisi / Lokasi"
+              >
                 <div class="font-medium text-gray-900 leading-tight">
                   {{ item.technician_name }}
                 </div>
@@ -315,7 +330,10 @@
                   {{ item.technician_location_name }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px]">
+              <td
+                class="py-1.5 px-2 text-[11px]"
+                data-label="Ringkasan Unit Nilai"
+              >
                 <div class="font-medium text-gray-900 truncate max-w-[230px]">
                   {{ summarizeFirstProduct(item) }}
                 </div>
@@ -339,6 +357,7 @@
               </td>
               <td
                 class="py-1.5 px-2 text-center whitespace-nowrap text-[11px] space-x-2"
+                data-label="Aksi"
                 @click.stop
               >
                 <button
@@ -405,10 +424,16 @@
                     v-for="(line, lineIdx) in (item.items || [])"
                     :key="line.id"
                   >
-                    <td class="py-1 px-2.5 text-center font-mono text-gray-400">
+                    <td
+                      class="py-1 px-2.5 text-center font-mono text-gray-400"
+                      data-label="No."
+                    >
                       {{ lineIdx + 1 }}
                     </td>
-                    <td class="py-1 px-2.5">
+                    <td
+                      class="py-1 px-2.5"
+                      data-label="No. Alokasi"
+                    >
                       <div>
                         <span class="font-mono text-indigo-600 font-semibold mr-1.5">{{ line.product_sku }}</span>
                         <span class="text-gray-900 font-medium">{{ line.product_name }}</span>
@@ -420,16 +445,28 @@
                         S/N: {{ line.serial_number }}
                       </div>
                     </td>
-                    <td class="py-1 px-2.5 text-right font-mono text-gray-700">
+                    <td
+                      class="py-1 px-2.5 text-right font-mono text-gray-700"
+                      data-label="Tanggal"
+                    >
                       {{ formatRupiah(line.unit_price || 0) }}
                     </td>
-                    <td class="py-1 px-2.5 text-right font-mono font-semibold text-gray-900">
+                    <td
+                      class="py-1 px-2.5 text-right font-mono font-semibold text-gray-900"
+                      data-label="Toko"
+                    >
                       {{ formatQuantity(line.quantity, false) }} {{ line.unit_symbol || '' }}
                     </td>
-                    <td class="py-1 px-2.5 text-right font-mono font-semibold text-indigo-700">
+                    <td
+                      class="py-1 px-2.5 text-right font-mono font-semibold text-indigo-700"
+                      data-label="Teknisi / Lokasi"
+                    >
                       {{ formatRupiah(line.total_value ?? 0) }}
                     </td>
-                    <td class="py-1 px-2.5">
+                    <td
+                      class="py-1 px-2.5"
+                      data-label="Ringkasan Unit Nilai"
+                    >
                       <template v-if="line.pulled_product_name || line.pulled_quantity">
                         <div>
                           <span

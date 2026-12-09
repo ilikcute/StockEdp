@@ -145,7 +145,7 @@
           </h3>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
               <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                 <th
@@ -210,22 +210,40 @@
                 :key="item.id"
                 class="hover:bg-gray-50/80 transition-colors"
               >
-                <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                  data-label="No."
+                >
                   {{ index + 1 }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap"
+                  data-label="Produk"
+                >
                   {{ item.product?.name || item.product_name || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[10px] text-gray-400 font-mono whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[10px] text-gray-400 font-mono whitespace-nowrap"
+                  data-label="SKU"
+                >
                   {{ item.product?.sku || item.product_sku || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+                  data-label="Satuan (Unit)"
+                >
                   {{ item.product?.unit?.symbol || item.product?.unit?.name || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-700 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-700 whitespace-nowrap"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(item.unit_price ?? item.product?.unit_price ?? item.product_unit_price ?? 0) }}
                 </td>
-                <td class="py-1.5 px-2 text-center whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-center whitespace-nowrap"
+                  data-label="Kondisi"
+                >
                   <span
                     class="px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded inline-flex items-center"
                     :class="(item.condition || 'GOOD') === 'DEFECTIVE'
@@ -235,13 +253,22 @@
                     {{ (item.condition || 'GOOD') === 'DEFECTIVE' ? 'RUSAK' : 'BAGUS' }}
                   </span>
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-900 whitespace-nowrap"
+                  data-label="Jumlah (Quantity)"
+                >
                   {{ formatQuantity(item.quantity, false) }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-mono text-right text-gray-900 whitespace-nowrap"
+                  data-label="Diterima"
+                >
                   {{ item.received_quantity != null ? formatQuantity(item.received_quantity, false) : '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-mono text-right font-medium text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-mono text-right font-medium text-gray-900 whitespace-nowrap"
+                  data-label="Nilai Transfer"
+                >
                   {{ formatRupiah(item.subtotal ?? (Number(item.quantity || 0) * Number(item.unit_price ?? item.product?.unit_price ?? item.product_unit_price ?? 0))) }}
                 </td>
               </tr>
@@ -270,7 +297,7 @@
     <!-- Modal Dialog Confirmation -->
     <div
       v-if="confirmActionType"
-      class="fixed inset-0 z-50 overflow-y-auto flex min-h-full items-center justify-center p-3 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 overflow-y-auto flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
       aria-labelledby="modal-title"
       role="dialog"
       aria-modal="true"
@@ -359,7 +386,7 @@
 
           <!-- Items Table -->
           <div class="border border-gray-200 rounded-lg overflow-x-auto shadow-2xs">
-            <table class="min-w-full divide-y divide-gray-200 text-xs">
+            <table class="min-w-full divide-y divide-gray-200 text-xs mobile-stack-table">
               <thead class="bg-gray-50 text-gray-600 font-semibold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th
@@ -419,12 +446,18 @@
                   class="hover:bg-emerald-50/20 transition-colors"
                 >
                   <!-- No -->
-                  <td class="py-1.5 px-2 text-center text-gray-400 font-mono text-[11px]">
+                  <td
+                    class="py-1.5 px-2 text-center text-gray-400 font-mono text-[11px]"
+                    data-label="No."
+                  >
                     {{ idx + 1 }}
                   </td>
 
                   <!-- Produk / SKU -->
-                  <td class="py-1.5 px-2.5">
+                  <td
+                    class="py-1.5 px-2.5"
+                    data-label="Produk / SKU"
+                  >
                     <div class="font-medium text-gray-900 text-xs leading-tight">
                       {{ item.product?.name || item.product_name || '-' }}
                     </div>
@@ -437,7 +470,10 @@
                   </td>
 
                   <!-- Kondisi -->
-                  <td class="py-1.5 px-2 text-center whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2 text-center whitespace-nowrap"
+                    data-label="Kondisi"
+                  >
                     <span
                       class="px-1.5 py-0.5 text-[11px] font-bold uppercase rounded inline-flex items-center"
                       :class="(item.condition || 'GOOD') === 'DEFECTIVE'
@@ -449,12 +485,18 @@
                   </td>
 
                   <!-- Qty Kirim -->
-                  <td class="py-1.5 px-2.5 text-right font-mono text-gray-700 text-xs whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2.5 text-right font-mono text-gray-700 text-xs whitespace-nowrap"
+                    data-label="Qty Kirim"
+                  >
                     {{ formatQuantity(item.quantity, false) }}
                   </td>
 
                   <!-- Qty Diterima Input -->
-                  <td class="py-1.5 px-2.5 text-center whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2.5 text-center whitespace-nowrap"
+                    data-label="Qty Diterima"
+                  >
                     <input
                       :id="`received-${item.id}`"
                       v-model.number="receivedQuantities[item.id]"
@@ -471,17 +513,26 @@
                   </td>
 
                   <!-- Harga Satuan -->
-                  <td class="py-1.5 px-2.5 text-right font-mono text-gray-600 text-xs whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2.5 text-right font-mono text-gray-600 text-xs whitespace-nowrap"
+                    data-label="Harga Satuan"
+                  >
                     {{ formatRupiah(getItemPrice(item)) }}
                   </td>
 
                   <!-- Total Nilai Diterima (Quantity * Unit Price) -->
-                  <td class="py-1.5 px-2.5 text-right font-mono font-semibold text-emerald-700 text-xs whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2.5 text-right font-mono font-semibold text-emerald-700 text-xs whitespace-nowrap"
+                    data-label="Total Nilai"
+                  >
                     {{ formatRupiah((Number(receivedQuantities[item.id]) || 0) * getItemPrice(item)) }}
                   </td>
 
                   <!-- Status / Selisih Badge -->
-                  <td class="py-1.5 px-2 text-center whitespace-nowrap">
+                  <td
+                    class="py-1.5 px-2 text-center whitespace-nowrap"
+                    data-label="Status"
+                  >
                     <span
                       v-if="Number(receivedQuantities[item.id] || 0) === Number(item.quantity)"
                       class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200"

@@ -1,7 +1,7 @@
 <template>
   <div class="bg-white rounded-xl shadow-2xs border border-gray-200 overflow-hidden">
     <div class="overflow-x-auto custom-scrollbar">
-      <table class="w-full text-left border-collapse text-xs">
+      <table class="w-full text-left border-collapse text-xs mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="border-b border-gray-200 text-[11px] font-semibold text-gray-600">
             <th
@@ -89,7 +89,10 @@
             :key="user.id"
             class="hover:bg-gray-50/80 transition-colors align-top"
           >
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Pengguna"
+            >
               <div class="font-medium text-gray-900 flex items-center gap-1.5 text-[11px] leading-tight">
                 <span>{{ user.name }}</span>
                 <span
@@ -107,7 +110,10 @@
               </div>
             </td>
 
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Peran (Role)"
+            >
               <div class="flex flex-wrap gap-1">
                 <span
                   v-for="role in user.roles"
@@ -132,7 +138,10 @@
               </div>
             </td>
 
-            <td class="py-1.5 px-2 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 whitespace-nowrap"
+              data-label="Akses Lokasi Gudang"
+            >
               <div
                 v-if="user.locations && user.locations.length > 0"
                 class="flex flex-wrap gap-1 max-w-xs"
@@ -153,7 +162,10 @@
               </span>
             </td>
 
-            <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+              data-label="Terakhir Login"
+            >
               <div v-if="user.last_login_at">
                 {{ formatDateTime(user.last_login_at) }}
               </div>
@@ -165,7 +177,10 @@
               </span>
             </td>
 
-            <td class="py-1.5 px-2 text-center whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-center whitespace-nowrap"
+              data-label="Status"
+            >
               <span
                 class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                 :class="user.is_active
@@ -176,7 +191,10 @@
               </span>
             </td>
 
-            <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap text-[11px]"
+              data-label="Tindakan"
+            >
               <div class="flex items-center justify-end gap-1.5">
                 <button
                   type="button"

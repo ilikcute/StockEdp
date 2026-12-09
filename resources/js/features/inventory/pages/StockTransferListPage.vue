@@ -195,7 +195,7 @@
 
     <!-- High-Density Expandable Table Container -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -289,7 +289,10 @@
               @keydown.enter.self="toggleExpand(item.id)"
               @keydown.space.self.prevent="toggleExpand(item.id)"
             >
-              <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+              <td
+                class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                data-label="No."
+              >
                 <div class="inline-flex items-center gap-1">
                   <svg
                     class="w-3 h-3 text-gray-400 transition-transform duration-150"
@@ -308,7 +311,10 @@
                   <span>{{ rowNumber(store.transfers?.meta, index) }}</span>
                 </div>
               </td>
-              <td class="py-1.5 px-2 whitespace-nowrap font-mono text-[11px]">
+              <td
+                class="py-1.5 px-2 whitespace-nowrap font-mono text-[11px]"
+                data-label="Nomor Transfer"
+              >
                 <div class="font-bold text-gray-900">
                   {{ item.transfer_number }}
                 </div>
@@ -319,7 +325,10 @@
                   RETUR LAPANGAN
                 </span>
               </td>
-              <td class="py-1.5 px-2 whitespace-nowrap text-gray-600 text-[11px]">
+              <td
+                class="py-1.5 px-2 whitespace-nowrap text-gray-600 text-[11px]"
+                data-label="Tanggal"
+              >
                 <div>{{ item.transfer_date }}</div>
                 <div
                   v-if="item.created_by"
@@ -328,7 +337,10 @@
                   Oleh: {{ item.created_by }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px]">
+              <td
+                class="py-1.5 px-2 text-[11px]"
+                data-label="Rute Lokasi (Asal → Tujuan)"
+              >
                 <div class="text-gray-800 font-medium leading-tight">
                   <span class="text-gray-400 text-[10px]">Dari:</span> {{ item.origin_location_name || '-' }}
                 </div>
@@ -336,7 +348,10 @@
                   <span class="text-gray-400 text-[10px]">Ke:</span> {{ item.destination_location_name || '-' }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-[11px]">
+              <td
+                class="py-1.5 px-2 text-[11px]"
+                data-label="Ringkasan Item Nilai"
+              >
                 <div class="font-medium text-gray-900 truncate max-w-[230px]">
                   {{ summarizeFirstProduct(item) }}
                 </div>
@@ -353,7 +368,10 @@
                   </span>
                 </div>
               </td>
-              <td class="py-1.5 px-2 whitespace-nowrap">
+              <td
+                class="py-1.5 px-2 whitespace-nowrap"
+                data-label="Status"
+              >
                 <span
                   class="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider"
                   :class="{
@@ -369,6 +387,7 @@
               </td>
               <td
                 class="py-1.5 px-2 text-center whitespace-nowrap space-x-2"
+                data-label="Aksi"
                 @click.stop
               >
                 <button

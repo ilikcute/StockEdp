@@ -185,7 +185,7 @@
     <!-- Main Table Card -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
       <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left text-xs border-collapse">
+        <table class="w-full text-left text-xs border-collapse mobile-stack-table">
           <thead>
             <tr class="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-semibold text-[11px] uppercase tracking-wider">
               <th
@@ -280,11 +280,17 @@
               :key="item.id"
               class="hover:bg-gray-50/70 transition-colors"
             >
-              <td class="py-2 px-3 text-center font-mono text-[11px] text-gray-400">
+              <td
+                class="py-2 px-3 text-center font-mono text-[11px] text-gray-400"
+                data-label="No."
+              >
                 {{ calculateRowNumber(idx) }}
               </td>
 
-              <td class="py-2 px-3 whitespace-nowrap">
+              <td
+                class="py-2 px-3 whitespace-nowrap"
+                data-label="Waktu"
+              >
                 <div class="font-medium text-gray-900 text-[11px]">
                   {{ formatShortDate(item.created_at) }}
                 </div>
@@ -293,7 +299,10 @@
                 </div>
               </td>
 
-              <td class="py-2 px-3">
+              <td
+                class="py-2 px-3"
+                data-label="Aktor / User"
+              >
                 <div class="flex items-center gap-2">
                   <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px] shrink-0">
                     {{ getUserInitial(item.user?.name || item.user?.username || 'S') }}
@@ -315,7 +324,10 @@
                 </div>
               </td>
 
-              <td class="py-2 px-3 whitespace-nowrap">
+              <td
+                class="py-2 px-3 whitespace-nowrap"
+                data-label="Modul & Aksi"
+              >
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span
                     class="px-1.5 py-0.5 rounded text-[10px] font-semibold border"
@@ -329,15 +341,24 @@
                 </div>
               </td>
 
-              <td class="py-2 px-3 text-gray-800 leading-snug">
+              <td
+                class="py-2 px-3 text-gray-800 leading-snug"
+                data-label="Deskripsi"
+              >
                 {{ item.description || '-' }}
               </td>
 
-              <td class="py-2 px-3 font-mono text-[11px] text-gray-600 whitespace-nowrap">
+              <td
+                class="py-2 px-3 font-mono text-[11px] text-gray-600 whitespace-nowrap"
+                data-label="Alamat IP"
+              >
                 {{ item.ip_address || '-' }}
               </td>
 
-              <td class="py-2 px-3 text-center whitespace-nowrap">
+              <td
+                class="py-2 px-3 text-center whitespace-nowrap"
+                data-label="Detail"
+              >
                 <button
                   type="button"
                   class="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"

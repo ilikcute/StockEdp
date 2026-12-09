@@ -164,7 +164,7 @@
 
     <!-- Table -->
     <div class="mt-4 overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th
@@ -252,25 +252,46 @@
             :key="row.id"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(store.opnames?.meta, index) }}
             </td>
-            <td class="py-1.5 px-2 font-mono font-medium text-gray-900 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 font-mono font-medium text-gray-900 text-[11px] whitespace-nowrap"
+              data-label="Nomor Opname"
+            >
               {{ row.opname_number }}
             </td>
-            <td class="py-1.5 px-2 text-gray-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-gray-700 text-[11px] whitespace-nowrap"
+              data-label="Lokasi"
+            >
               {{ row.location_name || '-' }}
             </td>
-            <td class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Tanggal"
+            >
               {{ row.opname_date }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Status"
+            >
               <StockOpnameStatusBadge :status="row.status" />
             </td>
-            <td class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-gray-500 text-[11px] whitespace-nowrap"
+              data-label="Dibuat Oleh"
+            >
               {{ row.created_by || '-' }}
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap text-[11px]">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap text-[11px]"
+              data-label="Aksi"
+            >
               <router-link
                 v-if="hasPermission('stock_opnames.view')"
                 :to="`/inventory/opnames/${row.id}`"

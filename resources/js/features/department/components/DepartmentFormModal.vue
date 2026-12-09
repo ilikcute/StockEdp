@@ -2,12 +2,12 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       @click.self="onClose"
     >
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+      <div class="bg-white rounded-t-2xl sm:rounded-xl pb-safe shadow-2xl w-full max-w-md mx-4 overflow-hidden">
         <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
           <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
             <svg

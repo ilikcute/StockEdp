@@ -242,7 +242,7 @@
 
     <!-- Data Table -->
     <div class="overflow-x-auto shadow-2xs border border-gray-200 rounded-xl bg-white custom-scrollbar">
-      <table class="w-full text-left text-xs border-collapse">
+      <table class="w-full text-left text-xs border-collapse mobile-stack-table">
         <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
           <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
             <th class="py-1.5 px-1.5 w-8 text-center whitespace-nowrap">
@@ -297,10 +297,16 @@
             :key="row.id"
             class="hover:bg-gray-50/80 transition-colors"
           >
-            <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+              data-label="No."
+            >
               {{ rowNumber(idx) }}
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Teknisi Lapangan"
+            >
               <div class="font-medium text-gray-900">
                 {{ row.technician_name }}
               </div>
@@ -308,7 +314,10 @@
                 {{ row.technician_email }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="Lokasi / Kode"
+            >
               <div class="font-medium text-gray-900">
                 {{ row.location_name }}
               </div>
@@ -316,7 +325,10 @@
                 {{ row.location_code }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] whitespace-nowrap"
+              data-label="SKU & Produk"
+            >
               <div class="font-medium text-gray-900">
                 {{ row.product_name }}
               </div>
@@ -324,18 +336,30 @@
                 SKU: {{ row.product_sku }}
               </div>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-[11px] text-gray-600 whitespace-nowrap"
+              data-label="Kategori"
+            >
               {{ row.category_name }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono text-gray-700 text-[11px] whitespace-nowrap"
+              data-label="Harga Satuan"
+            >
               {{ formatRupiah(row.unit_price) }}
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap"
+              data-label="Siap Pasang (GOOD)"
+            >
               <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
                 {{ formatQuantity(row.good_quantity) }} {{ row.unit_name }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right whitespace-nowrap"
+              data-label="Rusak (DEFECTIVE)"
+            >
               <span
                 class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px]"
                 :class="Number(row.defective_quantity) > 0 ? 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20' : 'text-gray-400'"
@@ -343,10 +367,16 @@
                 {{ formatQuantity(row.defective_quantity) }} {{ row.unit_name }}
               </span>
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-gray-900 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold text-gray-900 text-[11px] whitespace-nowrap"
+              data-label="Total Lapangan"
+            >
               {{ formatQuantity(row.total_quantity) }} {{ row.unit_name }}
             </td>
-            <td class="py-1.5 px-2 text-right font-mono font-bold text-indigo-700 text-[11px] whitespace-nowrap">
+            <td
+              class="py-1.5 px-2 text-right font-mono font-bold text-indigo-700 text-[11px] whitespace-nowrap"
+              data-label="Total Nilai (Rp)"
+            >
               {{ formatRupiah(row.total_value ?? (Number(row.total_quantity) * Number(row.unit_price || 0))) }}
             </td>
           </tr>

@@ -1,12 +1,12 @@
 <template>
   <div
     v-if="isOpen"
-    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     role="dialog"
     aria-modal="true"
     @click.self="$emit('close')"
   >
-    <div class="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden">
+    <div class="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl pb-safe bg-white shadow-2xl border border-gray-200 overflow-hidden">
       <!-- Modal Header -->
       <div class="px-6 py-3.5 border-b border-gray-100 flex items-start justify-between bg-white shrink-0">
         <div>

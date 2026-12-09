@@ -69,7 +69,7 @@
 
       <!-- Table -->
       <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left text-xs border-collapse">
+        <table class="w-full text-left text-xs border-collapse mobile-stack-table">
           <thead class="bg-gray-50/95">
             <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
               <th class="py-1.5 px-1.5 w-8 text-center whitespace-nowrap">
@@ -110,10 +110,16 @@
               :title="canOpenStockCard ? 'Klik untuk membuka Kartu Stok produk ini' : ''"
               @click="openStockCard(item)"
             >
-              <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono tabular-nums text-[11px]">
+              <td
+                class="py-1.5 px-1.5 text-center text-gray-400 font-mono tabular-nums text-[11px]"
+                data-label="No."
+              >
                 {{ index + 1 }}
               </td>
-              <td class="py-1.5 px-2">
+              <td
+                class="py-1.5 px-2"
+                data-label="SKU Produk"
+              >
                 <div class="font-medium text-gray-900 leading-tight group-hover:text-indigo-700 transition-colors">
                   {{ item.name }}
                 </div>
@@ -121,7 +127,10 @@
                   {{ item.sku }}
                 </div>
               </td>
-              <td class="py-1.5 px-2 text-right font-mono tabular-nums text-gray-600 whitespace-nowrap text-[11px]">
+              <td
+                class="py-1.5 px-2 text-right font-mono tabular-nums text-gray-600 whitespace-nowrap text-[11px]"
+                data-label="Harga"
+              >
                 {{ formatRupiah(item.unit_price) }}
               </td>
               <td
@@ -129,13 +138,20 @@
                   'py-1.5 px-2 text-right font-mono tabular-nums font-bold whitespace-nowrap',
                   variant === 'issued' ? 'text-amber-600' : 'text-emerald-600'
                 ]"
+                data-label=""
               >
                 {{ formatQuantity(item.total_quantity, true) }} {{ item.unit_symbol }}
               </td>
-              <td class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]">
+              <td
+                class="py-1.5 px-2 text-right font-mono tabular-nums font-bold text-gray-900 whitespace-nowrap text-[11px]"
+                data-label="Total Gross"
+              >
                 {{ formatRupiah(calculateGross(item)) }}
               </td>
-              <td class="py-1.5 px-1.5 text-center text-gray-500 font-mono tabular-nums text-[10px]">
+              <td
+                class="py-1.5 px-1.5 text-center text-gray-500 font-mono tabular-nums text-[10px]"
+                data-label="Trx"
+              >
                 {{ item.movement_count }}x
               </td>
             </tr>

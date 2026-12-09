@@ -251,8 +251,49 @@
           </svg>
           <span>🔍 Scan / Tambah</span>
         </button>
+        <button
+          v-if="canUseCamera"
+          type="button"
+          :disabled="disabled || !locationSelected"
+          :class="[
+            'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 disabled:opacity-50 transition-colors cursor-pointer shrink-0',
+            compact ? 'px-2.5 py-1.5 text-xs min-h-[36px]' : 'px-3.5 py-2.5 text-xs sm:text-sm min-h-[44px]'
+          ]"
+          aria-label="Scan barcode dengan kamera HP"
+          title="Scan barcode dengan kamera"
+          @click="isCameraOpen = true"
+        >
+          <svg
+            class="w-4 h-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+            />
+          </svg>
+          <span>Kamera</span>
+        </button>
       </div>
     </div>
+
+    <CameraBarcodeModal
+      v-if="canUseCamera"
+      :is-open="isCameraOpen"
+      @close="isCameraOpen = false"
+      @detected="handleCameraDetected"
+    />
 
     <!-- Status Message Bar -->
     <div
@@ -302,9 +343,11 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, defineAsyncComponent, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { useInventoryBarcodeScanner } from '../composables/use_inventory_barcode_scanner';
 import { productApi } from '@/features/product/api/product_api.js';
+
+const CameraBarcodeModal = defineAsyncComponent(() => import('./CameraBarcodeModal.vue'));
 
 const props = defineProps({
   label: { type: String, default: 'Scan Barcode / Masukkan SKU Produk (Scanner / Input Cepat)' },
@@ -326,6 +369,10 @@ const isDropdownOpen = ref(false);
 const isLiveSearching = ref(false);
 const searchResults = ref([]);
 const highlightedIndex = ref(0);
+const isCameraOpen = ref(false);
+const canUseCamera = computed(() =>
+  typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia)
+);
 let debounceTimer = null;
 
 const focusInput = () => {
@@ -536,6 +583,11 @@ const clearInput = () => {
   scanInput.value = '';
   closeDropdown();
   focusInput();
+};
+
+const handleCameraDetected = (code) => {
+  scanInput.value = code;
+  onKeyEnter();
 };
 
 const handleClickOutside = (event) => {

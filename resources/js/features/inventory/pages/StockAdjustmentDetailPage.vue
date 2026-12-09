@@ -183,7 +183,7 @@
           </h3>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-left text-xs border-collapse">
+          <table class="w-full text-left text-xs border-collapse mobile-stack-table">
             <thead class="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10">
               <tr class="text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                 <th
@@ -236,27 +236,48 @@
                 :key="item.id"
                 class="hover:bg-gray-50/80 transition-colors"
               >
-                <td class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap">
+                <td
+                  class="py-1.5 px-1.5 text-center text-gray-400 font-mono text-[11px] whitespace-nowrap"
+                  data-label="No."
+                >
                   {{ index + 1 }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-medium text-gray-900 whitespace-nowrap"
+                  data-label="Produk"
+                >
                   {{ item.product_name || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[10px] text-gray-400 font-mono whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[10px] text-gray-400 font-mono whitespace-nowrap"
+                  data-label="SKU"
+                >
                   {{ item.product_sku || '-' }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] text-right font-mono text-gray-900 whitespace-nowrap"
+                  data-label="Harga Satuan"
+                >
                   {{ formatRupiah(item.product_unit_price || item.product?.unit_price || 0) }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-mono text-right font-medium whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-mono text-right font-medium whitespace-nowrap"
+                  data-label="Delta Kuantitas"
+                >
                   <span :class="adjustment.direction === 'INCREASE' ? 'text-emerald-700' : 'text-orange-700'">
                     {{ adjustment.direction === 'INCREASE' ? '+' : '-' }}{{ formatQuantity(item.quantity, false) }}
                   </span>
                 </td>
-                <td class="py-1.5 px-2 text-[11px] font-mono text-right font-medium text-gray-900 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] font-mono text-right font-medium text-gray-900 whitespace-nowrap"
+                  data-label="Nilai Penyesuaian"
+                >
                   {{ formatRupiah((item.product_unit_price || item.product?.unit_price || 0) * Number(item.quantity || 0)) }}
                 </td>
-                <td class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap">
+                <td
+                  class="py-1.5 px-2 text-[11px] text-gray-500 whitespace-nowrap"
+                  data-label="Catatan Item"
+                >
                   {{ item.item_notes || '-' }}
                 </td>
               </tr>
@@ -293,7 +314,7 @@
     <!-- Modal Dialog Confirmation -->
     <div
       v-if="confirmActionType"
-      class="fixed inset-0 z-50 overflow-y-auto flex min-h-full items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 overflow-y-auto flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/60 backdrop-blur-xs"
       aria-labelledby="modal-title"
       role="dialog"
       aria-modal="true"
